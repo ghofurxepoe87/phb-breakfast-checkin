@@ -237,8 +237,8 @@
               type="text"
               id="quickFilterInput"
               oninput="renderRoomMatrix()"
-              placeholder="Search room or guest name..."
-              class="bg-slate-50 border border-slate-300 focus:border-[#0b3d7a] rounded-xl px-3 py-1.5 text-xs text-slate-900 w-48 focus:outline-none"
+              placeholder="Search room, guest, or company..."
+              class="bg-slate-50 border border-slate-300 focus:border-[#0b3d7a] rounded-xl px-3 py-1.5 text-xs text-slate-900 w-52 focus:outline-none"
             />
           </div>
         </div>
@@ -259,7 +259,7 @@
           </div>
         </div>
 
-        <!-- Panel Kamar Terpilih -->
+        <!-- Bar Data Kamar Terpilih -->
         <div id="selectedRoomPanel" class="rounded-xl bg-slate-50 border border-slate-200 p-4">
           <div class="text-xs md:text-sm text-slate-600">
             Klik kotak nomor kamar pada matrix di bawah atau tap kartu Onity. Untuk memasukkan data tamu pagi, klik <b>+ Import VHP (Excel / CSV / PDF)</b> dan pilih file <code>INHOUSE GUEST LIST.xlsx</code> dari VHP.
@@ -289,7 +289,7 @@
         <div id="roomTypeTabs" class="flex flex-wrap gap-2"></div>
 
         <!-- Grid Kotak Nomor Kamar -->
-        <div id="roomMatrixGrid" class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8 gap-2.5 pt-1"></div>
+        <div id="roomMatrixGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-2.5 pt-1"></div>
       </section>
 
       <!-- Log Check-In Hari Ini -->
@@ -337,7 +337,6 @@
       pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
     }
 
-    // Kredensial proyek Supabase Platinum Hotel & Convention Hall Balikpapan
     const DEFAULT_SUPABASE_URL = "https://hupvhnvztvzqbdhuukpt.supabase.co";
     const DEFAULT_SUPABASE_KEY = "sb_publishable_AvLLrrZ0-7F2_AXjC1LQhg_H_bolEmB";
 
@@ -513,6 +512,20 @@
       return "OTHER";
     }
 
+    function formatStayDate(rawVal) {
+      if (!rawVal) return "-";
+      if (typeof rawVal === "number" && rawVal > 20000) {
+        const dt = new Date((rawVal - 25569) * 86400 * 1000);
+        const dd = String(dt.getUTCDate()).padStart(2, "0");
+        const mm = String(dt.getUTCMonth() + 1).padStart(2, "0");
+        const yy = String(dt.getUTCFullYear()).slice(-2);
+        return `${dd}/${mm}/${yy}`;
+      }
+      const s = String(rawVal).trim();
+      const m = s.match(/\b(\d{2}\/\d{2}\/\d{2,4})\b/);
+      return m ? m[1] : s;
+    }
+
     function buildRoomViewModel(roomNumber) {
       const rmStr = String(roomNumber);
       const mRow = masterList.find(m => String(m.room_number) === rmStr) || null;
@@ -521,6 +534,9 @@
       const entitledPax = mRow ? Number(mRow.entitled_pax || 0) : 0;
       const mealPlan = mRow ? String(mRow.meal_plan || "RO").toUpperCase() : "VACANT";
       const rawRoomType = mRow && mRow.room_type ? String(mRow.room_type).toUpperCase() : "ROOM";
+      const companyName = mRow && mRow.company_name ? String(mRow.company_name).trim() : "-";
+      const checkInDate = mRow && mRow.check_in_date ? formatStayDate(mRow.check_in_date) : "-";
+      const checkOutDate = mRow && mRow.check_out_date ? formatStayDate(mRow.check_out_date) : "-";
       const isOccupied = !!mRow;
       const isNoBreakfast = isOccupied && (mealPlan === "RO" || entitledPax <= 0);
       const remainingPax = isNoBreakfast ? 0 : Math.max(0, entitledPax - usedPax);
@@ -530,6 +546,9 @@
         raw_room_type: rawRoomType,
         category: normalizeCategory(rawRoomType),
         guest_name: mRow ? mRow.guest_name : "Vacant / Belum di List",
+        company_name: companyName,
+        check_in_date: checkInDate,
+        check_out_date: checkOutDate,
         entitled_pax: entitledPax,
         used_pax: usedPax,
         remaining_pax: remainingPax,
@@ -590,6 +609,7 @@
           return (
             vm.room_number.toLowerCase().includes(q) ||
             vm.guest_name.toLowerCase().includes(q) ||
+            vm.company_name.toLowerCase().includes(q) ||
             vm.raw_room_type.toLowerCase().includes(q)
           );
         });
@@ -623,14 +643,18 @@
           <button
             type="button"
             onclick="onClickRoomBox('${escapeHtml(vm.room_number)}')"
-            class="text-left rounded-xl border p-2.5 transition ${boxStyle} ${ringClass} flex flex-col justify-between min-h-[84px] shadow-xs"
+            class="text-left rounded-xl border p-2.5 transition ${boxStyle} ${ringClass} flex flex-col justify-between min-h-[104px] shadow-xs"
           >
             <div class="flex items-center justify-between gap-1">
               <span class="text-base font-black tracking-tight">${escapeHtml(vm.room_number)}</span>
               <span class="text-[10px] px-1.5 py-0.5 rounded bg-white/90 border border-slate-200 font-bold text-slate-700">${escapeHtml(vm.raw_room_type)}</span>
             </div>
-            <div class="text-[11px] truncate opacity-90 my-0.5 font-semibold">${escapeHtml(vm.guest_name)}</div>
-            <div class="flex items-center justify-between gap-1">
+            <div class="text-[11px] truncate opacity-95 my-0.5 font-bold">${escapeHtml(vm.guest_name)}</div>
+            ${vm.is_occupied ? `
+              <div class="text-[10px] truncate text-slate-600 font-medium">${escapeHtml(vm.company_name)}</div>
+              <div class="text-[10px] text-slate-500 font-semibold">${escapeHtml(vm.check_in_date)} → ${escapeHtml(vm.check_out_date)}</div>
+            ` : ""}
+            <div class="flex items-center justify-between gap-1 mt-1">
               ${paxBadge}
               ${vm.is_occupied ? `<span class="text-[10px] font-bold text-slate-500">${escapeHtml(vm.meal_plan)}</span>` : ""}
             </div>
@@ -653,19 +677,36 @@
 
       panel.innerHTML = `
         <div class="flex flex-wrap items-start justify-between gap-3 border-b border-slate-200 pb-3">
-          <div>
-            <div class="flex items-center gap-2">
+          <div class="space-y-1">
+            <div class="flex flex-wrap items-center gap-2">
               <span class="text-2xl font-black text-[#082f60]">Kamar ${escapeHtml(vm.room_number)}</span>
               <span class="text-xs px-2.5 py-0.5 rounded-full bg-[#09356b] text-white font-bold">${escapeHtml(vm.raw_room_type)}</span>
               <span class="text-xs px-2.5 py-0.5 rounded-full bg-slate-200 text-slate-800 font-bold">${escapeHtml(vm.meal_plan)}</span>
             </div>
-            <div class="text-sm font-bold text-slate-800 mt-1">${escapeHtml(vm.guest_name)}</div>
+            <div class="text-sm font-bold text-slate-900">${escapeHtml(vm.guest_name)}</div>
           </div>
+
           <div class="text-right">
             <div class="text-[11px] font-semibold text-slate-500">Jatah VHP / Terpakai / Sisa</div>
             <div class="text-lg font-extrabold text-slate-900">
               ${vm.entitled_pax} <span class="text-slate-400">/</span> <span class="text-[#0b3d7a]">${vm.used_pax}</span> <span class="text-slate-400">/</span> <span class="${vm.remaining_pax > 0 ? "text-emerald-700" : "text-rose-700"}">${vm.remaining_pax} Pax</span>
             </div>
+          </div>
+        </div>
+
+        <!-- Bar Data Company, Check In & Check Out -->
+        <div class="mt-3 grid grid-cols-1 sm:grid-cols-3 gap-2.5 bg-white border border-slate-200 rounded-xl p-3">
+          <div>
+            <div class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">COMPANY / TA</div>
+            <div class="text-xs font-bold text-slate-800 mt-0.5 truncate" title="${escapeHtml(vm.company_name)}">${escapeHtml(vm.company_name)}</div>
+          </div>
+          <div>
+            <div class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">CHECK IN</div>
+            <div class="text-xs font-bold text-[#082f60] mt-0.5">${escapeHtml(vm.check_in_date)}</div>
+          </div>
+          <div>
+            <div class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">CHECK OUT</div>
+            <div class="text-xs font-bold text-[#082f60] mt-0.5">${escapeHtml(vm.check_out_date)}</div>
           </div>
         </div>
 
@@ -804,6 +845,9 @@
           entitled_pax: 0,
           meal_plan: mealPlan,
           room_type: selectedRoom.raw_room_type,
+          company_name: "WALK-IN / MANUAL",
+          check_in_date: "-",
+          check_out_date: "-",
           updated_at: new Date().toISOString()
         }, { onConflict: "breakfast_date,room_number" });
       }
@@ -888,6 +932,30 @@
       return d;
     }
 
+    function extractCompanyAndStayDates(tokens) {
+      const dateMatches = [];
+      for (const tok of tokens) {
+        const dm = String(tok || "").trim().match(/\b(\d{2}\/\d{2}\/\d{2,4})\b/);
+        if (dm) dateMatches.push(dm[1]);
+      }
+      const checkIn = dateMatches.length >= 2 ? dateMatches[dateMatches.length - 2] : (dateMatches[0] || "-");
+      const checkOut = dateMatches.length >= 2 ? dateMatches[dateMatches.length - 1] : "-";
+
+      // Cari nama Company / TA (seperti DINAS PENDIDIKAN PROVINSI, MITRA KAFFAH TRAVEL, KARTANEGARA ENERGI PERKASA, PT)
+      const companyCands = [];
+      for (let i = 0; i < tokens.length; i++) {
+        const t = String(tokens[i] || "").trim();
+        if (
+          /\b(PT|CV|DINAS|BALAI|TRAVEL|TOUR|GROUP|ENERGI|PERKASA|KEMENTRIAN|KEMENTERIAN|PERTAMINA|BRIMOB|BPS|HOTEL|HOLIDAY|EXPEDISI|UNIVERSITAS|PEMKOT|PEMPROV)\b/i.test(t) ||
+          /,\s*PT$/i.test(t)
+        ) {
+          companyCands.push(t.replace(/,\s*$/, "").trim());
+        }
+      }
+      const companyName = companyCands.length ? companyCands[companyCands.length - 1] : "-";
+      return { companyName, checkIn, checkOut };
+    }
+
     function parseVhpSpreadsheetRows(rows, bDate) {
       if (!Array.isArray(rows) || !rows.length) return [];
 
@@ -895,21 +963,22 @@
       const roomTypeRegex = /^(DLXQQ|DLXTT|DLXOO|BSNQQ|BSNTT|BSNOO|DLX[A-Z0-9]*|BSN[A-Z0-9]*|STE[A-Z0-9]*|JST[A-Z0-9]*)$/i;
       const arrRegex = /^(RB|RBLD|RBLD2|RO|XMAS|BB|FB|HB)$/i;
 
-      for (const row of rows) {
-        const cells = Array.isArray(row)
+      for (let idx = 0; idx < rows.length; idx++) {
+        const row = rows[idx];
+        const rawCells = Array.isArray(row)
           ? row.map(c => String(c ?? "").trim()).filter(Boolean)
           : Object.values(row || {}).map(c => String(c ?? "").trim()).filter(Boolean);
 
-        if (!cells.length) continue;
+        if (!rawCells.length) continue;
 
-        const rtIdx = cells.findIndex(tok => roomTypeRegex.test(tok));
+        const rtIdx = rawCells.findIndex(tok => roomTypeRegex.test(tok));
         if (rtIdx === -1) continue;
 
-        const roomType = cells[rtIdx].toUpperCase();
+        const roomType = rawCells[rtIdx].toUpperCase();
 
         let roomNum = "";
         for (let i = rtIdx - 1; i >= 0; i--) {
-          const m = cells[i].match(/\b\d{3,5}\b/);
+          const m = rawCells[i].match(/\b\d{3,5}\b/);
           if (m) {
             roomNum = normalizeVhpRoomNumber(m[0]);
             if (roomNum.length >= 3 && roomNum.length <= 4) break;
@@ -919,9 +988,9 @@
 
         let arrangement = "";
         let arrIdx = -1;
-        for (let i = rtIdx + 1; i < Math.min(cells.length, rtIdx + 4); i++) {
-          if (arrRegex.test(cells[i])) {
-            arrangement = cells[i].toUpperCase();
+        for (let i = rtIdx + 1; i < Math.min(rawCells.length, rtIdx + 4); i++) {
+          if (arrRegex.test(rawCells[i])) {
+            arrangement = rawCells[i].toUpperCase();
             arrIdx = i;
             break;
           }
@@ -929,10 +998,10 @@
 
         const nameStart = arrIdx !== -1 ? arrIdx + 1 : rtIdx + 1;
         const guestParts = [];
-        for (let i = nameStart; i < cells.length; i++) {
-          const tok = cells[i];
+        for (let i = nameStart; i < rawCells.length; i++) {
+          const tok = rawCells[i];
           if (
-            /^(08\d+|\+62\d+|\+91\d+|\+60\d+|15\d{4}|BAR|OTA|LCA|HSE|VIP|SR|INA|CHN|IND|JPN|MYS|\d+\s*\/\s*\d+|\d{2}\/\d{2}\/\d{2})$/i.test(tok) ||
+            /^(08\d+|\+62\d+|\+91\d+|\+60\d+|15\d{4}|BAR|OTA|LCA|HSE|VIP|SR|INA|CHN|IND|JPN|MYS|\d+\s*\/\s*\d+|\d{2}\/\d{2}\/\d{2,4})$/i.test(tok) ||
             tok.includes("@")
           ) {
             break;
@@ -942,7 +1011,7 @@
         const guestName = guestParts.join(" ").replace(/\s+,/g, ",").trim() || `Guest Room ${roomNum}`;
 
         let paxCount = 0;
-        const joined = cells.join(" ");
+        const joined = rawCells.join(" ");
         const paxMatch = joined.match(/\b(\d+)\s*\/\s*(\d+)\b/);
         if (paxMatch) {
           paxCount = (parseInt(paxMatch[1], 10) || 0) + (parseInt(paxMatch[2], 10) || 0);
@@ -951,6 +1020,14 @@
         const finalMealPlan = arrangement || (paxCount > 0 ? "RB" : "RO");
         const entitledPax = finalMealPlan === "RO" ? 0 : Math.max(0, paxCount);
 
+        // Gabungkan token baris saat ini dan baris berikutnya jika Company/TA ada di kolom kanan atau baris sub-info
+        const nextRow = rows[idx + 1];
+        const nextCells = Array.isArray(nextRow)
+          ? nextRow.map(c => String(c ?? "").trim()).filter(Boolean)
+          : Object.values(nextRow || {}).map(c => String(c ?? "").trim()).filter(Boolean);
+        const contextTokens = [...rawCells, ...nextCells];
+        const { companyName, checkIn, checkOut } = extractCompanyAndStayDates(contextTokens);
+
         recordsMap.set(roomNum, {
           breakfast_date: bDate,
           room_number: roomNum,
@@ -958,6 +1035,9 @@
           entitled_pax: entitledPax,
           meal_plan: finalMealPlan,
           room_type: roomType,
+          company_name: companyName,
+          check_in_date: checkIn,
+          check_out_date: checkOut,
           updated_at: new Date().toISOString()
         });
       }
@@ -1023,7 +1103,7 @@
           for (let i = nameStartIdx; i < lineTokens.length; i++) {
             const tok = lineTokens[i];
             if (
-              /^(08\d+|\+62\d+|\+91\d+|\+60\d+|15\d{4}|BAR|OTA|LCA|HSE|VIP|SR|INA|CHN|IND|JPN|MYS|\d+\/\d+|\d{2}\/\d{2}\/\d{2})$/i.test(tok) ||
+              /^(08\d+|\+62\d+|\+91\d+|\+60\d+|15\d{4}|BAR|OTA|LCA|HSE|VIP|SR|INA|CHN|IND|JPN|MYS|\d+\/\d+|\d{2}\/\d{2}\/\d{2,4})$/i.test(tok) ||
               tok.includes("@")
             ) {
               break;
@@ -1043,6 +1123,7 @@
 
           const finalMealPlan = arrangement || (adultPax + childPax > 0 ? "RB" : "RO");
           const entitledPax = finalMealPlan === "RO" ? 0 : (adultPax + childPax);
+          const { companyName, checkIn, checkOut } = extractCompanyAndStayDates(lineTokens);
 
           recordsMap.set(roomNum, {
             breakfast_date: bDate,
@@ -1051,6 +1132,9 @@
             entitled_pax: entitledPax,
             meal_plan: finalMealPlan,
             room_type: roomType,
+            company_name: companyName,
+            check_in_date: checkIn,
+            check_out_date: checkOut,
             updated_at: new Date().toISOString()
           });
         }
@@ -1114,20 +1198,26 @@
 
     function exportCheckinCSV() {
       if (!checkinLogs.length) return showToast("Belum ada data check-in untuk di-export.", "warn");
-      const headers = ["Date", "Time", "Room", "Guest Name", "Entitled Pax", "Pax Entered", "Extra Pax", "Status", "Note"];
+      const headers = ["Date", "Time", "Room", "Guest Name", "Company", "Check In", "Check Out", "Entitled Pax", "Pax Entered", "Extra Pax", "Status", "Note"];
       const lines = [
         headers.join(","),
-        ...checkinLogs.map(l => [
-          l.breakfast_date,
-          new Date(l.checkin_at).toLocaleTimeString("id-ID"),
-          `"${l.room_number}"`,
-          `"${String(l.guest_name).replace(/"/g, '""')}"`,
-          l.entitled_pax,
-          l.pax_entered,
-          l.pax_extra,
-          l.status,
-          `"${String(l.greeter_note || "").replace(/"/g, '""')}"`
-        ].join(","))
+        ...checkinLogs.map(l => {
+          const m = masterList.find(x => String(x.room_number) === String(l.room_number)) || {};
+          return [
+            l.breakfast_date,
+            new Date(l.checkin_at).toLocaleTimeString("id-ID"),
+            `"${l.room_number}"`,
+            `"${String(l.guest_name).replace(/"/g, '""')}"`,
+            `"${String(m.company_name || "-").replace(/"/g, '""')}"`,
+            `"${String(m.check_in_date || "-").replace(/"/g, '""')}"`,
+            `"${String(m.check_out_date || "-").replace(/"/g, '""')}"`,
+            l.entitled_pax,
+            l.pax_entered,
+            l.pax_extra,
+            l.status,
+            `"${String(l.greeter_note || "").replace(/"/g, '""')}"`
+          ].join(",");
+        })
       ];
       const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" });
       const url = URL.createObjectURL(blob);
