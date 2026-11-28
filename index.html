@@ -2,7 +2,10 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#072a57" />
   <title>Breakfast Checking — Platinum Hotel & Convention Hall Balikpapan</title>
   <link rel="icon" href="favicon.jpg" />
   <script src="https://cdn.tailwindcss.com"></script>
@@ -10,92 +13,134 @@
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <style>
+    :root {
+      --vhp-navy-950: #051e3e;
+      --vhp-navy-900: #072a57;
+      --vhp-navy-800: #0b3d7a;
+      --vhp-border: #d5dfec;
+    }
+    * {
+      -webkit-tap-highlight-color: transparent;
+    }
     body {
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background-color: #eef2f7;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: #eaf0f7;
       color: #0f172a;
+      padding-bottom: env(safe-area-inset-bottom);
     }
-    .vhp-hero {
-      background: linear-gradient(180deg, #0b3d7a 0%, #072a57 100%);
+    /* VHP Cloud Executive Navy Gradient */
+    .vhp-cloud-shell {
+      background: radial-gradient(120% 140% at 0% 0%, #104c94 0%, #09356b 48%, #051f42 100%);
+      box-shadow: 0 18px 40px -12px rgba(5, 31, 66, 0.42);
     }
-    .vhp-kpi-card {
-      background: rgba(255, 255, 255, 0.11);
-      border: 1px solid rgba(255, 255, 255, 0.24);
-      backdrop-filter: blur(4px);
-    }
-    .vhp-btn-white {
-      background-color: #ffffff;
-      color: #082c59;
-      border: 1px solid #cbd5e1;
-    }
-    .vhp-btn-white:hover {
-      background-color: #f8fafc;
-    }
-    .vhp-btn-navy {
-      background-color: #072852;
-      color: #ffffff;
+    .vhp-glass-kpi {
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.07) 100%);
       border: 1px solid rgba(255, 255, 255, 0.22);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
     }
-    .vhp-btn-navy:hover {
-      background-color: #0a356c;
+    .vhp-btn-primary {
+      background: linear-gradient(180deg, #ffffff 0%, #f1f5f9 100%);
+      color: #072a57;
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      box-shadow: 0 2px 8px rgba(5, 31, 66, 0.18);
     }
-    .vhp-btn-danger {
-      background-color: #991b1b;
+    .vhp-btn-primary:hover {
+      background: #ffffff;
+    }
+    .vhp-btn-primary:active {
+      transform: scale(0.99);
+    }
+    .vhp-btn-secondary {
+      background: rgba(5, 31, 66, 0.62);
+      color: #f8fafc;
+      border: 1px solid rgba(186, 230, 253, 0.26);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+    }
+    .vhp-btn-secondary:hover {
+      background: rgba(11, 61, 122, 0.85);
+      border-color: rgba(186, 230, 253, 0.45);
+    }
+    .vhp-btn-secondary:active {
+      transform: scale(0.99);
+    }
+    .vhp-btn-danger-outline {
+      background: rgba(127, 29, 29, 0.68);
+      color: #fee2e2;
+      border: 1px solid rgba(252, 165, 165, 0.38);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+    }
+    .vhp-btn-danger-outline:hover {
+      background: rgba(153, 27, 27, 0.9);
       color: #ffffff;
-      border: 1px solid rgba(254, 202, 202, 0.35);
     }
-    .vhp-btn-danger:hover {
-      background-color: #b91c1c;
+    .vhp-btn-danger-outline:active {
+      transform: scale(0.99);
     }
-    .vhp-card {
+    .vhp-surface {
       background-color: #ffffff;
-      border: 1px solid #dbe3ee;
-      box-shadow: 0 4px 16px rgba(11, 61, 122, 0.06);
+      border: 1px solid var(--vhp-border);
+      box-shadow: 0 6px 24px -6px rgba(11, 61, 122, 0.08);
     }
-    .vhp-pill-title {
-      background-color: #09356b;
+    .vhp-section-badge {
+      background: linear-gradient(90deg, #0b3d7a 0%, #072a57 100%);
       color: #ffffff;
+      letter-spacing: 0.06em;
+    }
+    /* Mencegah auto-zoom di iOS Safari saat input difokuskan */
+    @media (max-width: 768px) {
+      input, select, textarea {
+        font-size: 16px !important;
+      }
     }
   </style>
 </head>
-<body class="min-h-screen">
+<body class="min-h-screen antialiased selection:bg-[#0b3d7a] selection:text-white">
 
   <!-- ==================== MODE MONITOR TAMU ==================== -->
-  <div id="guestMonitorView" class="hidden min-h-screen flex flex-col justify-between p-5 md:p-10 vhp-hero text-white">
-    <div class="flex items-center justify-between border-b border-white/20 pb-4">
+  <div id="guestMonitorView" class="hidden min-h-screen flex flex-col justify-between p-4 sm:p-6 md:p-10 vhp-cloud-shell text-white">
+    <div class="flex flex-wrap items-center justify-between gap-3 border-b border-white/20 pb-4">
       <div class="flex items-center gap-3.5">
-        <div class="bg-white rounded-xl p-2 shadow">
-          <img src="Logo.png" alt="Platinum Hotel Logo" onerror="this.style.display='none'" class="h-10 w-auto object-contain" />
+        <div id="monLogoBox" class="bg-white rounded-2xl p-2 shadow-md flex items-center justify-center min-w-[48px] min-h-[48px]">
+          <img
+            src="Logo.png"
+            alt="Platinum Hotel Logo"
+            onerror="this.style.display='none'; document.getElementById('monLogoFallback').classList.remove('hidden');"
+            class="h-10 w-auto object-contain"
+          />
+          <span id="monLogoFallback" class="hidden text-sm font-black tracking-tight text-[#072a57]">PHB</span>
         </div>
         <div>
-          <p class="text-xs uppercase tracking-[0.2em] text-sky-200 font-semibold">Platinum Hotel & Convention Hall Balikpapan</p>
-          <h1 class="text-xl md:text-3xl font-bold text-white mt-0.5">Restaurant Breakfast Welcome Screen</h1>
+          <p class="text-[11px] sm:text-xs uppercase tracking-[0.2em] text-sky-200 font-semibold">Platinum Hotel & Convention Hall Balikpapan</p>
+          <h1 class="text-lg sm:text-2xl md:text-3xl font-bold text-white mt-0.5">Restaurant Breakfast Welcome Screen</h1>
         </div>
       </div>
-      <div class="text-right">
-        <div id="monitorClock" class="text-xl md:text-3xl font-mono font-bold text-white">00:00:00 WITA</div>
+      <div class="text-right ml-auto">
+        <div id="monitorClock" class="text-lg sm:text-2xl md:text-3xl font-mono font-bold text-white">00:00:00 WITA</div>
         <button onclick="switchMode('greeter')" class="mt-1 text-xs text-sky-200 hover:text-white underline">Kembali ke Mode Greeter</button>
       </div>
     </div>
 
-    <div class="my-auto mx-auto w-full max-w-4xl rounded-3xl bg-white text-slate-900 p-8 md:p-12 text-center shadow-2xl border border-sky-200">
+    <div class="my-auto mx-auto w-full max-w-4xl rounded-3xl bg-white text-slate-900 p-6 sm:p-10 md:p-12 text-center shadow-2xl border border-sky-200">
       <p id="monitorBadge" class="inline-block px-4 py-1.5 rounded-full text-xs md:text-sm font-bold bg-[#09356b] text-white mb-6">
         SILAKAN TAP KARTU KAMAR ONITY ATAU KONFIRMASI DI MEJA GREETER
       </p>
-      <div id="monitorRoom" class="text-5xl md:text-8xl font-black tracking-tight text-[#082f60]">WELCOME</div>
-      <div id="monitorGuest" class="text-xl md:text-3xl font-semibold text-slate-700 mt-3">Tap keycard Onity atau pilih kamar</div>
-      <div id="monitorPaxInfo" class="mt-8 grid grid-cols-1 sm:grid-cols-3 gap-4 text-left hidden">
-        <div class="rounded-2xl bg-slate-50 p-5 border border-slate-200">
+      <div id="monitorRoom" class="text-4xl sm:text-6xl md:text-8xl font-black tracking-tight text-[#082f60]">WELCOME</div>
+      <div id="monitorGuest" class="text-lg sm:text-2xl md:text-3xl font-semibold text-slate-700 mt-3">Tap keycard Onity atau pilih kamar</div>
+      <div id="monitorPaxInfo" class="mt-8 grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4 text-left hidden">
+        <div class="rounded-2xl bg-slate-50 p-4 sm:p-5 border border-slate-200">
           <div class="text-xs uppercase font-semibold text-slate-500">Tipe / Arrangement</div>
-          <div id="monMealPlan" class="text-2xl font-bold text-[#082f60] mt-1">-</div>
+          <div id="monMealPlan" class="text-xl sm:text-2xl font-bold text-[#082f60] mt-1">-</div>
         </div>
-        <div class="rounded-2xl bg-slate-50 p-5 border border-slate-200">
+        <div class="rounded-2xl bg-slate-50 p-4 sm:p-5 border border-slate-200">
           <div class="text-xs uppercase font-semibold text-slate-500">Jatah Pax (VHP)</div>
-          <div id="monEntitled" class="text-2xl font-bold text-emerald-700 mt-1">0 Pax</div>
+          <div id="monEntitled" class="text-xl sm:text-2xl font-bold text-emerald-700 mt-1">0 Pax</div>
         </div>
-        <div class="rounded-2xl bg-slate-50 p-5 border border-slate-200">
+        <div class="rounded-2xl bg-slate-50 p-4 sm:p-5 border border-slate-200">
           <div class="text-xs uppercase font-semibold text-slate-500">Sisa Jatah Hari Ini</div>
-          <div id="monRemaining" class="text-2xl font-bold text-[#0b3d7a] mt-1">0 Pax</div>
+          <div id="monRemaining" class="text-xl sm:text-2xl font-bold text-[#0b3d7a] mt-1">0 Pax</div>
         </div>
       </div>
     </div>
@@ -105,78 +150,97 @@
     </div>
   </div>
 
-  <!-- ==================== MODE GREETER ==================== -->
-  <div id="greeterView" class="max-w-6xl mx-auto pb-8">
+  <!-- ==================== MODE GREETER (iOS, Android & PC) ==================== -->
+  <div id="greeterView" class="max-w-7xl mx-auto px-2.5 sm:px-4 md:px-6 pt-2.5 sm:pt-4 pb-10 space-y-4">
 
-    <!-- Top Navy Hero Panel -->
-    <section class="vhp-hero text-white rounded-b-3xl md:rounded-3xl md:mt-4 p-4 md:p-6 shadow-xl space-y-4">
-      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-        <div class="flex items-center gap-3">
-          <div class="bg-white rounded-xl p-2 shrink-0 shadow">
-            <img src="Logo.png" alt="Logo" onerror="this.style.display='none'" class="h-11 w-auto object-contain" />
+    <!-- Top VHP Cloud Hero Panel -->
+    <section class="vhp-cloud-shell text-white rounded-3xl p-4 sm:p-6 md:p-7 space-y-5">
+      <!-- Header Brand & Date Controls -->
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 border-b border-white/15 pb-4">
+        <div class="flex items-center gap-3.5">
+          <div class="bg-white rounded-2xl p-2 shrink-0 shadow-md flex items-center justify-center w-12 h-12 sm:w-14 sm:h-14">
+            <img
+              src="Logo.png"
+              alt="Logo Platinum Hotel"
+              onerror="this.style.display='none'; document.getElementById('heroLogoFallback').classList.remove('hidden');"
+              class="h-9 sm:h-10 w-auto object-contain"
+            />
+            <span id="heroLogoFallback" class="hidden text-base sm:text-lg font-black tracking-tight text-[#072a57]">PHB</span>
           </div>
           <div>
-            <h1 class="text-lg md:text-2xl font-extrabold leading-tight text-white">Platinum Hotel & Convention Hall</h1>
-            <p class="text-xs md:text-sm font-semibold tracking-wider uppercase text-sky-200">GUEST BREAKFAST CHECKING • VHP SYNC</p>
-            <span class="inline-block mt-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-white/15 border border-white/25 text-white">
-              BALIKPAPAN • F&B OPERATIONS
-            </span>
+            <div class="flex flex-wrap items-center gap-2">
+              <h1 class="text-lg sm:text-2xl md:text-[26px] font-extrabold tracking-tight leading-tight text-white">
+                Platinum Hotel & Convention Hall
+              </h1>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 mt-1">
+              <span class="text-xs sm:text-sm font-semibold tracking-wider uppercase text-sky-200">
+                GUEST BREAKFAST CHECKING • VHP CLOUD SYNC
+              </span>
+              <span class="px-2.5 py-0.5 rounded-full text-[10px] sm:text-[11px] font-bold bg-white/15 border border-white/25 text-white">
+                BALIKPAPAN • F&B OPERATIONS
+              </span>
+            </div>
           </div>
         </div>
 
-        <div class="flex items-center gap-2">
-          <input
-            type="date"
-            id="breakfastDate"
-            class="bg-[#07264d] border border-white/25 rounded-xl px-3 py-1.5 text-xs md:text-sm font-semibold text-white focus:outline-none"
-          />
+        <div class="flex items-center justify-between sm:justify-end gap-2.5">
+          <div class="flex items-center bg-[#041a38]/80 border border-white/25 rounded-xl px-3 py-1.5">
+            <span class="text-[11px] font-bold uppercase text-sky-200 mr-2 hidden sm:inline">Tanggal:</span>
+            <input
+              type="date"
+              id="breakfastDate"
+              class="bg-transparent text-xs sm:text-sm font-bold text-white focus:outline-none min-h-[30px]"
+            />
+          </div>
           <button
+            type="button"
             onclick="toggleConfigModal(true)"
-            class="bg-white/15 hover:bg-white/25 border border-white/25 text-white text-xs font-bold px-3 py-2 rounded-xl transition"
+            class="bg-white/15 hover:bg-white/25 border border-white/25 text-white text-xs sm:text-sm font-bold px-3.5 py-2.5 rounded-xl transition min-h-[42px]"
           >
             Supabase
           </button>
         </div>
       </div>
 
-      <!-- 4 KPI Cards -->
-      <div class="grid grid-cols-2 gap-3">
-        <div class="vhp-kpi-card rounded-2xl p-3.5 flex items-center gap-3">
-          <div class="w-10 h-10 rounded-xl bg-white/15 flex items-center justify-center text-lg font-black shrink-0">RM</div>
+      <!-- 4 KPI Cards (2 kolom di HP/Tablet, 4 kolom di PC lebar) -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-3.5">
+        <div class="vhp-glass-kpi rounded-2xl p-3.5 sm:p-4 flex items-center gap-3.5">
+          <div class="w-11 h-11 rounded-xl bg-white/15 border border-white/20 flex items-center justify-center text-sm sm:text-base font-black tracking-wider shrink-0">RM</div>
           <div>
-            <div class="text-[11px] font-bold uppercase tracking-wide text-sky-100">IN-HOUSE ROOMS</div>
-            <div id="kpiOccupied" class="text-xl md:text-2xl font-extrabold text-white mt-0.5">0</div>
+            <div class="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-sky-200">IN-HOUSE ROOMS</div>
+            <div id="kpiOccupied" class="text-2xl sm:text-3xl font-extrabold text-white mt-0.5 leading-none">0</div>
           </div>
         </div>
 
-        <div class="vhp-kpi-card rounded-2xl p-3.5 flex items-center gap-3">
-          <div class="w-10 h-10 rounded-xl bg-white/15 flex items-center justify-center text-lg font-black shrink-0">PX</div>
+        <div class="vhp-glass-kpi rounded-2xl p-3.5 sm:p-4 flex items-center gap-3.5">
+          <div class="w-11 h-11 rounded-xl bg-white/15 border border-white/20 flex items-center justify-center text-sm sm:text-base font-black tracking-wider shrink-0">PX</div>
           <div>
-            <div class="text-[11px] font-bold uppercase tracking-wide text-sky-100">ENTITLED PAX (VHP)</div>
-            <div id="kpiEntitled" class="text-xl md:text-2xl font-extrabold text-white mt-0.5">0</div>
+            <div class="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-sky-200">ENTITLED PAX (VHP)</div>
+            <div id="kpiEntitled" class="text-2xl sm:text-3xl font-extrabold text-white mt-0.5 leading-none">0</div>
           </div>
         </div>
 
-        <div class="vhp-kpi-card rounded-2xl p-3.5 flex items-center gap-3">
-          <div class="w-10 h-10 rounded-xl bg-white/15 flex items-center justify-center text-lg font-black shrink-0">CI</div>
+        <div class="vhp-glass-kpi rounded-2xl p-3.5 sm:p-4 flex items-center gap-3.5">
+          <div class="w-11 h-11 rounded-xl bg-white/15 border border-white/20 flex items-center justify-center text-sm sm:text-base font-black tracking-wider shrink-0">CI</div>
           <div>
-            <div class="text-[11px] font-bold uppercase tracking-wide text-sky-100">CHECKED-IN PAX</div>
-            <div id="kpiChecked" class="text-xl md:text-2xl font-extrabold text-white mt-0.5">0</div>
+            <div class="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-sky-200">CHECKED-IN PAX</div>
+            <div id="kpiChecked" class="text-2xl sm:text-3xl font-extrabold text-white mt-0.5 leading-none">0</div>
           </div>
         </div>
 
-        <div class="vhp-kpi-card rounded-2xl p-3.5 flex items-center gap-3">
-          <div class="w-10 h-10 rounded-xl bg-white/15 flex items-center justify-center text-lg font-black shrink-0">+X</div>
+        <div class="vhp-glass-kpi rounded-2xl p-3.5 sm:p-4 flex items-center gap-3.5">
+          <div class="w-11 h-11 rounded-xl bg-white/15 border border-white/20 flex items-center justify-center text-sm sm:text-base font-black tracking-wider shrink-0">+X</div>
           <div>
-            <div class="text-[11px] font-bold uppercase tracking-wide text-sky-100">EXTRA / ROOM ONLY</div>
-            <div id="kpiExtra" class="text-xl md:text-2xl font-extrabold text-white mt-0.5">0</div>
+            <div class="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-sky-200">EXTRA / ROOM ONLY</div>
+            <div id="kpiExtra" class="text-2xl sm:text-3xl font-extrabold text-white mt-0.5 leading-none">0</div>
           </div>
         </div>
       </div>
 
-      <!-- Tombol Aksi 2 Kolom -->
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
-        <label class="cursor-pointer vhp-btn-white font-bold text-sm py-3 px-4 rounded-xl shadow flex items-center justify-center gap-2 transition">
+      <!-- Tombol Aksi 3 Baris x 2 Kolom (Simetris di iOS, Android & PC) -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3 pt-1">
+        <label class="cursor-pointer vhp-btn-primary font-bold text-xs sm:text-sm py-3 px-4 rounded-xl flex items-center justify-center gap-2 transition min-h-[46px]">
           <span>+ Import VHP (Excel / CSV / PDF)</span>
           <input type="file" id="vhpFileInput" accept=".xlsx,.xls,.csv,.pdf" class="hidden" />
         </label>
@@ -184,7 +248,7 @@
         <button
           type="button"
           onclick="switchMode('guest')"
-          class="vhp-btn-navy font-bold text-sm py-3 px-4 rounded-xl shadow flex items-center justify-center gap-2 transition"
+          class="vhp-btn-secondary font-bold text-xs sm:text-sm py-3 px-4 rounded-xl flex items-center justify-center gap-2 transition min-h-[46px]"
         >
           <span>Guest Monitor Screen</span>
         </button>
@@ -192,7 +256,7 @@
         <button
           type="button"
           onclick="focusQuickCheckin()"
-          class="vhp-btn-white font-bold text-sm py-3 px-4 rounded-xl shadow flex items-center justify-center gap-2 transition"
+          class="vhp-btn-primary font-bold text-xs sm:text-sm py-3 px-4 rounded-xl flex items-center justify-center gap-2 transition min-h-[46px]"
         >
           <span>Tap Onity / Manual Check-In</span>
         </button>
@@ -200,15 +264,16 @@
         <button
           type="button"
           onclick="exportCheckinCSV()"
-          class="vhp-btn-navy font-bold text-sm py-3 px-4 rounded-xl shadow flex items-center justify-center gap-2 transition"
+          class="vhp-btn-secondary font-bold text-xs sm:text-sm py-3 px-4 rounded-xl flex items-center justify-center gap-2 transition min-h-[46px]"
         >
           <span>Export CSV Report</span>
         </button>
 
+        <!-- Baris Bawah Sejajar: Reset Room Matrix Filter (Kiri) & Hapus Data Tanggal (Kanan) -->
         <button
           type="button"
           onclick="resetMatrixView()"
-          class="vhp-btn-navy font-bold text-sm py-3 px-4 rounded-xl shadow flex items-center justify-center gap-2 transition"
+          class="vhp-btn-secondary font-bold text-xs sm:text-sm py-3 px-4 rounded-xl flex items-center justify-center gap-2 transition min-h-[46px]"
         >
           <span>Reset Room Matrix Filter</span>
         </button>
@@ -216,143 +281,140 @@
         <button
           type="button"
           onclick="toggleClearDateModal(true)"
-          class="vhp-btn-danger font-bold text-sm py-3 px-4 rounded-xl shadow flex items-center justify-center gap-2 transition"
+          class="vhp-btn-danger-outline font-bold text-xs sm:text-sm py-3 px-4 rounded-xl flex items-center justify-center gap-2 transition min-h-[46px]"
         >
-          <span>Clear Date (Hapus Data Tanggal)</span>
+          <span>Hapus Data Tanggal (Clear Date)</span>
         </button>
       </div>
     </section>
 
-    <!-- Main Content -->
-    <div class="px-3 md:px-0 mt-4 space-y-4">
+    <!-- Status Sync Pill -->
+    <div class="flex flex-wrap items-center justify-between gap-2 px-1">
+      <span id="syncStatusPill" class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-bold bg-emerald-700 text-white shadow-sm">
+        <span class="w-2 h-2 rounded-full bg-emerald-200 animate-pulse"></span>
+        Synced + Supabase Cloud
+      </span>
+      <span class="text-xs font-semibold text-slate-600">Support Excel (.xlsx/.csv) & PDF In-House Guest List VHP</span>
+    </div>
 
-      <!-- Status Sync Pill -->
-      <div class="flex flex-wrap items-center justify-between gap-2">
-        <span id="syncStatusPill" class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-bold bg-emerald-700 text-white shadow">
-          <span class="w-2 h-2 rounded-full bg-emerald-200"></span>
-          Synced + Supabase Cloud
+    <!-- Greeter / Tap Onity / Selected Room Check-In Card -->
+    <section class="vhp-surface rounded-2xl p-4 sm:p-5 space-y-4">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+        <span class="vhp-section-badge inline-flex items-center self-start px-3.5 py-1.5 rounded-lg text-[11px] sm:text-xs font-extrabold uppercase">
+          GREETER / ONITY CARD & CHECK-IN
         </span>
-        <span class="text-xs font-semibold text-slate-600">Support file Excel (.xlsx/.csv) & PDF In-House Guest List VHP</span>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 w-full md:w-auto">
+          <input
+            type="text"
+            id="rfidInput"
+            autocomplete="off"
+            placeholder="Tap kartu Onity di sini..."
+            class="bg-slate-50 border border-slate-300 focus:border-[#0b3d7a] focus:bg-white rounded-xl px-3.5 py-2 text-xs sm:text-sm font-mono text-slate-900 w-full md:w-48 focus:outline-none min-h-[42px]"
+          />
+          <input
+            type="text"
+            id="quickFilterInput"
+            oninput="renderRoomMatrix()"
+            placeholder="Search room, guest, company..."
+            class="bg-slate-50 border border-slate-300 focus:border-[#0b3d7a] focus:bg-white rounded-xl px-3.5 py-2 text-xs sm:text-sm text-slate-900 w-full md:w-56 focus:outline-none min-h-[42px]"
+          />
+        </div>
       </div>
 
-      <!-- Greeter / Tap Onity / Selected Room Check-In Card -->
-      <section class="vhp-card rounded-2xl p-4 md:p-5 space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <span class="vhp-pill-title inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-extrabold uppercase tracking-wide">
-            GREETER / ONITY CARD & CHECK-IN
+      <!-- Pairing Box saat UID baru di-tap -->
+      <div id="pairingBox" class="hidden rounded-xl bg-amber-50 border border-amber-300 p-3.5 space-y-2.5">
+        <div class="text-xs font-bold text-amber-900">
+          Kartu Onity Baru Terdeteksi: <span id="pendingCardUid" class="font-mono underline"></span>
+        </div>
+        <div class="flex flex-col sm:flex-row gap-2">
+          <select id="pairRoomSelect" class="flex-1 bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-900 min-h-[42px]"></select>
+          <button onclick="confirmCardBinding()" class="bg-[#0b3d7a] hover:bg-[#082c59] text-white font-bold text-xs px-4 py-2 rounded-xl min-h-[42px]">
+            Ikat Kartu & Pilih Kamar
+          </button>
+          <button onclick="cancelCardBinding()" class="bg-slate-200 text-slate-800 text-xs font-semibold px-3 py-2 rounded-xl min-h-[42px]">
+            Batal
+          </button>
+        </div>
+      </div>
+
+      <!-- Bar Data Kamar Terpilih -->
+      <div id="selectedRoomPanel" class="rounded-xl bg-slate-50/90 border border-slate-200/90 p-4">
+        <div class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+          Klik kotak nomor kamar pada matrix di bawah atau tap kartu Onity. Untuk memasukkan data tamu pagi, klik <b>+ Import VHP (Excel / CSV / PDF)</b> dan pilih file <code>INHOUSE GUEST LIST.xlsx</code> dari VHP.
+        </div>
+      </div>
+    </section>
+
+    <!-- Tab Tipe Kamar & Matrix Kotak-Kotak Nomor Kamar -->
+    <section class="vhp-surface rounded-2xl p-4 sm:p-5 space-y-4">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2.5 border-b border-slate-200 pb-3">
+        <div class="flex flex-wrap items-center gap-2.5">
+          <span class="vhp-section-badge inline-flex items-center px-3.5 py-1.5 rounded-lg text-[11px] sm:text-xs font-extrabold uppercase">
+            ROOM TYPE & PAX MATRIX
           </span>
-          <div class="flex flex-wrap items-center gap-2">
-            <input
-              type="text"
-              id="rfidInput"
-              autocomplete="off"
-              placeholder="Tap kartu Onity di sini..."
-              class="bg-slate-50 border border-slate-300 focus:border-[#0b3d7a] rounded-xl px-3 py-1.5 text-xs font-mono text-slate-900 w-44 focus:outline-none"
-            />
-            <input
-              type="text"
-              id="quickFilterInput"
-              oninput="renderRoomMatrix()"
-              placeholder="Search room, guest, or company..."
-              class="bg-slate-50 border border-slate-300 focus:border-[#0b3d7a] rounded-xl px-3 py-1.5 text-xs text-slate-900 w-52 focus:outline-none"
-            />
-          </div>
+          <span class="text-xs text-slate-500">Klik kotak kamar untuk cek Pax & Check-In</span>
         </div>
 
-        <!-- Pairing Box saat UID baru di-tap -->
-        <div id="pairingBox" class="hidden rounded-xl bg-amber-50 border border-amber-300 p-3.5 space-y-2.5">
-          <div class="text-xs font-bold text-amber-900">
-            Kartu Onity Baru Terdeteksi: <span id="pendingCardUid" class="font-mono underline"></span>
-          </div>
-          <div class="flex flex-col sm:flex-row gap-2">
-            <select id="pairRoomSelect" class="flex-1 bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-900"></select>
-            <button onclick="confirmCardBinding()" class="bg-[#0b3d7a] hover:bg-[#082c59] text-white font-bold text-xs px-4 py-2 rounded-xl">
-              Ikat Kartu & Pilih Kamar
-            </button>
-            <button onclick="cancelCardBinding()" class="bg-slate-200 text-slate-800 text-xs font-semibold px-3 py-2 rounded-xl">
-              Batal
-            </button>
-          </div>
+        <div class="flex flex-wrap items-center gap-3 text-[11px] sm:text-xs font-semibold text-slate-700">
+          <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-emerald-100 border border-emerald-600 inline-block"></span> Ada Jatah Pax</span>
+          <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-sky-100 border border-[#0b3d7a] inline-block"></span> Sudah Sarapan (Full)</span>
+          <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-rose-100 border border-rose-600 inline-block"></span> Room Only / 0 Pax</span>
+          <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-slate-100 border border-slate-300 inline-block"></span> Vacant</span>
         </div>
+      </div>
 
-        <!-- Bar Data Kamar Terpilih -->
-        <div id="selectedRoomPanel" class="rounded-xl bg-slate-50 border border-slate-200 p-4">
-          <div class="text-xs md:text-sm text-slate-600">
-            Klik kotak nomor kamar pada matrix di bawah atau tap kartu Onity. Untuk memasukkan data tamu pagi, klik <b>+ Import VHP (Excel / CSV / PDF)</b> dan pilih file <code>INHOUSE GUEST LIST.xlsx</code> dari VHP.
-          </div>
-        </div>
-      </section>
+      <!-- Tab Tipe Kamar (Horizontal scroll mulus di iOS/Android) -->
+      <div id="roomTypeTabs" class="flex items-center gap-2 overflow-x-auto pb-1"></div>
 
-      <!-- Tab Tipe Kamar & Matrix Kotak-Kotak Nomor Kamar -->
-      <section class="vhp-card rounded-2xl p-4 md:p-5 space-y-4">
-        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-2 border-b border-slate-200 pb-3">
-          <div class="flex items-center gap-2.5">
-            <span class="vhp-pill-title inline-flex items-center px-3.5 py-1.5 rounded-lg text-xs font-extrabold uppercase tracking-wide">
-              ROOM TYPE & PAX MATRIX
-            </span>
-            <span class="text-xs text-slate-500">Klik kotak kamar untuk cek Pax & Check-In</span>
-          </div>
+      <!-- Grid Kotak Nomor Kamar -->
+      <div id="roomMatrixGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 xl:grid-cols-8 gap-2.5 pt-1"></div>
+    </section>
 
-          <div class="flex flex-wrap items-center gap-3 text-xs font-semibold text-slate-700">
-            <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-emerald-100 border border-emerald-600 inline-block"></span> Ada Jatah Pax</span>
-            <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-sky-100 border border-[#0b3d7a] inline-block"></span> Pax Penuh</span>
-            <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-rose-100 border border-rose-600 inline-block"></span> Room Only / 0 Pax</span>
-            <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-slate-100 border border-slate-300 inline-block"></span> Vacant</span>
-          </div>
-        </div>
+    <!-- Log Check-In Hari Ini -->
+    <section class="vhp-surface rounded-2xl p-4 sm:p-5 space-y-3">
+      <div class="flex items-center justify-between">
+        <span class="vhp-section-badge inline-flex items-center px-3.5 py-1.5 rounded-lg text-[11px] sm:text-xs font-extrabold uppercase">
+          TODAY BREAKFAST CHECK-IN LOG
+        </span>
+        <span id="logCount" class="text-xs font-bold text-slate-600">0 entri</span>
+      </div>
+      <div id="logList" class="space-y-2 max-h-80 overflow-y-auto pr-1">
+        <div class="text-xs text-slate-500 py-6 text-center">Belum ada transaksi check-in sarapan.</div>
+      </div>
+    </section>
 
-        <!-- Tab Tipe Kamar -->
-        <div id="roomTypeTabs" class="flex flex-wrap gap-2"></div>
-
-        <!-- Grid Kotak Nomor Kamar -->
-        <div id="roomMatrixGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-2.5 pt-1"></div>
-      </section>
-
-      <!-- Log Check-In Hari Ini -->
-      <section class="vhp-card rounded-2xl p-4 md:p-5 space-y-3">
-        <div class="flex items-center justify-between">
-          <span class="vhp-pill-title inline-flex items-center px-3.5 py-1.5 rounded-lg text-xs font-extrabold uppercase tracking-wide">
-            TODAY BREAKFAST CHECK-IN LOG
-          </span>
-          <span id="logCount" class="text-xs font-bold text-slate-600">0 entri</span>
-        </div>
-        <div id="logList" class="space-y-2 max-h-72 overflow-y-auto pr-1">
-          <div class="text-xs text-slate-500 py-6 text-center">Belum ada transaksi check-in sarapan.</div>
-        </div>
-      </section>
-
-    </div>
   </div>
 
-  <!-- Modal Konfirmasi Clear Date -->
-  <div id="clearDateModal" class="hidden fixed inset-0 bg-slate-950/70 flex items-center justify-center p-4 z-50">
-    <div class="bg-white text-slate-900 border border-slate-200 rounded-2xl max-w-md w-full p-6 space-y-4 shadow-2xl">
-      <div class="flex items-center gap-2 text-rose-700">
-        <h3 class="text-lg font-extrabold">Hapus Data Tanggal (Clear Date)</h3>
+  <!-- Modal Konfirmasi Hapus Data Tanggal (Clear Date) -->
+  <div id="clearDateModal" class="hidden fixed inset-0 bg-slate-950/70 backdrop-blur-xs flex items-center justify-center p-4 z-50">
+    <div class="bg-white text-slate-900 border border-slate-200 rounded-2xl max-w-md w-full p-5 sm:p-6 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h3 class="text-base sm:text-lg font-extrabold text-rose-700">Hapus Data Tanggal (Clear Date)</h3>
+        <button onclick="toggleClearDateModal(false)" class="text-slate-400 hover:text-slate-700 text-sm font-bold px-2">✕</button>
       </div>
-      <p class="text-xs md:text-sm text-slate-600 leading-relaxed">
-        Data yang akan dihapus berlaku untuk tanggal terpilih: <strong id="clearTargetDateLabel" class="text-[#082f60]"></strong>.
-        Gunakan fitur ini jika terjadi salah *upload* file VHP agar data salah tidak tercampur dengan file yang benar.
+      <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+        Pilih cakupan data yang ingin dihapus untuk tanggal: <strong id="clearTargetDateLabel" class="text-[#082f60] bg-sky-50 px-2 py-0.5 rounded"></strong>.
+        Gunakan ini jika salah *upload* file VHP agar data tidak tercampur.
       </p>
 
-      <div class="space-y-2 bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs">
-        <label class="flex items-start gap-2 cursor-pointer font-semibold text-slate-800">
-          <input type="radio" name="clearScope" id="scopeMasterOnly" value="master_only" checked class="mt-0.5" />
+      <div class="space-y-2.5 bg-slate-50 border border-slate-200 rounded-xl p-3.5 text-xs">
+        <label class="flex items-start gap-2.5 cursor-pointer font-semibold text-slate-800">
+          <input type="radio" name="clearScope" id="scopeMasterOnly" value="master_only" checked class="mt-1" />
           <span>
-            <b>Hapus Data In-House Master saja</b> (`bf_inhouse_master`) — cocok jika ingin langsung *import* ulang file VHP yang benar.
+            <b>Hapus Data In-House Master saja</b> — menghapus daftar kamar VHP tanggal ini agar bisa langsung *import* ulang file yang benar.
           </span>
         </label>
-        <label class="flex items-start gap-2 cursor-pointer font-semibold text-slate-800 pt-1">
-          <input type="radio" name="clearScope" id="scopeAllDate" value="all_date" class="mt-0.5" />
+        <label class="flex items-start gap-2.5 cursor-pointer font-semibold text-slate-800 pt-1 border-t border-slate-200">
+          <input type="radio" name="clearScope" id="scopeAllDate" value="all_date" class="mt-1" />
           <span>
-            <b>Hapus Semua Data Tanggal Ini</b> (Master Kamar + Log Check-In + Binding Kartu Onity).
+            <b>Hapus Semua Data Tanggal Ini</b> — menghapus Master Kamar + Log Check-In + Binding Kartu Onity secara menyeluruh.
           </span>
         </label>
       </div>
 
       <div class="flex justify-end gap-2 pt-2">
-        <button onclick="toggleClearDateModal(false)" class="px-4 py-2 rounded-xl bg-slate-200 text-slate-800 font-semibold text-sm">Batal</button>
-        <button id="btnConfirmClearDate" onclick="executeClearDate()" class="px-4 py-2 rounded-xl bg-rose-700 hover:bg-rose-800 text-white font-bold text-sm">
+        <button onclick="toggleClearDateModal(false)" class="px-4 py-2.5 rounded-xl bg-slate-200 text-slate-800 font-semibold text-xs sm:text-sm">Batal</button>
+        <button id="btnConfirmClearDate" onclick="executeClearDate()" class="px-4 py-2.5 rounded-xl bg-rose-700 hover:bg-rose-800 text-white font-bold text-xs sm:text-sm shadow">
           Ya, Hapus Data
         </button>
       </div>
@@ -360,9 +422,12 @@
   </div>
 
   <!-- Modal Konfigurasi Supabase -->
-  <div id="configModal" class="hidden fixed inset-0 bg-slate-950/70 flex items-center justify-center p-4 z-50">
-    <div class="bg-white text-slate-900 border border-slate-200 rounded-2xl max-w-md w-full p-6 space-y-4 shadow-2xl">
-      <h3 class="text-lg font-extrabold text-[#082f60]">Konfigurasi Supabase</h3>
+  <div id="configModal" class="hidden fixed inset-0 bg-slate-950/70 backdrop-blur-xs flex items-center justify-center p-4 z-50">
+    <div class="bg-white text-slate-900 border border-slate-200 rounded-2xl max-w-md w-full p-5 sm:p-6 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h3 class="text-base sm:text-lg font-extrabold text-[#082f60]">Konfigurasi Supabase Cloud</h3>
+        <button onclick="toggleConfigModal(false)" class="text-slate-400 hover:text-slate-700 text-sm font-bold px-2">✕</button>
+      </div>
       <div class="space-y-3">
         <div>
           <label class="block text-xs font-bold text-slate-600 mb-1">Supabase Project URL</label>
@@ -374,14 +439,14 @@
         </div>
       </div>
       <div class="flex justify-end gap-2 pt-2">
-        <button onclick="toggleConfigModal(false)" class="px-4 py-2 rounded-xl bg-slate-200 text-slate-800 font-semibold text-sm">Tutup</button>
-        <button onclick="saveSupabaseConfig()" class="px-4 py-2 rounded-xl bg-[#0b3d7a] hover:bg-[#082c59] text-white font-bold text-sm">Simpan</button>
+        <button onclick="toggleConfigModal(false)" class="px-4 py-2.5 rounded-xl bg-slate-200 text-slate-800 font-semibold text-xs sm:text-sm">Tutup</button>
+        <button onclick="saveSupabaseConfig()" class="px-4 py-2.5 rounded-xl bg-[#0b3d7a] hover:bg-[#082c59] text-white font-bold text-xs sm:text-sm shadow">Simpan</button>
       </div>
     </div>
   </div>
 
   <!-- Toast -->
-  <div id="toast" class="hidden fixed bottom-5 right-5 z-50 px-4 py-3 rounded-xl text-sm font-bold shadow-xl border"></div>
+  <div id="toast" class="hidden fixed bottom-5 left-4 right-4 sm:left-auto sm:right-5 z-50 px-4 py-3 rounded-xl text-xs sm:text-sm font-bold shadow-xl border text-center sm:text-left"></div>
 
   <script>
     if (window.pdfjsLib) {
@@ -437,7 +502,7 @@
         error: "bg-rose-700 text-white border-rose-500",
         info: "bg-slate-900 text-white border-slate-700"
       };
-      el.className = `fixed bottom-5 right-5 z-50 px-4 py-3 rounded-xl text-sm font-bold shadow-xl border ${styles[type] || styles.info}`;
+      el.className = `fixed bottom-5 left-4 right-4 sm:left-auto sm:right-5 z-50 px-4 py-3 rounded-xl text-xs sm:text-sm font-bold shadow-xl border text-center sm:text-left ${styles[type] || styles.info}`;
       el.textContent = msg;
       el.classList.remove("hidden");
       clearTimeout(window.__toastTimer);
@@ -477,7 +542,7 @@
 
         selectedRoom = null;
         document.getElementById("selectedRoomPanel").innerHTML = `
-          <div class="text-xs md:text-sm text-slate-600">
+          <div class="text-xs sm:text-sm text-slate-600">
             Data tanggal <b>${escapeHtml(bDate)}</b> sudah dibersihkan. Klik <b>+ Import VHP (Excel / CSV / PDF)</b> untuk memasukkan file VHP yang benar.
           </div>
         `;
@@ -543,13 +608,13 @@
         sb = window.supabase.createClient(url, key);
         setupRealtime();
         if (pill) {
-          pill.className = "inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-bold bg-emerald-700 text-white shadow";
-          pill.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-200"></span> Synced + Supabase Cloud`;
+          pill.className = "inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-bold bg-emerald-700 text-white shadow-sm";
+          pill.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-200 animate-pulse"></span> Synced + Supabase Cloud`;
         }
         return true;
       }
       if (pill) {
-        pill.className = "inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-bold bg-amber-700 text-white shadow";
+        pill.className = "inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-bold bg-amber-700 text-white shadow-sm";
         pill.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-200"></span> Belum Terhubung Supabase`;
       }
       return false;
@@ -563,6 +628,8 @@
     }
 
     function focusRfidInput() {
+      const isTouchDevice = "ontouchstart" in window || navigator.maxTouchPoints > 0;
+      if (isTouchDevice) return; // Hindari keyboard HP/iPad muncul otomatis tanpa diminta
       const cfgOpen = !document.getElementById("configModal").classList.contains("hidden");
       const clrOpen = !document.getElementById("clearDateModal").classList.contains("hidden");
       const pairingOpen = !document.getElementById("pairingBox").classList.contains("hidden");
@@ -687,9 +754,9 @@
         return `
           <button
             onclick="setActiveTab('${k}')"
-            class="px-3.5 py-1.5 rounded-xl text-xs font-bold transition border ${
+            class="shrink-0 px-3.5 py-2 rounded-xl text-xs font-bold transition border ${
               active
-                ? "bg-[#0b3d7a] text-white border-[#072852] shadow"
+                ? "bg-[#0b3d7a] text-white border-[#072852] shadow-sm"
                 : "bg-slate-100 text-slate-700 border-slate-300 hover:bg-slate-200"
             }"
           >
@@ -729,7 +796,7 @@
       }
 
       grid.innerHTML = filtered.map(vm => {
-        let boxStyle = "bg-slate-50 border-slate-300 text-slate-600 hover:border-[#0b3d7a]";
+        let boxStyle = "bg-slate-50/80 border-slate-300 text-slate-600 hover:border-[#0b3d7a]";
         let paxBadge = `<span class="text-[11px] font-semibold text-slate-400">Vacant</span>`;
 
         if (vm.is_occupied) {
@@ -740,23 +807,23 @@
             boxStyle = "bg-emerald-50 border-emerald-500 text-slate-900 hover:border-emerald-700";
             paxBadge = `<span class="text-[11px] font-extrabold text-emerald-700">Pax: ${vm.remaining_pax}/${vm.entitled_pax}</span>`;
           } else {
-            boxStyle = "bg-sky-50 border-[#0b3d7a] text-[#082f60] hover:border-[#072852]";
-            paxBadge = `<span class="text-[11px] font-bold text-[#0b3d7a]">Full (${vm.used_pax}/${vm.entitled_pax})</span>`;
+            boxStyle = "bg-sky-100/90 border-[#0b3d7a] text-[#072a57] hover:border-[#051e3e]";
+            paxBadge = `<span class="text-[11px] font-extrabold text-[#072a57]">✓ Full (${vm.used_pax}/${vm.entitled_pax})</span>`;
           }
         }
 
         const isSelected = selectedRoom && selectedRoom.room_number === vm.room_number;
-        const ringClass = isSelected ? "ring-2 ring-[#0b3d7a] scale-[1.02]" : "";
+        const ringClass = isSelected ? "ring-2 ring-[#0b3d7a] scale-[1.02] shadow-md" : "shadow-xs";
 
         return `
           <button
             type="button"
             onclick="onClickRoomBox('${escapeHtml(vm.room_number)}')"
-            class="text-left rounded-xl border p-2.5 transition ${boxStyle} ${ringClass} flex flex-col justify-between min-h-[104px] shadow-xs"
+            class="text-left rounded-xl border p-2.5 transition ${boxStyle} ${ringClass} flex flex-col justify-between min-h-[108px]"
           >
             <div class="flex items-center justify-between gap-1">
               <span class="text-base font-black tracking-tight">${escapeHtml(vm.room_number)}</span>
-              <span class="text-[10px] px-1.5 py-0.5 rounded bg-white/90 border border-slate-200 font-bold text-slate-700">${escapeHtml(vm.raw_room_type)}</span>
+              <span class="text-[10px] px-1.5 py-0.5 rounded bg-white/95 border border-slate-200 font-bold text-slate-700">${escapeHtml(vm.raw_room_type)}</span>
             </div>
             <div class="text-[11px] truncate opacity-95 my-0.5 font-bold">${escapeHtml(vm.guest_name)}</div>
             ${vm.is_occupied ? `
@@ -788,14 +855,14 @@
         <div class="flex flex-wrap items-start justify-between gap-3 border-b border-slate-200 pb-3">
           <div class="space-y-1">
             <div class="flex flex-wrap items-center gap-2">
-              <span class="text-2xl font-black text-[#082f60]">Kamar ${escapeHtml(vm.room_number)}</span>
+              <span class="text-xl sm:text-2xl font-black text-[#082f60]">Kamar ${escapeHtml(vm.room_number)}</span>
               <span class="text-xs px-2.5 py-0.5 rounded-full bg-[#09356b] text-white font-bold">${escapeHtml(vm.raw_room_type)}</span>
               <span class="text-xs px-2.5 py-0.5 rounded-full bg-slate-200 text-slate-800 font-bold">${escapeHtml(vm.meal_plan)}</span>
             </div>
-            <div class="text-sm font-bold text-slate-900">${escapeHtml(vm.guest_name)}</div>
+            <div class="text-sm sm:text-base font-bold text-slate-900">${escapeHtml(vm.guest_name)}</div>
           </div>
 
-          <div class="text-right">
+          <div class="text-left sm:text-right">
             <div class="text-[11px] font-semibold text-slate-500">Jatah VHP / Terpakai / Sisa</div>
             <div class="text-lg font-extrabold text-slate-900">
               ${vm.entitled_pax} <span class="text-slate-400">/</span> <span class="text-[#0b3d7a]">${vm.used_pax}</span> <span class="text-slate-400">/</span> <span class="${vm.remaining_pax > 0 ? "text-emerald-700" : "text-rose-700"}">${vm.remaining_pax} Pax</span>
@@ -822,11 +889,11 @@
           <div class="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-2.5 bg-white border border-slate-300 rounded-xl p-3">
             <div>
               <label class="block text-[11px] font-bold text-[#082f60] mb-1">Nama Tamu Manual (Early Check-In / Walk-In)</label>
-              <input type="text" id="manualGuestName" placeholder="Contoh: Tn. Andi (Early CI)" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-1.5 text-xs text-slate-900" />
+              <input type="text" id="manualGuestName" placeholder="Contoh: Tn. Andi (Early CI)" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-900" />
             </div>
             <div>
               <label class="block text-[11px] font-bold text-slate-600 mb-1">Arrangement</label>
-              <select id="manualMealPlan" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-1.5 text-xs text-slate-900">
+              <select id="manualMealPlan" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-900">
                 <option value="RB">RB (Room & Breakfast - Verifikasi FO)</option>
                 <option value="RO">RO (Room Only / Extra Charge)</option>
               </select>
@@ -837,13 +904,13 @@
         <div class="mt-3 grid grid-cols-1 sm:grid-cols-3 gap-2.5 items-end">
           <div>
             <label class="block text-[11px] font-bold text-slate-600 mb-1">Jumlah Pax Hadir</label>
-            <input type="number" id="paxInput" min="1" max="20" value="${defaultPax}" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-base font-extrabold text-slate-900" />
+            <input type="number" id="paxInput" min="1" max="20" value="${defaultPax}" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-base font-extrabold text-slate-900 min-h-[44px]" />
           </div>
           <div>
             <label class="block text-[11px] font-bold text-slate-600 mb-1">Catatan</label>
-            <input type="text" id="noteInput" placeholder="Opsional" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-900" />
+            <input type="text" id="noteInput" placeholder="Opsional" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-900 min-h-[44px]" />
           </div>
-          <button onclick="submitCheckin()" class="w-full bg-[#0b3d7a] hover:bg-[#082c59] text-white font-extrabold py-2.5 px-4 rounded-xl text-xs transition shadow">
+          <button onclick="submitCheckin()" class="w-full bg-[#0b3d7a] hover:bg-[#082c59] text-white font-extrabold py-2.5 px-4 rounded-xl text-xs sm:text-sm transition shadow min-h-[44px]">
             CHECK IN KAMAR ${escapeHtml(vm.room_number)}
           </button>
         </div>
@@ -1007,13 +1074,15 @@
           ? "bg-rose-100 text-rose-800 border-rose-300"
           : "bg-emerald-100 text-emerald-800 border-emerald-300";
         return `
-          <div class="rounded-xl bg-slate-50 border border-slate-200 px-3 py-2 flex items-center justify-between gap-2">
-            <div>
-              <span class="font-extrabold text-xs text-[#082f60]">Kmr ${escapeHtml(l.room_number)}</span>
-              <span class="text-xs font-semibold text-slate-800 ml-1.5">${escapeHtml(l.guest_name)}</span>
-              <div class="text-[10px] text-slate-500">${timeStr} • ${escapeHtml(l.status)}${l.greeter_note ? " • " + escapeHtml(l.greeter_note) : ""}</div>
+          <div class="rounded-xl bg-slate-50 border border-slate-200 px-3.5 py-2.5 flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="truncate">
+                <span class="font-extrabold text-xs text-[#082f60]">Kmr ${escapeHtml(l.room_number)}</span>
+                <span class="text-xs font-semibold text-slate-800 ml-1.5">${escapeHtml(l.guest_name)}</span>
+              </div>
+              <div class="text-[10px] text-slate-500 mt-0.5">${timeStr} • ${escapeHtml(l.status)}${l.greeter_note ? " • " + escapeHtml(l.greeter_note) : ""}</div>
             </div>
-            <span class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full border ${alertStyle}">
+            <span class="shrink-0 text-[11px] font-extrabold px-2.5 py-0.5 rounded-full border ${alertStyle}">
               ${l.pax_entered} Pax${l.pax_extra > 0 ? ` (+${l.pax_extra})` : ""}
             </span>
           </div>
