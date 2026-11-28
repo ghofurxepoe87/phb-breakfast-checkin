@@ -315,11 +315,11 @@
       <div class="space-y-3">
         <div>
           <label class="block text-xs font-bold text-slate-600 mb-1">Supabase Project URL</label>
-          <input type="text" id="cfgUrl" placeholder="https://xxxx.supabase.co" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-sm text-slate-900" />
+          <input type="text" id="cfgUrl" placeholder="https://hupvhnvztvzqbdhuukpt.supabase.co" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-sm text-slate-900" />
         </div>
         <div>
-          <label class="block text-xs font-bold text-slate-600 mb-1">Supabase Anon Key</label>
-          <input type="password" id="cfgKey" placeholder="eyJ..." class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-sm text-slate-900" />
+          <label class="block text-xs font-bold text-slate-600 mb-1">Supabase Publishable / Anon Key</label>
+          <input type="text" id="cfgKey" placeholder="sb_publishable_..." class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-sm text-slate-900" />
         </div>
       </div>
       <div class="flex justify-end gap-2 pt-2">
@@ -337,10 +337,10 @@
       pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
     }
 
-    const DEFAULT_SUPABASE_URL = "";
-    const DEFAULT_SUPABASE_KEY = "";
+    // Kredensial proyek Supabase Platinum Hotel & Convention Hall Balikpapan
+    const DEFAULT_SUPABASE_URL = "https://hupvhnvztvzqbdhuukpt.supabase.co";
+    const DEFAULT_SUPABASE_KEY = "sb_publishable_AvLLrrZ0-7F2_AXjC1LQhg_H_bolEmB";
 
-    // Kelompok tipe kamar sesuai kode VHP Platinum Hotel Balikpapan (DLXQQ/DLXTT/DLXOO & BSNQQ/BSNTT/BSNOO)
     const ROOM_GROUP_LABELS = {
       "ALL": "Semua Kamar",
       "DLX": "Deluxe (DLX)",
@@ -358,6 +358,7 @@
     ];
 
     let sb = null;
+    let realtimeChannel = null;
     let masterList = [];
     let cardBindings = [];
     let checkinLogs = [];
@@ -366,6 +367,13 @@
     let pendingUid = null;
 
     const todayStr = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Makassar" });
+
+    function cleanSupabaseUrl(rawUrl) {
+      return String(rawUrl || "")
+        .trim()
+        .replace(/\/rest\/v1\/?$/i, "")
+        .replace(/\/+$/, "");
+    }
 
     function getDateVal() {
       return document.getElementById("breakfastDate").value || todayStr;
@@ -387,15 +395,17 @@
     }
 
     function toggleConfigModal(show) {
-      document.getElementById("cfgUrl").value = localStorage.getItem("bf_sb_url") || DEFAULT_SUPABASE_URL;
-      document.getElementById("cfgKey").value = localStorage.getItem("bf_sb_key") || DEFAULT_SUPABASE_KEY;
+      const savedUrl = localStorage.getItem("bf_sb_url") || DEFAULT_SUPABASE_URL;
+      const savedKey = localStorage.getItem("bf_sb_key") || DEFAULT_SUPABASE_KEY;
+      document.getElementById("cfgUrl").value = cleanSupabaseUrl(savedUrl);
+      document.getElementById("cfgKey").value = savedKey.trim();
       document.getElementById("configModal").classList.toggle("hidden", !show);
     }
 
     function saveSupabaseConfig() {
-      const url = document.getElementById("cfgUrl").value.trim();
+      const url = cleanSupabaseUrl(document.getElementById("cfgUrl").value);
       const key = document.getElementById("cfgKey").value.trim();
-      if (!url || !key) return showToast("URL dan Anon Key wajib diisi.", "error");
+      if (!url || !key) return showToast("Project URL dan Publishable/Anon Key wajib diisi.", "error");
       localStorage.setItem("bf_sb_url", url);
       localStorage.setItem("bf_sb_key", key);
       initSupabase();
@@ -404,12 +414,27 @@
       showToast("Konfigurasi Supabase tersimpan.", "success");
     }
 
+    function setupRealtime() {
+      if (!sb) return;
+      if (realtimeChannel) {
+        sb.removeChannel(realtimeChannel);
+        realtimeChannel = null;
+      }
+      realtimeChannel = sb
+        .channel("phb-breakfast-realtime")
+        .on("postgres_changes", { event: "*", schema: "public", table: "bf_inhouse_master" }, () => refreshAll())
+        .on("postgres_changes", { event: "*", schema: "public", table: "bf_card_bindings" }, () => refreshAll())
+        .on("postgres_changes", { event: "*", schema: "public", table: "bf_checkin_logs" }, () => refreshAll())
+        .subscribe();
+    }
+
     function initSupabase() {
-      const url = localStorage.getItem("bf_sb_url") || DEFAULT_SUPABASE_URL;
-      const key = localStorage.getItem("bf_sb_key") || DEFAULT_SUPABASE_KEY;
+      const url = cleanSupabaseUrl(localStorage.getItem("bf_sb_url") || DEFAULT_SUPABASE_URL);
+      const key = (localStorage.getItem("bf_sb_key") || DEFAULT_SUPABASE_KEY).trim();
       const pill = document.getElementById("syncStatusPill");
       if (url && key && window.supabase) {
         sb = window.supabase.createClient(url, key);
+        setupRealtime();
         if (pill) {
           pill.className = "inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-bold bg-emerald-700 text-white shadow";
           pill.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-200"></span> Synced + Supabase Cloud`;
@@ -418,7 +443,7 @@
       }
       if (pill) {
         pill.className = "inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-bold bg-amber-700 text-white shadow";
-        pill.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-200"></span> Local / Belum Terhubung Supabase`;
+        pill.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-200"></span> Belum Terhubung Supabase`;
       }
       return false;
     }
@@ -852,10 +877,8 @@
       showToast("Tampilan matrix kamar direset.", "info");
     }
 
-    // ==================== PARSER PDF VHP (INHOUSE GUEST LIST.pdf) ====================
     function normalizeVhpRoomNumber(rawDigits) {
       let d = String(rawDigits || "").replace(/\D/g, "");
-      // Koreksi jika nomor urut baris PDF menempel di depan nomor kamar 3-4 digit (mis. 11005 -> 1005, 1516 -> 516, 1630 -> 630)
       if (d.length === 5 && d.endsWith("1005")) return "1005";
       if (d.length === 4 && !d.startsWith("10")) {
         const last3 = d.slice(1);
@@ -873,13 +896,11 @@
       const recordsMap = new Map();
       const roomTypeRegex = /^(DLXQQ|DLXTT|DLXOO|BSNQQ|BSNTT|BSNOO|DLX[A-Z0-9]*|BSN[A-Z0-9]*|STE[A-Z0-9]*|JST[A-Z0-9]*)$/;
       const arrRegex = /^(RB|RBLD|RBLD2|RO|XMAS|BB|FB|HB)$/;
-      const paxRegex = /^(\d+)\s*\/\s*(\d+)$/;
 
       for (let pageNum = 1; pageNum <= pdf.numPages; pageNum++) {
         const page = await pdf.getPage(pageNum);
         const content = await page.getTextContent();
 
-        // Kelompokkan item teks berdasarkan koordinat Y (baris tabel)
         const linesMap = new Map();
         for (const item of content.items) {
           const str = String(item.str || "").trim();
@@ -894,13 +915,11 @@
           const lineTokens = linesMap.get(y).sort((a, b) => a.x - b.x).map(t => t.text);
           const joinedLine = lineTokens.join(" ");
 
-          // Cari token Room Type VHP (DLXQQ, DLXTT, DLXOO, BSNQQ, BSNTT, BSNOO, dll)
           const rtIdx = lineTokens.findIndex(tok => roomTypeRegex.test(tok.toUpperCase()));
           if (rtIdx === -1) continue;
 
           const roomType = lineTokens[rtIdx].toUpperCase();
 
-          // Cari nomor kamar di sebelah kiri Room Type
           let roomNum = "";
           for (let i = rtIdx - 1; i >= 0; i--) {
             const nums = lineTokens[i].match(/\b\d{3,5}\b/g);
@@ -911,7 +930,6 @@
           }
           if (!roomNum) continue;
 
-          // Cari Arrangement (RB, RBLD, RBLD2, XMAS, RO, dll)
           let arrangement = "";
           let arrIdx = -1;
           for (let i = rtIdx + 1; i < Math.min(lineTokens.length, rtIdx + 4); i++) {
@@ -923,7 +941,6 @@
             }
           }
 
-          // Ambil Guest Name setelah Arrangement (atau setelah Room Type jika Arrangement kosong)
           const nameStartIdx = arrIdx !== -1 ? arrIdx + 1 : rtIdx + 1;
           const guestParts = [];
           for (let i = nameStartIdx; i < lineTokens.length; i++) {
@@ -939,7 +956,6 @@
           let guestName = guestParts.join(" ").replace(/\s+,/g, ",").trim();
           if (!guestName) guestName = `Guest Room ${roomNum}`;
 
-          // Ambil Adult/Child (misal 1/0, 3/0, 0/0)
           let adultPax = 0;
           let childPax = 0;
           const paxMatch = joinedLine.match(/\b(\d+)\s*\/\s*(\d+)\b/);
@@ -966,7 +982,6 @@
       return Array.from(recordsMap.values());
     }
 
-    // ==================== HANDLER UPLOAD FILE (PDF / EXCEL / CSV) ====================
     document.getElementById("vhpFileInput").addEventListener("change", async (e) => {
       const file = e.target.files[0];
       if (!file) return;
@@ -1016,7 +1031,6 @@
         const { error } = await sb.from("bf_inhouse_master").upsert(payload, { onConflict: "breakfast_date,room_number" });
         if (error) return showToast("Gagal simpan ke Supabase: " + error.message, "error");
 
-        // Bersihkan ikatan kartu Onity lama jika nama tamu di kamar berganti
         for (const item of payload) {
           const existing = cardBindings.find(c => String(c.room_number) === String(item.room_number));
           if (existing && String(existing.guest_name).trim().toLowerCase() !== item.guest_name.toLowerCase()) {
