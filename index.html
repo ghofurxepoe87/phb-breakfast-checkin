@@ -39,6 +39,14 @@
     .vhp-btn-navy:hover {
       background-color: #0a356c;
     }
+    .vhp-btn-danger {
+      background-color: #991b1b;
+      color: #ffffff;
+      border: 1px solid rgba(254, 202, 202, 0.35);
+    }
+    .vhp-btn-danger:hover {
+      background-color: #b91c1c;
+    }
     .vhp-card {
       background-color: #ffffff;
       border: 1px solid #dbe3ee;
@@ -200,9 +208,17 @@
         <button
           type="button"
           onclick="resetMatrixView()"
-          class="sm:col-span-2 vhp-btn-navy font-bold text-sm py-3 px-4 rounded-xl shadow flex items-center justify-center gap-2 transition"
+          class="vhp-btn-navy font-bold text-sm py-3 px-4 rounded-xl shadow flex items-center justify-center gap-2 transition"
         >
           <span>Reset Room Matrix Filter</span>
+        </button>
+
+        <button
+          type="button"
+          onclick="toggleClearDateModal(true)"
+          class="vhp-btn-danger font-bold text-sm py-3 px-4 rounded-xl shadow flex items-center justify-center gap-2 transition"
+        >
+          <span>Clear Date (Hapus Data Tanggal)</span>
         </button>
       </div>
     </section>
@@ -308,6 +324,41 @@
     </div>
   </div>
 
+  <!-- Modal Konfirmasi Clear Date -->
+  <div id="clearDateModal" class="hidden fixed inset-0 bg-slate-950/70 flex items-center justify-center p-4 z-50">
+    <div class="bg-white text-slate-900 border border-slate-200 rounded-2xl max-w-md w-full p-6 space-y-4 shadow-2xl">
+      <div class="flex items-center gap-2 text-rose-700">
+        <h3 class="text-lg font-extrabold">Hapus Data Tanggal (Clear Date)</h3>
+      </div>
+      <p class="text-xs md:text-sm text-slate-600 leading-relaxed">
+        Data yang akan dihapus berlaku untuk tanggal terpilih: <strong id="clearTargetDateLabel" class="text-[#082f60]"></strong>.
+        Gunakan fitur ini jika terjadi salah *upload* file VHP agar data salah tidak tercampur dengan file yang benar.
+      </p>
+
+      <div class="space-y-2 bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs">
+        <label class="flex items-start gap-2 cursor-pointer font-semibold text-slate-800">
+          <input type="radio" name="clearScope" id="scopeMasterOnly" value="master_only" checked class="mt-0.5" />
+          <span>
+            <b>Hapus Data In-House Master saja</b> (`bf_inhouse_master`) — cocok jika ingin langsung *import* ulang file VHP yang benar.
+          </span>
+        </label>
+        <label class="flex items-start gap-2 cursor-pointer font-semibold text-slate-800 pt-1">
+          <input type="radio" name="clearScope" id="scopeAllDate" value="all_date" class="mt-0.5" />
+          <span>
+            <b>Hapus Semua Data Tanggal Ini</b> (Master Kamar + Log Check-In + Binding Kartu Onity).
+          </span>
+        </label>
+      </div>
+
+      <div class="flex justify-end gap-2 pt-2">
+        <button onclick="toggleClearDateModal(false)" class="px-4 py-2 rounded-xl bg-slate-200 text-slate-800 font-semibold text-sm">Batal</button>
+        <button id="btnConfirmClearDate" onclick="executeClearDate()" class="px-4 py-2 rounded-xl bg-rose-700 hover:bg-rose-800 text-white font-bold text-sm">
+          Ya, Hapus Data
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- Modal Konfigurasi Supabase -->
   <div id="configModal" class="hidden fixed inset-0 bg-slate-950/70 flex items-center justify-center p-4 z-50">
     <div class="bg-white text-slate-900 border border-slate-200 rounded-2xl max-w-md w-full p-6 space-y-4 shadow-2xl">
@@ -393,6 +444,63 @@
       window.__toastTimer = setTimeout(() => el.classList.add("hidden"), 3800);
     }
 
+    function toggleClearDateModal(show) {
+      if (show && !sb) {
+        return showToast("Atur koneksi Supabase terlebih dahulu.", "error");
+      }
+      document.getElementById("clearTargetDateLabel").textContent = getDateVal();
+      document.getElementById("scopeMasterOnly").checked = true;
+      document.getElementById("clearDateModal").classList.toggle("hidden", !show);
+    }
+
+    async function executeClearDate() {
+      if (!sb) return showToast("Atur koneksi Supabase terlebih dahulu.", "error");
+      const bDate = getDateVal();
+      const deleteAll = document.getElementById("scopeAllDate").checked;
+      const btn = document.getElementById("btnConfirmClearDate");
+
+      btn.disabled = true;
+      btn.textContent = "Menghapus...";
+
+      try {
+        const delMaster = await sb.from("bf_inhouse_master").delete().eq("breakfast_date", bDate);
+        if (delMaster.error) throw new Error(delMaster.error.message);
+
+        if (deleteAll) {
+          const [delLogs, delCards] = await Promise.all([
+            sb.from("bf_checkin_logs").delete().eq("breakfast_date", bDate),
+            sb.from("bf_card_bindings").delete().eq("breakfast_date", bDate)
+          ]);
+          if (delLogs.error) throw new Error(delLogs.error.message);
+          if (delCards.error) throw new Error(delCards.error.message);
+        }
+
+        selectedRoom = null;
+        document.getElementById("selectedRoomPanel").innerHTML = `
+          <div class="text-xs md:text-sm text-slate-600">
+            Data tanggal <b>${escapeHtml(bDate)}</b> sudah dibersihkan. Klik <b>+ Import VHP (Excel / CSV / PDF)</b> untuk memasukkan file VHP yang benar.
+          </div>
+        `;
+        document.getElementById("monitorRoom").textContent = "WELCOME";
+        document.getElementById("monitorGuest").textContent = "Tap keycard Onity atau pilih kamar";
+        document.getElementById("monitorPaxInfo").classList.add("hidden");
+
+        toggleClearDateModal(false);
+        await refreshAll();
+        showToast(
+          deleteAll
+            ? `Semua data tanggal ${bDate} (Master, Log & Kartu) berhasil dihapus.`
+            : `Data master kamar tanggal ${bDate} berhasil dihapus. Silakan import ulang file VHP.`,
+          "success"
+        );
+      } catch (err) {
+        showToast("Gagal menghapus data tanggal: " + err.message, "error");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Ya, Hapus Data";
+      }
+    }
+
     function toggleConfigModal(show) {
       const savedUrl = localStorage.getItem("bf_sb_url") || DEFAULT_SUPABASE_URL;
       const savedKey = localStorage.getItem("bf_sb_key") || DEFAULT_SUPABASE_KEY;
@@ -455,10 +563,11 @@
     }
 
     function focusRfidInput() {
-      const modalOpen = !document.getElementById("configModal").classList.contains("hidden");
+      const cfgOpen = !document.getElementById("configModal").classList.contains("hidden");
+      const clrOpen = !document.getElementById("clearDateModal").classList.contains("hidden");
       const pairingOpen = !document.getElementById("pairingBox").classList.contains("hidden");
       const activeTag = document.activeElement?.tagName;
-      if (!modalOpen && !pairingOpen && activeTag !== "INPUT" && activeTag !== "SELECT") {
+      if (!cfgOpen && !clrOpen && !pairingOpen && activeTag !== "INPUT" && activeTag !== "SELECT") {
         document.getElementById("rfidInput")?.focus();
       }
     }
@@ -694,7 +803,6 @@
           </div>
         </div>
 
-        <!-- Bar Data Company, Check In & Check Out -->
         <div class="mt-3 grid grid-cols-1 sm:grid-cols-3 gap-2.5 bg-white border border-slate-200 rounded-xl p-3">
           <div>
             <div class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">COMPANY / TA</div>
@@ -932,14 +1040,30 @@
       return d;
     }
 
-    function isStayDateToken(val) {
+    function extractDatesFromCellOrText(val) {
+      const results = [];
       if (typeof val === "number" && val > 35000 && val < 60000) {
-        return formatStayDate(val);
+        const dt = formatStayDate(val);
+        if (dt && dt !== "-") results.push(dt);
+        return results;
       }
       const s = String(val ?? "").trim();
-      const m = s.match(/\b(\d{2}[\/\-]\d{2}[\/\-]\d{2,4})\b/);
-      if (m) return m[1].replace(/-/g, "/");
-      return null;
+      if (!s) return results;
+
+      const matches = s.match(/\b\d{1,2}[\/\-]\d{1,2}[\/\-]\d{2,4}\b/g);
+      if (matches) {
+        for (const m of matches) {
+          const parts = m.replace(/-/g, "/").split("/");
+          if (parts.length === 3) {
+            const dd = parts[0].padStart(2, "0");
+            const mm = parts[1].padStart(2, "0");
+            const yy = parts[2].length === 4 ? parts[2].slice(-2) : parts[2];
+            const formatted = `${dd}/${mm}/${yy}`;
+            if (!results.includes(formatted)) results.push(formatted);
+          }
+        }
+      }
+      return results;
     }
 
     function extractCompanyAndStayDatesFromBlock(rows, centerIdx, currentTokens) {
@@ -947,16 +1071,18 @@
       const companyTokens = [];
 
       const startIdx = Math.max(0, centerIdx - 1);
-      const endIdx = Math.min(rows.length - 1, centerIdx + 4);
+      const endIdx = Math.min(rows.length - 1, centerIdx + 5);
 
       for (let rIdx = centerIdx; rIdx <= endIdx; rIdx++) {
         const rowVals = Array.isArray(rows[rIdx])
           ? rows[rIdx]
           : Object.values(rows[rIdx] || {});
         for (const cell of rowVals) {
-          const dt = isStayDateToken(cell);
-          if (dt && !dateTokens.includes(dt)) {
-            dateTokens.push(dt);
+          const foundDates = extractDatesFromCellOrText(cell);
+          for (const dt of foundDates) {
+            if (!dateTokens.includes(dt)) {
+              dateTokens.push(dt);
+            }
           }
         }
         if (dateTokens.length >= 2) break;
@@ -967,9 +1093,11 @@
           ? rows[startIdx]
           : Object.values(rows[startIdx] || {});
         for (const cell of prevVals) {
-          const dt = isStayDateToken(cell);
-          if (dt && !dateTokens.includes(dt)) {
-            dateTokens.unshift(dt);
+          const foundDates = extractDatesFromCellOrText(cell);
+          for (const dt of foundDates) {
+            if (!dateTokens.includes(dt)) {
+              dateTokens.unshift(dt);
+            }
           }
         }
       }
