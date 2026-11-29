@@ -188,7 +188,6 @@
     <section class="vhp-cloud-shell text-white rounded-3xl p-4 sm:p-6 md:p-7 space-y-5">
       <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 border-b border-white/15 pb-4">
         <div class="flex items-center gap-3.5 sm:gap-4">
-          <!-- Landscape Emblem Frame so Wide Hotel Logo Renders Cleanly -->
           <div class="bg-white rounded-2xl px-3.5 py-2 shrink-0 shadow-lg flex items-center justify-center h-14 sm:h-16 md:h-[72px] min-w-[116px] sm:min-w-[138px] md:min-w-[154px] ring-2 ring-white/25">
             <img
               src="logo%20platinum%20hotel%20Balikpapan.png"
@@ -211,7 +210,7 @@
               </span>
             </div>
             <div id="realtimeWitaBanner" class="text-[11px] sm:text-xs font-mono font-semibold text-sky-100 mt-1.5">
-              Loading WITA time...
+              Sunday, November 29, 2026 • WITA
             </div>
           </div>
         </div>
@@ -243,7 +242,7 @@
         </div>
       </div>
 
-      <!-- 6 Executive KPI Cards: Rooms, Entitled, Checked-In, Guest Balance (Remaining), Extra Pax, Room Only -->
+      <!-- 6 Executive KPI Cards -->
       <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-2.5 sm:gap-3">
         <div class="vhp-glass-kpi rounded-2xl p-3 sm:p-3.5 flex items-center gap-3">
           <div class="w-10 h-10 rounded-xl bg-white/15 border border-white/20 flex items-center justify-center text-xs sm:text-sm font-black shrink-0">RM</div>
@@ -503,11 +502,11 @@
         <div class="flex flex-wrap items-end gap-2.5">
           <div>
             <label class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-500 mb-1">From Date</label>
-            <input type="date" id="recFromDate" class="bg-white border border-slate-300 rounded-xl px-3 py-1.5 text-xs font-bold text-[#082f60] focus:outline-none focus:border-[#0b3d7a]"  />
+            <input type="date" id="recFromDate" class="bg-white border border-slate-300 rounded-xl px-3 py-1.5 text-xs font-bold text-[#082f60] focus:outline-none focus:border-[#0b3d7a]" />
           </div>
           <div>
             <label class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-500 mb-1">To Date</label>
-            <input type="date" id="recToDate" class="bg-white border border-slate-300 rounded-xl px-3 py-1.5 text-xs font-bold text-[#082f60] focus:outline-none focus:border-[#0b3d7a]"  />
+            <input type="date" id="recToDate" class="bg-white border border-slate-300 rounded-xl px-3 py-1.5 text-xs font-bold text-[#082f60] focus:outline-none focus:border-[#0b3d7a]" />
           </div>
           <button type="button" onclick="loadReconciliationRange()" class="px-4 py-2 rounded-xl bg-[#0b3d7a] hover:bg-[#082c59] text-white font-bold text-xs shadow">
             Apply Date Range
@@ -696,7 +695,9 @@
 
   <script>
     if (window.pdfjsLib) {
-      pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+      try {
+        pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+      } catch (_) {}
     }
 
     const DEFAULT_SUPABASE_URL = "https://hupvhnvztvzqbdhuukpt.supabase.co";
@@ -736,8 +737,42 @@
     let lastTapByUid = new Map();
     let lastAutoDateStr = "";
 
+    // Safe WITA (UTC+8 / Asia/Makassar) date & time helpers with guaranteed fallback
+    function getWitaDateObj(dateInput = new Date()) {
+      const ms = dateInput.getTime() + (8 * 60 * 60 * 1000);
+      return new Date(ms);
+    }
+
     function getCurrentWitaDateStr() {
-      return new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Makassar" });
+      try {
+        return new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Makassar" });
+      } catch (_) {
+        return getWitaDateObj().toISOString().slice(0, 10);
+      }
+    }
+
+    function formatWitaClockParts() {
+      const wita = getWitaDateObj();
+      const weekdays = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+      const months = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+
+      const wd = weekdays[wita.getUTCDay()];
+      const mo = months[wita.getUTCMonth()];
+      const dy = wita.getUTCDate();
+      const yr = wita.getUTCFullYear();
+
+      const hh = String(wita.getUTCHours()).padStart(2, "0");
+      const mm = String(wita.getUTCMinutes()).padStart(2, "0");
+      const ss = String(wita.getUTCSeconds()).padStart(2, "0");
+
+      const dd = String(dy).padStart(2, "0");
+      const moNum = String(wita.getUTCMonth() + 1).padStart(2, "0");
+
+      return {
+        fullDate: `${wd}, ${mo} ${dy}, ${yr}`,
+        timeStr: `${hh}:${mm}:${ss}`,
+        printedStr: `${dd}/${moNum}/${yr}, ${hh}:${mm}:${ss} WITA`
+      };
     }
 
     function handleLogoError(imgEl, fallbackId) {
@@ -786,7 +821,7 @@
       el.textContent = msg;
       el.classList.remove("hidden");
       clearTimeout(window.__toastTimer);
-      window.__toastTimer = setTimeout(() => el.classList.add("hidden"), 4200);
+      window.__toastTimer = setTimeout(() => el.classList.add("hidden"), 4500);
     }
 
     function toggleClearDateModal(show) {
@@ -870,22 +905,24 @@
     function setupRealtime() {
       if (!sb) return;
       if (realtimeChannel) {
-        sb.removeChannel(realtimeChannel);
+        try { sb.removeChannel(realtimeChannel); } catch (_) {}
         realtimeChannel = null;
       }
-      realtimeChannel = sb
-        .channel("phb-breakfast-realtime")
-        .on("postgres_changes", { event: "*", schema: "public", table: "bf_inhouse_master" }, () => refreshAll())
-        .on("postgres_changes", { event: "*", schema: "public", table: "bf_card_bindings" }, () => refreshAll())
-        .on("postgres_changes", { event: "*", schema: "public", table: "bf_checkin_logs" }, () => refreshAll())
-        .subscribe();
+      try {
+        realtimeChannel = sb
+          .channel("phb-breakfast-realtime")
+          .on("postgres_changes", { event: "*", schema: "public", table: "bf_inhouse_master" }, () => refreshAll())
+          .on("postgres_changes", { event: "*", schema: "public", table: "bf_card_bindings" }, () => refreshAll())
+          .on("postgres_changes", { event: "*", schema: "public", table: "bf_checkin_logs" }, () => refreshAll())
+          .subscribe();
+      } catch (_) {}
     }
 
     function initSupabase() {
       const url = cleanSupabaseUrl(localStorage.getItem("bf_sb_url") || DEFAULT_SUPABASE_URL);
       const key = (localStorage.getItem("bf_sb_key") || DEFAULT_SUPABASE_KEY).trim();
       const pill = document.getElementById("syncStatusPill");
-      if (url && key && window.supabase) {
+      if (url && key && window.supabase && typeof window.supabase.createClient === "function") {
         sb = window.supabase.createClient(url, key);
         setupRealtime();
         if (pill) {
@@ -954,7 +991,6 @@
       }
     }
 
-    // Separate breakdown of check-ins per room: total entered, entitled consumed, extra pax (over entitled), and room-only pax
     function getRoomCheckinBreakdown(roomNumber) {
       const logs = checkinLogs.filter(l => String(l.room_number) === String(roomNumber));
       let totalEntered = 0;
@@ -1096,8 +1132,6 @@
       }
 
       const guestBalance = Math.max(0, totalEntitled - totalEntitledCheckedIn);
-      const totalChargeablePax = totalExtraPax + totalRoomOnlyPax;
-
       return {
         occupiedRooms,
         totalEntitled,
@@ -1105,8 +1139,7 @@
         totalEntitledCheckedIn,
         guestBalance,
         totalExtraPax,
-        totalRoomOnlyPax,
-        totalChargeablePax
+        totalRoomOnlyPax
       };
     }
 
@@ -1448,9 +1481,6 @@
       const entitled = Number(selectedRoom.entitled_pax || 0);
       const isRoomOnlyRoom = !isOccupiedNow || mealPlan === "RO" || entitled <= 0;
 
-      // Clear separation:
-      // 1. If Room Only (RO or 0 entitled pax from VHP list): all paxEntered go into Room Only Pax (paxExtra = 0).
-      // 2. If Entitled > 0 (e.g. FO system = 1 pax, actual eating = 2 pax): 1 covered by quota, 1 goes into Extra Pax.
       let paxExtra = 0;
       let paxRoomOnly = 0;
       let status = "VALID";
@@ -1481,7 +1511,6 @@
 
       let { error } = await sb.from("bf_checkin_logs").insert(insertPayload);
 
-      // Fallback if pax_room_only column has not yet been added in Supabase
       if (error && String(error.message || "").includes("pax_room_only")) {
         delete insertPayload.pax_room_only;
         const retry = await sb.from("bf_checkin_logs").insert(insertPayload);
@@ -1512,7 +1541,10 @@
       }
 
       container.innerHTML = checkinLogs.map(l => {
-        const timeStr = new Date(l.checkin_at).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: "Asia/Makassar" });
+        const dtObj = new Date(l.checkin_at);
+        const witaObj = getWitaDateObj(dtObj);
+        const timeStr = `${String(witaObj.getUTCHours()).padStart(2, "0")}:${String(witaObj.getUTCMinutes()).padStart(2, "0")}`;
+
         const entered = Number(l.pax_entered || 0);
         const extra = Number(l.pax_extra || 0);
         const explicitRo = Number(l.pax_room_only || 0);
@@ -1714,11 +1746,11 @@
     function renderReconciliationContent() {
       const fromDate = document.getElementById("recFromDate").value || getDateVal();
       const toDate = document.getElementById("recToDate").value || fromDate;
-      const nowWita = new Date().toLocaleString("en-GB", { timeZone: "Asia/Makassar" }) + " WITA";
+      const clockParts = formatWitaClockParts();
 
       document.getElementById("recDateLabel").textContent =
         fromDate === toDate ? fromDate : `${fromDate} to ${toDate}`;
-      document.getElementById("recPrintedAt").textContent = nowWita;
+      document.getElementById("recPrintedAt").textContent = clockParts.printedStr;
 
       const m = computeRangeExecutiveMetrics(recMasterList, recCheckinLogs);
 
@@ -1749,7 +1781,6 @@
         </div>
       `;
 
-      // Group by Argt Code & Room Type across selected date range
       const argtMap = new Map();
       const rtMap = new Map();
 
@@ -1848,7 +1879,6 @@
       renderBreakdownRows(argtMap, "recArgtTableBody");
       renderBreakdownRows(rtMap, "recRoomTypeTableBody");
 
-      // Chargeable Table (Extra Pax & Room Only)
       const chargeableLogs = recCheckinLogs.filter(l => {
         const extra = Number(l.pax_extra || 0);
         const ro = Number(l.pax_room_only || 0);
@@ -1866,7 +1896,9 @@
           const master = recMasterList.find(
             x => String(x.breakfast_date) === String(l.breakfast_date) && String(x.room_number) === String(l.room_number)
           ) || {};
-          const timeStr = new Date(l.checkin_at).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: "Asia/Makassar" });
+          const witaObj = getWitaDateObj(new Date(l.checkin_at));
+          const timeStr = `${String(witaObj.getUTCHours()).padStart(2, "0")}:${String(witaObj.getUTCMinutes()).padStart(2, "0")}`;
+
           const entered = Number(l.pax_entered || 0);
           const extra = Number(l.pax_extra || 0);
           const explicitRo = Number(l.pax_room_only || 0);
@@ -1888,7 +1920,6 @@
         }).join("");
       }
 
-      // Unchecked / Remaining Guest Balance List
       const uncheckedRooms = rowModels.filter(vm => !vm.is_room_only && vm.remaining_pax > 0);
 
       document.getElementById("recUncheckedBadge").textContent = `${m.guestBalance} Pax Remaining (${uncheckedRooms.length} Records)`;
@@ -1958,8 +1989,7 @@
         ].join(","));
       }
 
-      const blob = new Blob([lines.join("
-")], { type: "text/csv;charset=utf-8;" });
+      const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
@@ -1980,8 +2010,57 @@
       return d;
     }
 
-    // Parser mapped directly to VHP Breakfast CSV/Excel columns:
-    // Room Number | Guest Name | Arrival | Departure | Nights | Room Type | Argt Code | Adult | Child | Age Child | Compliment | Rate | Consumed | Use | Reservation Status | Reservation Number | Nationality | Reservation Name
+    // Built-in RFC-4180 CSV line splitter so CSV upload never fails even if external XLSX CDN is slow
+    function parseCsvTextToRows(csvText) {
+      const text = String(csvText || "").replace(/^\uFEFF/, "");
+      const rows = [];
+      let row = [];
+      let field = "";
+      let inQuotes = false;
+
+      for (let i = 0; i < text.length; i++) {
+        const ch = text[i];
+        const next = text[i + 1];
+
+        if (inQuotes) {
+          if (ch === '"' && next === '"') {
+            field += '"';
+            i++;
+          } else if (ch === '"') {
+            inQuotes = false;
+          } else {
+            field += ch;
+          }
+        } else {
+          if (ch === '"') {
+            inQuotes = true;
+          } else if (ch === ",") {
+            row.push(field.trim());
+            field = "";
+          } else if (ch === "\r" && next === "\n") {
+            row.push(field.trim());
+            rows.push(row);
+            row = [];
+            field = "";
+            i++;
+          } else if (ch === "\n" || ch === "\r") {
+            row.push(field.trim());
+            rows.push(row);
+            row = [];
+            field = "";
+          } else {
+            field += ch;
+          }
+        }
+      }
+
+      if (field.length > 0 || row.length > 0) {
+        row.push(field.trim());
+        rows.push(row);
+      }
+      return rows;
+    }
+
     function parseVhpSpreadsheetRows(rows, bDate) {
       if (!Array.isArray(rows) || !rows.length) return [];
 
@@ -2036,7 +2115,6 @@
 
           const companyName = colIdx.company !== -1 ? (cleanReservationCompany(r[colIdx.company]) || "-") : "-";
           const finalMealPlan = argtCode || (totalPax > 0 ? "RB" : "RO");
-          // Automatic Room Only integration: if Argt Code is RO, entitled_pax = 0 so any breakfast check-in goes straight to ROOM ONLY
           const entitledPax = finalMealPlan === "RO" ? 0 : Math.max(0, totalPax);
 
           recordsMap.set(roomNum, {
@@ -2055,7 +2133,6 @@
         return Array.from(recordsMap.values());
       }
 
-      // Fallback parser for non-standard VHP table layouts
       const roomTypeRegex = /^(DLXQQ|DLXTT|DLXOO|DLXT|DLXQ|BSNQQ|BSNTT|BSNOO|BSNT|BSNQ|JSU|EXS|PLS|DLX[A-Z0-9]*|BSN[A-Z0-9]*|STE[A-Z0-9]*|JST[A-Z0-9]*)$/i;
       const arrRegex = /^(RB|RB2|RBF|RBDS|RBLD|RBLD2|RO|XMAS|FBP|BB|FB|HB)$/i;
 
@@ -2239,19 +2316,23 @@
           showToast("Parsing VHP PDF guest list...", "info");
           payload = await parseVhpPdfFile(file, bDate);
         } else if (fileName.endsWith(".csv")) {
-          if (!window.XLSX) throw new Error("Spreadsheet library not loaded. Check internet connection.");
           const text = await file.text();
-          const wb = XLSX.read(text, { type: "string" });
-          for (const sheetName of wb.SheetNames) {
-            const sheet = wb.Sheets[sheetName];
-            const rows = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: "" });
-            const parsed = parseVhpSpreadsheetRows(rows, bDate);
-            if (parsed.length > payload.length) {
-              payload = parsed;
+          if (window.XLSX && typeof XLSX.read === "function") {
+            const wb = XLSX.read(text, { type: "string" });
+            for (const sheetName of wb.SheetNames) {
+              const rows = XLSX.utils.sheet_to_json(wb.Sheets[sheetName], { header: 1, defval: "" });
+              const parsed = parseVhpSpreadsheetRows(rows, bDate);
+              if (parsed.length > payload.length) payload = parsed;
             }
           }
+          if (!payload.length) {
+            const csvRows = parseCsvTextToRows(text);
+            payload = parseVhpSpreadsheetRows(csvRows, bDate);
+          }
         } else {
-          if (!window.XLSX) throw new Error("Excel library not loaded. Check internet connection.");
+          if (!window.XLSX || typeof XLSX.read !== "function") {
+            throw new Error("Excel parser library is not available. Please refresh or export VHP file as CSV.");
+          }
           const buffer = await file.arrayBuffer();
           const wb = XLSX.read(buffer, { type: "array" });
 
@@ -2282,7 +2363,7 @@
         showToast(`Successfully imported ${payload.length} rooms for ${bDate}.`, "success");
         await refreshAll();
       } catch (err) {
-        showToast("Failed to process VHP file: " + err.message, "error");
+        showToast("Failed to process VHP file: " + (err && err.message ? err.message : String(err)), "error");
       } finally {
         e.target.value = "";
       }
@@ -2295,6 +2376,9 @@
         headers.join(","),
         ...checkinLogs.map(l => {
           const m = masterList.find(x => String(x.room_number) === String(l.room_number)) || {};
+          const witaObj = getWitaDateObj(new Date(l.checkin_at));
+          const timeStr = `${String(witaObj.getUTCHours()).padStart(2, "0")}:${String(witaObj.getUTCMinutes()).padStart(2, "0")}:${String(witaObj.getUTCSeconds()).padStart(2, "0")}`;
+
           const entered = Number(l.pax_entered || 0);
           const extra = Number(l.pax_extra || 0);
           const explicitRo = Number(l.pax_room_only || 0);
@@ -2302,7 +2386,7 @@
 
           return [
             l.breakfast_date,
-            new Date(l.checkin_at).toLocaleTimeString("en-GB", { timeZone: "Asia/Makassar" }),
+            timeStr,
             `"${l.room_number}"`,
             `"${String(l.guest_name).replace(/"/g, '""')}"`,
             `"${String(cleanReservationCompany(m.company_name) || "-").replace(/"/g, '""')}"`,
@@ -2335,34 +2419,33 @@
     }
 
     function updateRealtimeClock() {
-      const now = new Date();
       const currentWitaDate = getCurrentWitaDateStr();
       const dateInput = document.getElementById("breakfastDate");
 
-      if (dateInput && (!dateInput.value || dateInput.value === lastAutoDateStr) && lastAutoDateStr !== currentWitaDate) {
-        lastAutoDateStr = currentWitaDate;
-        dateInput.value = currentWitaDate;
-        refreshAll();
+      if (dateInput) {
+        if (!dateInput.value) {
+          dateInput.value = currentWitaDate;
+          lastAutoDateStr = currentWitaDate;
+        } else if (dateInput.value === lastAutoDateStr && lastAutoDateStr !== currentWitaDate) {
+          lastAutoDateStr = currentWitaDate;
+          dateInput.value = currentWitaDate;
+          refreshAll();
+        }
       }
 
-      const fullDateWita = now.toLocaleDateString("en-US", {
-        weekday: "long", year: "numeric", month: "long", day: "numeric", timeZone: "Asia/Makassar"
-      });
-      const timeWita = now.toLocaleTimeString("en-GB", {
-        hour: "2-digit", minute: "2-digit", second: "2-digit", timeZone: "Asia/Makassar"
-      });
+      const parts = formatWitaClockParts();
 
       const bannerEl = document.getElementById("realtimeWitaBanner");
       if (bannerEl) {
-        bannerEl.textContent = `${fullDateWita} • ${timeWita} WITA`;
+        bannerEl.textContent = `${parts.fullDate} • ${parts.timeStr} WITA`;
       }
       const monClockEl = document.getElementById("monitorClock");
       if (monClockEl) {
-        monClockEl.textContent = `${timeWita} WITA`;
+        monClockEl.textContent = `${parts.timeStr} WITA`;
       }
       const monDateEl = document.getElementById("monitorDateLabel");
       if (monDateEl) {
-        monDateEl.textContent = fullDateWita;
+        monDateEl.textContent = parts.fullDate;
       }
     }
 
@@ -2378,6 +2461,7 @@
     document.getElementById("breakfastDate").addEventListener("change", () => refreshAll());
     document.addEventListener("click", () => setTimeout(focusRfidInput, 150));
 
+    // Immediate initialization before any async or network calls
     lastAutoDateStr = getCurrentWitaDateStr();
     document.getElementById("breakfastDate").value = lastAutoDateStr;
     updateRealtimeClock();
