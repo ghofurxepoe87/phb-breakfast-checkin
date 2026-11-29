@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="theme-color" content="#072a57" />
   <title>Breakfast Checking — Platinum Hotel & Convention Hall Balikpapan</title>
-  <link rel="icon" href="favicon.jpg" />
+  <link rel="icon" href="logo%20platinum%20hotel%20Balikpapan.png" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
@@ -88,6 +88,10 @@
       color: #ffffff;
       letter-spacing: 0.06em;
     }
+    input[type="date"]::-webkit-calendar-picker-indicator {
+      filter: invert(1);
+      cursor: pointer;
+    }
     @media (max-width: 768px) {
       input, select, textarea {
         font-size: 16px !important;
@@ -101,14 +105,14 @@
   <div id="guestMonitorView" class="hidden min-h-screen flex flex-col justify-between p-4 sm:p-6 md:p-10 vhp-cloud-shell text-white">
     <div class="flex flex-wrap items-center justify-between gap-3 border-b border-white/20 pb-4">
       <div class="flex items-center gap-3.5">
-        <div id="monLogoBox" class="bg-white rounded-2xl p-2 shadow-md flex items-center justify-center min-w-[48px] min-h-[48px]">
+        <div id="monLogoBox" class="bg-white rounded-2xl p-1.5 shadow-md flex items-center justify-center w-14 h-14 sm:w-16 sm:h-16 overflow-hidden">
           <img
-            src="Logo.png"
+            src="logo%20platinum%20hotel%20Balikpapan.png"
             alt="Platinum Hotel Logo"
-            onerror="this.style.display='none'; document.getElementById('monLogoFallback').classList.remove('hidden');"
-            class="h-10 w-auto object-contain"
+            onerror="handleLogoError(this, 'monLogoFallback')"
+            class="w-full h-full object-contain scale-110"
           />
-          <span id="monLogoFallback" class="hidden text-sm font-black tracking-tight text-[#072a57]">PHB</span>
+          <span id="monLogoFallback" class="hidden text-base font-black tracking-tight text-[#072a57]">PHB</span>
         </div>
         <div>
           <p class="text-[11px] sm:text-xs uppercase tracking-[0.2em] text-sky-200 font-semibold">Platinum Hotel & Convention Hall Balikpapan</p>
@@ -155,13 +159,13 @@
     <!-- Top VHP Cloud Hero Panel -->
     <section class="vhp-cloud-shell text-white rounded-3xl p-4 sm:p-6 md:p-7 space-y-5">
       <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 border-b border-white/15 pb-4">
-        <div class="flex items-center gap-3.5">
-          <div class="bg-white rounded-2xl p-2 shrink-0 shadow-md flex items-center justify-center w-12 h-12 sm:w-14 sm:h-14">
+        <div class="flex items-center gap-3.5 sm:gap-4">
+          <div class="bg-white rounded-2xl p-1.5 sm:p-2 shrink-0 shadow-lg flex items-center justify-center w-14 h-14 sm:w-16 sm:h-16 md:w-[72px] md:h-[72px] overflow-hidden ring-2 ring-white/25">
             <img
-              src="Logo.png"
-              alt="Logo Platinum Hotel"
-              onerror="this.style.display='none'; document.getElementById('heroLogoFallback').classList.remove('hidden');"
-              class="h-9 sm:h-10 w-auto object-contain"
+              src="logo%20platinum%20hotel%20Balikpapan.png"
+              alt="Logo Platinum Hotel Balikpapan"
+              onerror="handleLogoError(this, 'heroLogoFallback')"
+              class="w-full h-full object-contain scale-110"
             />
             <span id="heroLogoFallback" class="hidden text-base sm:text-lg font-black tracking-tight text-[#072a57]">PHB</span>
           </div>
@@ -177,17 +181,28 @@
                 BALIKPAPAN • 200 ROOMS
               </span>
             </div>
+            <div id="realtimeWitaBanner" class="text-[11px] sm:text-xs font-mono font-semibold text-sky-100 mt-1.5">
+              Memuat waktu WITA...
+            </div>
           </div>
         </div>
 
-        <div class="flex items-center justify-between sm:justify-end gap-2.5">
-          <div class="flex items-center bg-[#041a38]/80 border border-white/25 rounded-xl px-3 py-1.5">
-            <span class="text-[11px] font-bold uppercase text-sky-200 mr-2 hidden sm:inline">Tanggal:</span>
+        <div class="flex flex-wrap items-center justify-between sm:justify-end gap-2">
+          <div class="flex items-center bg-[#041a38]/85 border border-white/25 rounded-xl px-3 py-1.5 gap-2">
+            <span class="text-[11px] font-bold uppercase text-sky-200">Tanggal:</span>
             <input
               type="date"
               id="breakfastDate"
               class="bg-transparent text-xs sm:text-sm font-bold text-white focus:outline-none min-h-[30px]"
             />
+            <button
+              type="button"
+              onclick="setTodayDate()"
+              title="Kembali ke tanggal hari ini (WITA)"
+              class="px-2 py-1 rounded-lg bg-sky-500/25 hover:bg-sky-500/40 border border-sky-300/30 text-[11px] font-bold text-sky-100 transition"
+            >
+              Hari Ini
+            </button>
           </div>
           <button
             type="button"
@@ -238,7 +253,7 @@
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3 pt-1">
         <label class="cursor-pointer vhp-btn-primary font-bold text-xs sm:text-sm py-3 px-4 rounded-xl flex items-center justify-center gap-2 transition min-h-[46px]">
           <span>+ Import VHP Breakfast (CSV / Excel / PDF)</span>
-          <input type="file" id="vhpFileInput" accept=".csv,.xlsx,.xls,.pdf" class="hidden" />
+          <input type="file" id="vhpFileInput" accept=".csv,.xlsx,.xls,.pdf,text/csv,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/pdf" class="hidden" />
         </label>
 
         <button
@@ -488,8 +503,22 @@
     let selectedRoom = null;
     let pendingUid = null;
     let lastTapByUid = new Map();
+    let lastAutoDateStr = "";
 
-    const todayStr = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Makassar" });
+    function getCurrentWitaDateStr() {
+      return new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Makassar" });
+    }
+
+    function handleLogoError(imgEl, fallbackId) {
+      if (!imgEl.dataset.retried) {
+        imgEl.dataset.retried = "1";
+        imgEl.src = "Logo.png";
+        return;
+      }
+      imgEl.style.display = "none";
+      const fb = document.getElementById(fallbackId);
+      if (fb) fb.classList.remove("hidden");
+    }
 
     function cleanSupabaseUrl(rawUrl) {
       return String(rawUrl || "")
@@ -499,7 +528,19 @@
     }
 
     function getDateVal() {
-      return document.getElementById("breakfastDate").value || todayStr;
+      const el = document.getElementById("breakfastDate");
+      if (el && el.value) return el.value;
+      const nowStr = getCurrentWitaDateStr();
+      if (el) el.value = nowStr;
+      return nowStr;
+    }
+
+    function setTodayDate() {
+      const nowStr = getCurrentWitaDateStr();
+      lastAutoDateStr = nowStr;
+      document.getElementById("breakfastDate").value = nowStr;
+      refreshAll();
+      showToast(`Tanggal diatur ke hari ini (${nowStr}).`, "info");
     }
 
     function showToast(msg, type = "info") {
@@ -514,7 +555,7 @@
       el.textContent = msg;
       el.classList.remove("hidden");
       clearTimeout(window.__toastTimer);
-      window.__toastTimer = setTimeout(() => el.classList.add("hidden"), 3800);
+      window.__toastTimer = setTimeout(() => el.classList.add("hidden"), 4200);
     }
 
     function toggleClearDateModal(show) {
@@ -719,7 +760,7 @@
         return `${dd}/${mm}/${yy}`;
       }
       const s = String(rawVal).trim();
-      const m = s.match(/(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{2,4})/);
+      const m = s.match(/\b(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{2,4})\b/);
       if (m) {
         const dd = m[1].padStart(2, "0");
         const mm = m[2].padStart(2, "0");
@@ -851,7 +892,7 @@
           <button
             type="button"
             onclick="onClickRoomBox('${escapeHtml(vm.room_number)}')"
-            class="text-left rounded-xl border p-2.5 transition ${boxStyle} ${ringClass} flex flex-col justify-between min-h-[110px]"
+            class="text-left rounded-xl border p-2.5 transition ${boxStyle} ${ringClass} flex flex-col justify-between min-h-[112px]"
           >
             <div class="flex items-center justify-between gap-1">
               <span class="text-base font-black tracking-tight">${escapeHtml(vm.room_number)}</span>
@@ -1251,7 +1292,7 @@
 
         let roomNum = "";
         for (let i = rtIdx - 1; i >= 0; i--) {
-          const m = rawCells[i].match(/\d{3,5}/);
+          const m = rawCells[i].match(/\b\d{3,5}\b/);
           if (m) {
             const candidate = normalizeVhpRoomNumber(m[0]);
             if (HOTEL_ROOM_CATALOG[candidate] || (candidate.length >= 3 && candidate.length <= 4)) {
@@ -1283,7 +1324,7 @@
         const guestName = guestParts.join(" ").replace(/\s+,/g, ",").trim() || `Guest Room ${roomNum}`;
 
         let paxCount = 0;
-        const paxMatch = rawCells.join(" ").match(/(\d+)\s*\/\s*(\d+)/);
+        const paxMatch = rawCells.join(" ").match(/\b(\d+)\s*\/\s*(\d+)\b/);
         if (paxMatch) paxCount = (parseInt(paxMatch[1], 10) || 0) + (parseInt(paxMatch[2], 10) || 0);
 
         const finalMealPlan = arrangement || (paxCount > 0 ? "RB" : "RO");
@@ -1340,7 +1381,7 @@
 
           let roomNum = "";
           for (let i = rtIdx - 1; i >= 0; i--) {
-            const nums = lineTokens[i].match(/\d{3,5}/g);
+            const nums = lineTokens[i].match(/\b\d{3,5}\b/g);
             if (nums && nums.length) {
               const candidate = normalizeVhpRoomNumber(nums[nums.length - 1]);
               if (HOTEL_ROOM_CATALOG[candidate] || (candidate.length >= 3 && candidate.length <= 4)) {
@@ -1375,7 +1416,7 @@
 
           let adultPax = 0;
           let childPax = 0;
-          const paxMatch = joinedLine.match(/(\d+)\s*\/\s*(\d+)/);
+          const paxMatch = joinedLine.match(/\b(\d+)\s*\/\s*(\d+)\b/);
           if (paxMatch) {
             adultPax = parseInt(paxMatch[1], 10) || 0;
             childPax = parseInt(paxMatch[2], 10) || 0;
@@ -1419,6 +1460,7 @@
           showToast("Membaca PDF VHP In-House Guest List...", "info");
           payload = await parseVhpPdfFile(file, bDate);
         } else if (fileName.endsWith(".csv")) {
+          if (!window.XLSX) throw new Error("Library XLSX/CSV belum termuat, periksa koneksi internet.");
           const text = await file.text();
           const wb = XLSX.read(text, { type: "string" });
           for (const sheetName of wb.SheetNames) {
@@ -1430,6 +1472,7 @@
             }
           }
         } else {
+          if (!window.XLSX) throw new Error("Library Excel belum termuat, periksa koneksi internet.");
           const buffer = await file.arrayBuffer();
           const wb = XLSX.read(buffer, { type: "array" });
 
@@ -1457,7 +1500,7 @@
           }
         }
 
-        showToast(`Berhasil import ${payload.length} kamar dari ${file.name}.`, "success");
+        showToast(`Berhasil import ${payload.length} kamar untuk tanggal ${bDate}.`, "success");
         await refreshAll();
       } catch (err) {
         showToast("Gagal memproses file VHP: " + err.message, "error");
@@ -1489,8 +1532,7 @@
           ].join(",");
         })
       ];
-      const blob = new Blob([lines.join("
-")], { type: "text/csv;charset=utf-8;" });
+      const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
@@ -1507,6 +1549,39 @@
         .replace(/"/g, "&quot;");
     }
 
+    function updateRealtimeClock() {
+      const now = new Date();
+      const currentWitaDate = getCurrentWitaDateStr();
+      const dateInput = document.getElementById("breakfastDate");
+
+      // Sinkronkan tanggal otomatis jika berganti hari (lewat tengah malam WITA) dan user sedang berada di tanggal hari sebelumnya
+      if (dateInput && (!dateInput.value || dateInput.value === lastAutoDateStr) && lastAutoDateStr !== currentWitaDate) {
+        lastAutoDateStr = currentWitaDate;
+        dateInput.value = currentWitaDate;
+        refreshAll();
+      }
+
+      const fullDateWita = now.toLocaleDateString("id-ID", {
+        weekday: "long", year: "numeric", month: "long", day: "numeric", timeZone: "Asia/Makassar"
+      });
+      const timeWita = now.toLocaleTimeString("id-ID", {
+        hour: "2-digit", minute: "2-digit", second: "2-digit", timeZone: "Asia/Makassar"
+      });
+
+      const bannerEl = document.getElementById("realtimeWitaBanner");
+      if (bannerEl) {
+        bannerEl.textContent = `${fullDateWita} • ${timeWita} WITA`;
+      }
+      const monClockEl = document.getElementById("monitorClock");
+      if (monClockEl) {
+        monClockEl.textContent = `${timeWita} WITA`;
+      }
+      const monDateEl = document.getElementById("monitorDateLabel");
+      if (monDateEl) {
+        monDateEl.textContent = fullDateWita;
+      }
+    }
+
     document.getElementById("rfidInput").addEventListener("keydown", (e) => {
       if (e.key === "Enter") {
         e.preventDefault();
@@ -1519,15 +1594,12 @@
     document.getElementById("breakfastDate").addEventListener("change", () => refreshAll());
     document.addEventListener("click", () => setTimeout(focusRfidInput, 150));
 
-    setInterval(() => {
-      const now = new Date();
-      document.getElementById("monitorClock").textContent = now.toLocaleTimeString("id-ID", { timeZone: "Asia/Makassar" }) + " WITA";
-      document.getElementById("monitorDateLabel").textContent = now.toLocaleDateString("id-ID", {
-        weekday: "long", year: "numeric", month: "long", day: "numeric", timeZone: "Asia/Makassar"
-      });
-    }, 1000);
+    // Inisialisasi tanggal real-time WITA segera saat halaman dimuat
+    lastAutoDateStr = getCurrentWitaDateStr();
+    document.getElementById("breakfastDate").value = lastAutoDateStr;
+    updateRealtimeClock();
+    setInterval(updateRealtimeClock, 1000);
 
-    document.getElementById("breakfastDate").value = todayStr;
     renderTabs();
     renderRoomMatrix();
     if (new URLSearchParams(window.location.search).get("mode") === "guest") {
