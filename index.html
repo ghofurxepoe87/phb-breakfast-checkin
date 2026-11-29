@@ -28,7 +28,6 @@
       color: #0f172a;
       padding-bottom: env(safe-area-inset-bottom);
     }
-    /* VHP Cloud Executive Navy Gradient */
     .vhp-cloud-shell {
       background: radial-gradient(120% 140% at 0% 0%, #104c94 0%, #09356b 48%, #051f42 100%);
       box-shadow: 0 18px 40px -12px rgba(5, 31, 66, 0.42);
@@ -89,7 +88,6 @@
       color: #ffffff;
       letter-spacing: 0.06em;
     }
-    /* Mencegah auto-zoom di iOS Safari saat input difokuskan */
     @media (max-width: 768px) {
       input, select, textarea {
         font-size: 16px !important;
@@ -155,7 +153,6 @@
 
     <!-- Top VHP Cloud Hero Panel -->
     <section class="vhp-cloud-shell text-white rounded-3xl p-4 sm:p-6 md:p-7 space-y-5">
-      <!-- Header Brand & Date Controls -->
       <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 border-b border-white/15 pb-4">
         <div class="flex items-center gap-3.5">
           <div class="bg-white rounded-2xl p-2 shrink-0 shadow-md flex items-center justify-center w-12 h-12 sm:w-14 sm:h-14">
@@ -168,17 +165,15 @@
             <span id="heroLogoFallback" class="hidden text-base sm:text-lg font-black tracking-tight text-[#072a57]">PHB</span>
           </div>
           <div>
-            <div class="flex flex-wrap items-center gap-2">
-              <h1 class="text-lg sm:text-2xl md:text-[26px] font-extrabold tracking-tight leading-tight text-white">
-                Platinum Hotel & Convention Hall
-              </h1>
-            </div>
+            <h1 class="text-lg sm:text-2xl md:text-[26px] font-extrabold tracking-tight leading-tight text-white">
+              Platinum Hotel & Convention Hall
+            </h1>
             <div class="flex flex-wrap items-center gap-2 mt-1">
               <span class="text-xs sm:text-sm font-semibold tracking-wider uppercase text-sky-200">
                 GUEST BREAKFAST CHECKING • VHP CLOUD SYNC
               </span>
               <span class="px-2.5 py-0.5 rounded-full text-[10px] sm:text-[11px] font-bold bg-white/15 border border-white/25 text-white">
-                BALIKPAPAN • F&B OPERATIONS
+                BALIKPAPAN • 200 ROOMS
               </span>
             </div>
           </div>
@@ -203,7 +198,7 @@
         </div>
       </div>
 
-      <!-- 4 KPI Cards (2 kolom di HP/Tablet, 4 kolom di PC lebar) -->
+      <!-- 4 KPI Cards -->
       <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-3.5">
         <div class="vhp-glass-kpi rounded-2xl p-3.5 sm:p-4 flex items-center gap-3.5">
           <div class="w-11 h-11 rounded-xl bg-white/15 border border-white/20 flex items-center justify-center text-sm sm:text-base font-black tracking-wider shrink-0">RM</div>
@@ -238,7 +233,7 @@
         </div>
       </div>
 
-      <!-- Tombol Aksi 3 Baris x 2 Kolom (Simetris di iOS, Android & PC) -->
+      <!-- Tombol Aksi 3 Baris x 2 Kolom -->
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3 pt-1">
         <label class="cursor-pointer vhp-btn-primary font-bold text-xs sm:text-sm py-3 px-4 rounded-xl flex items-center justify-center gap-2 transition min-h-[46px]">
           <span>+ Import VHP (Excel / CSV / PDF)</span>
@@ -269,7 +264,6 @@
           <span>Export CSV Report</span>
         </button>
 
-        <!-- Baris Bawah Sejajar: Reset Room Matrix Filter (Kiri) & Hapus Data Tanggal (Kanan) -->
         <button
           type="button"
           onclick="resetMatrixView()"
@@ -294,29 +288,36 @@
         <span class="w-2 h-2 rounded-full bg-emerald-200 animate-pulse"></span>
         Synced + Supabase Cloud
       </span>
-      <span class="text-xs font-semibold text-slate-600">Support Excel (.xlsx/.csv) & PDF In-House Guest List VHP</span>
+      <span class="text-xs font-semibold text-slate-600">Master 200 Kamar (Lt. 5–11) • Support Excel (.xlsx/.csv) & PDF VHP</span>
     </div>
 
     <!-- Greeter / Tap Onity / Selected Room Check-In Card -->
     <section class="vhp-surface rounded-2xl p-4 sm:p-5 space-y-4">
-      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+      <div class="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-3">
         <span class="vhp-section-badge inline-flex items-center self-start px-3.5 py-1.5 rounded-lg text-[11px] sm:text-xs font-extrabold uppercase">
           GREETER / ONITY CARD & CHECK-IN
         </span>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 w-full md:w-auto">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 w-full xl:w-auto items-center">
           <input
             type="text"
             id="rfidInput"
             autocomplete="off"
             placeholder="Tap kartu Onity di sini..."
-            class="bg-slate-50 border border-slate-300 focus:border-[#0b3d7a] focus:bg-white rounded-xl px-3.5 py-2 text-xs sm:text-sm font-mono text-slate-900 w-full md:w-48 focus:outline-none min-h-[42px]"
+            class="bg-slate-50 border border-slate-300 focus:border-[#0b3d7a] focus:bg-white rounded-xl px-3.5 py-2 text-xs sm:text-sm font-mono text-slate-900 w-full xl:w-48 focus:outline-none min-h-[42px]"
           />
+          <label
+            title="Saat aktif, tap kartu Onity yang sudah terikat akan langsung check-in 1 Pax (dengan jeda anti-double tap 2 detik). Matikan untuk extra pax atau Room Only."
+            class="inline-flex items-center justify-center gap-2 bg-slate-100 hover:bg-slate-200/80 border border-slate-300 rounded-xl px-3 py-2 text-xs font-bold text-[#082f60] cursor-pointer select-none min-h-[42px]"
+          >
+            <input type="checkbox" id="autoCheckinToggle" class="rounded accent-[#0b3d7a] w-4 h-4" />
+            <span>Auto Tap (1 Pax / 2s)</span>
+          </label>
           <input
             type="text"
             id="quickFilterInput"
             oninput="renderRoomMatrix()"
             placeholder="Search room, guest, company..."
-            class="bg-slate-50 border border-slate-300 focus:border-[#0b3d7a] focus:bg-white rounded-xl px-3.5 py-2 text-xs sm:text-sm text-slate-900 w-full md:w-56 focus:outline-none min-h-[42px]"
+            class="bg-slate-50 border border-slate-300 focus:border-[#0b3d7a] focus:bg-white rounded-xl px-3.5 py-2 text-xs sm:text-sm text-slate-900 w-full xl:w-56 focus:outline-none min-h-[42px]"
           />
         </div>
       </div>
@@ -352,7 +353,7 @@
           <span class="vhp-section-badge inline-flex items-center px-3.5 py-1.5 rounded-lg text-[11px] sm:text-xs font-extrabold uppercase">
             ROOM TYPE & PAX MATRIX
           </span>
-          <span class="text-xs text-slate-500">Klik kotak kamar untuk cek Pax & Check-In</span>
+          <span id="matrixRoomCountLabel" class="text-xs text-slate-500">200 Kamar (Lt. 5–11)</span>
         </div>
 
         <div class="flex flex-wrap items-center gap-3 text-[11px] sm:text-xs font-semibold text-slate-700">
@@ -363,7 +364,7 @@
         </div>
       </div>
 
-      <!-- Tab Tipe Kamar (Horizontal scroll mulus di iOS/Android) -->
+      <!-- Tab Tipe Kamar -->
       <div id="roomTypeTabs" class="flex items-center gap-2 overflow-x-auto pb-1"></div>
 
       <!-- Grid Kotak Nomor Kamar -->
@@ -455,22 +456,27 @@
 
     const DEFAULT_SUPABASE_URL = "https://hupvhnvztvzqbdhuukpt.supabase.co";
     const DEFAULT_SUPABASE_KEY = "sb_publishable_AvLLrrZ0-7F2_AXjC1LQhg_H_bolEmB";
+    const AUTO_TAP_COOLDOWN_MS = 2000;
 
-    const ROOM_GROUP_LABELS = {
-      "ALL": "Semua Kamar",
-      "DLX": "Deluxe (DLX)",
-      "BSN": "Business (BSN)",
-      "OTHER": "Tipe Lainnya"
+    // Katalog resmi 200 kamar Platinum Hotel & Convention Hall Balikpapan (berdasarkan Room Type.xlsx)
+    const HOTEL_ROOM_CATALOG = {
+      "501": "BSNT", "502": "JSU", "503": "BSNQ", "505": "DLXT", "506": "DLXT", "507": "DLXT", "508": "DLXT", "509": "BSNT", "510": "EXS", "511": "BSNT", "512": "BSNT", "515": "DLXT", "516": "DLXQ", "517": "DLXT", "518": "DLXQ", "519": "DLXT", "520": "DLXQ", "521": "DLXT", "522": "DLXQ", "523": "DLXT", "525": "DLXT", "526": "DLXQ", "527": "DLXT", "528": "BSNQ", "529": "DLXT", "530": "BSNQ", "531": "DLXT", "532": "BSNQ", "533": "DLXT", "535": "DLXT", "536": "BSNQ", "537": "JSU", "538": "BSNQ",
+      "601": "BSNT", "602": "JSU", "603": "BSNQ", "605": "DLXT", "606": "DLXT", "607": "DLXT", "608": "DLXT", "609": "BSNT", "610": "EXS", "611": "BSNT", "612": "DLXT", "615": "DLXT", "616": "DLXQ", "617": "DLXT", "618": "DLXQ", "619": "DLXT", "620": "DLXQ", "621": "DLXT", "622": "DLXQ", "623": "DLXT", "625": "DLXT", "626": "DLXQ", "627": "DLXT", "628": "DLXQ", "629": "DLXT", "630": "DLXQ", "631": "DLXT", "632": "DLXQ", "633": "DLXT", "635": "DLXT", "636": "DLXQ", "637": "JSU", "638": "DLXQ",
+      "701": "BSNT", "702": "JSU", "703": "BSNQ", "705": "DLXT", "706": "DLXT", "707": "DLXT", "708": "DLXT", "709": "BSNT", "710": "EXS", "711": "BSNT", "712": "DLXT", "715": "DLXT", "716": "DLXQ", "717": "DLXT", "718": "DLXQ", "719": "DLXT", "720": "DLXQ", "721": "DLXT", "722": "DLXQ", "723": "DLXT", "725": "DLXT", "726": "DLXQ", "727": "DLXT", "728": "DLXQ", "729": "DLXT", "730": "DLXQ", "731": "DLXT", "732": "DLXQ", "733": "DLXT", "735": "DLXT", "736": "DLXQ", "737": "JSU", "738": "DLXQ",
+      "801": "BSNT", "802": "JSU", "803": "BSNQ", "805": "DLXT", "806": "DLXT", "807": "DLXT", "808": "DLXT", "809": "BSNT", "810": "EXS", "811": "BSNT", "812": "DLXT", "815": "DLXT", "816": "DLXQ", "817": "DLXT", "818": "DLXQ", "819": "DLXT", "820": "DLXQ", "821": "DLXT", "822": "DLXQ", "823": "DLXT", "825": "DLXT", "826": "DLXQ", "827": "DLXT", "828": "DLXQ", "829": "DLXT", "830": "DLXQ", "831": "DLXT", "832": "DLXQ", "833": "DLXT", "835": "DLXT", "836": "DLXQ", "837": "JSU", "838": "DLXQ",
+      "901": "BSNT", "902": "JSU", "903": "BSNQ", "905": "DLXT", "906": "DLXT", "907": "DLXT", "908": "DLXT", "909": "BSNT", "910": "EXS", "911": "BSNT", "912": "DLXT", "915": "DLXT", "916": "DLXQ", "917": "DLXT", "918": "DLXQ", "919": "DLXT", "920": "DLXQ", "921": "DLXT", "922": "DLXQ", "923": "DLXT", "925": "DLXT", "926": "DLXQ", "927": "DLXT", "928": "DLXQ", "929": "DLXT", "930": "DLXQ", "931": "DLXT", "932": "DLXQ", "933": "DLXT", "935": "DLXT", "936": "DLXQ", "937": "JSU", "938": "DLXQ",
+      "1001": "BSNT", "1002": "JSU", "1003": "BSNQ", "1005": "DLXT", "1006": "DLXT", "1007": "DLXT", "1008": "DLXT", "1009": "BSNT", "1010": "EXS", "1011": "BSNT", "1012": "DLXT", "1015": "DLXT", "1016": "DLXQ", "1017": "DLXT", "1018": "DLXQ", "1019": "DLXT", "1020": "DLXQ", "1021": "DLXT", "1022": "DLXQ", "1023": "DLXT", "1025": "DLXT", "1026": "DLXQ", "1027": "DLXT", "1028": "DLXQ", "1029": "DLXT", "1030": "DLXQ", "1031": "DLXT", "1032": "DLXQ", "1033": "DLXT", "1035": "DLXT", "1036": "DLXQ", "1037": "JSU", "1038": "DLXQ",
+      "1128": "PLS", "1129": "PLS"
     };
 
-    const BASE_ROOMS = [
-      "501","502","503","505","506","507","508","509","510","511","512","515","516","517","518","519","520","521","522","523","525","526","527","528","530","532","533","536","538",
-      "601","602","603","605","606","607","608","609","610","611","612","615","616","617","618","619","620","626","628","631","632","636","638",
-      "703","708","711","715","716","717","718","720","722","726","727","730","732",
-      "803","808","816","817","818","820","822","826","828","830","838",
-      "903","911","916","918","920","922","930",
-      "1005","1012","1015","1016","1017","1021","1026","1038"
-    ];
+    const BASE_ROOMS = Object.keys(HOTEL_ROOM_CATALOG);
+
+    const ROOM_GROUP_LABELS = {
+      "ALL": `Semua Kamar (${BASE_ROOMS.length})`,
+      "DLX": "Deluxe (DLXT / DLXQ)",
+      "BSN": "Business (BSNT / BSNQ)",
+      "SUITE": "Suite (JSU / EXS / PLS)"
+    };
 
     let sb = null;
     let realtimeChannel = null;
@@ -480,6 +486,7 @@
     let activeTab = "ALL";
     let selectedRoom = null;
     let pendingUid = null;
+    let lastTapByUid = new Map();
 
     const todayStr = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Makassar" });
 
@@ -629,7 +636,7 @@
 
     function focusRfidInput() {
       const isTouchDevice = "ontouchstart" in window || navigator.maxTouchPoints > 0;
-      if (isTouchDevice) return; // Hindari keyboard HP/iPad muncul otomatis tanpa diminta
+      if (isTouchDevice) return;
       const cfgOpen = !document.getElementById("configModal").classList.contains("hidden");
       const clrOpen = !document.getElementById("clearDateModal").classList.contains("hidden");
       const pairingOpen = !document.getElementById("pairingBox").classList.contains("hidden");
@@ -681,11 +688,16 @@
       return Array.from(set).sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
     }
 
+    function getCatalogRoomType(roomNumber) {
+      return HOTEL_ROOM_CATALOG[String(roomNumber)] || "ROOM";
+    }
+
     function normalizeCategory(rawType) {
       const t = String(rawType || "").toUpperCase();
       if (t.startsWith("DLX") || t.includes("DELUXE")) return "DLX";
       if (t.startsWith("BSN") || t.includes("BUSINESS")) return "BSN";
-      return "OTHER";
+      if (t.startsWith("JSU") || t.startsWith("EXS") || t.startsWith("PLS") || t.includes("SUITE")) return "SUITE";
+      return "SUITE";
     }
 
     function formatStayDate(rawVal) {
@@ -709,7 +721,8 @@
       const usedPax = getCheckedPax(rmStr);
       const entitledPax = mRow ? Number(mRow.entitled_pax || 0) : 0;
       const mealPlan = mRow ? String(mRow.meal_plan || "RO").toUpperCase() : "VACANT";
-      const rawRoomType = mRow && mRow.room_type ? String(mRow.room_type).toUpperCase() : "ROOM";
+      const catalogType = getCatalogRoomType(rmStr);
+      const rawRoomType = (mRow && mRow.room_type ? String(mRow.room_type).toUpperCase() : "") || catalogType;
       const companyName = mRow && mRow.company_name ? String(mRow.company_name).trim() : "-";
       const checkInDate = mRow && mRow.check_in_date ? formatStayDate(mRow.check_in_date) : "-";
       const checkOutDate = mRow && mRow.check_out_date ? formatStayDate(mRow.check_out_date) : "-";
@@ -789,6 +802,9 @@
             vm.raw_room_type.toLowerCase().includes(q)
           );
         });
+
+      document.getElementById("matrixRoomCountLabel").textContent =
+        `Menampilkan ${filtered.length} dari ${allRooms.length} Kamar (Lt. 5–11)`;
 
       if (!filtered.length) {
         grid.innerHTML = `<div class="col-span-full text-center text-xs text-slate-500 py-8">Tidak ada kamar yang sesuai dengan filter.</div>`;
@@ -952,12 +968,32 @@
       if (!uid) return;
       if (!sb) return showToast("Atur koneksi Supabase terlebih dahulu.", "error");
 
+      const now = Date.now();
+      const prevTs = lastTapByUid.get(uid) || 0;
+      if (now - prevTs < AUTO_TAP_COOLDOWN_MS) {
+        return showToast(`Kartu ${uid} baru saja di-tap (jeda 2 detik).`, "warn");
+      }
+      lastTapByUid.set(uid, now);
+
       const bound = cardBindings.find(c => String(c.card_uid).toUpperCase() === uid);
       if (bound) {
         const vm = buildRoomViewModel(bound.room_number);
         if (vm.is_occupied && vm.guest_name.trim().toLowerCase() === String(bound.guest_name).trim().toLowerCase()) {
           renderSelectedRoomPanel(vm);
           renderRoomMatrix();
+
+          const autoEnabled = document.getElementById("autoCheckinToggle")?.checked;
+          if (autoEnabled) {
+            if (vm.is_no_breakfast || vm.remaining_pax <= 0) {
+              showToast(`Kamar ${vm.room_number}: cek manual (${vm.meal_plan} / sisa ${vm.remaining_pax} pax).`, "warn");
+              return;
+            }
+            const paxInputEl = document.getElementById("paxInput");
+            if (paxInputEl) paxInputEl.value = "1";
+            await submitCheckin();
+            return;
+          }
+
           showToast(`Kartu Onity terdeteksi: Kamar ${vm.room_number} (${vm.entitled_pax} Pax)`, "success");
           return;
         }
@@ -1100,11 +1136,10 @@
 
     function normalizeVhpRoomNumber(rawDigits) {
       let d = String(rawDigits || "").replace(/\D/g, "");
-      if (d.length === 5 && d.endsWith("1005")) return "1005";
-      if (d.length === 4 && !d.startsWith("10")) {
+      if (HOTEL_ROOM_CATALOG[d]) return d;
+      if (d.length === 4 && !d.startsWith("10") && !d.startsWith("11")) {
         const last3 = d.slice(1);
-        const firstDigit = Number(last3[0]);
-        if (firstDigit >= 5 && firstDigit <= 9) return last3;
+        if (HOTEL_ROOM_CATALOG[last3]) return last3;
       }
       return d;
     }
@@ -1200,7 +1235,7 @@
       if (!Array.isArray(rows) || !rows.length) return [];
 
       const recordsMap = new Map();
-      const roomTypeRegex = /^(DLXQQ|DLXTT|DLXOO|BSNQQ|BSNTT|BSNOO|DLX[A-Z0-9]*|BSN[A-Z0-9]*|STE[A-Z0-9]*|JST[A-Z0-9]*)$/i;
+      const roomTypeRegex = /^(DLXQQ|DLXTT|DLXOO|DLXT|DLXQ|BSNQQ|BSNTT|BSNOO|BSNT|BSNQ|JSU|EXS|PLS|DLX[A-Z0-9]*|BSN[A-Z0-9]*|STE[A-Z0-9]*|JST[A-Z0-9]*)$/i;
       const arrRegex = /^(RB|RBLD|RBLD2|RO|XMAS|BB|FB|HB)$/i;
 
       for (let idx = 0; idx < rows.length; idx++) {
@@ -1214,17 +1249,20 @@
         const rtIdx = rawCells.findIndex(tok => roomTypeRegex.test(tok));
         if (rtIdx === -1) continue;
 
-        const roomType = rawCells[rtIdx].toUpperCase();
-
         let roomNum = "";
         for (let i = rtIdx - 1; i >= 0; i--) {
           const m = rawCells[i].match(/\b\d{3,5}\b/);
           if (m) {
-            roomNum = normalizeVhpRoomNumber(m[0]);
-            if (roomNum.length >= 3 && roomNum.length <= 4) break;
+            const candidate = normalizeVhpRoomNumber(m[0]);
+            if (HOTEL_ROOM_CATALOG[candidate] || (candidate.length >= 3 && candidate.length <= 4)) {
+              roomNum = candidate;
+              break;
+            }
           }
         }
         if (!roomNum) continue;
+
+        const roomType = (rawCells[rtIdx].toUpperCase()) || getCatalogRoomType(roomNum);
 
         let arrangement = "";
         let arrIdx = -1;
@@ -1286,7 +1324,7 @@
       const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
 
       const recordsMap = new Map();
-      const roomTypeRegex = /^(DLXQQ|DLXTT|DLXOO|BSNQQ|BSNTT|BSNOO|DLX[A-Z0-9]*|BSN[A-Z0-9]*|STE[A-Z0-9]*|JST[A-Z0-9]*)$/;
+      const roomTypeRegex = /^(DLXQQ|DLXTT|DLXOO|DLXT|DLXQ|BSNQQ|BSNTT|BSNOO|BSNT|BSNQ|JSU|EXS|PLS|DLX[A-Z0-9]*|BSN[A-Z0-9]*|STE[A-Z0-9]*|JST[A-Z0-9]*)$/;
       const arrRegex = /^(RB|RBLD|RBLD2|RO|XMAS|BB|FB|HB)$/;
 
       for (let pageNum = 1; pageNum <= pdf.numPages; pageNum++) {
@@ -1312,17 +1350,20 @@
           const rtIdx = lineTokens.findIndex(tok => roomTypeRegex.test(tok.toUpperCase()));
           if (rtIdx === -1) continue;
 
-          const roomType = lineTokens[rtIdx].toUpperCase();
-
           let roomNum = "";
           for (let i = rtIdx - 1; i >= 0; i--) {
             const nums = lineTokens[i].match(/\b\d{3,5}\b/g);
             if (nums && nums.length) {
-              roomNum = normalizeVhpRoomNumber(nums[nums.length - 1]);
-              if (roomNum.length >= 3 && roomNum.length <= 4) break;
+              const candidate = normalizeVhpRoomNumber(nums[nums.length - 1]);
+              if (HOTEL_ROOM_CATALOG[candidate] || (candidate.length >= 3 && candidate.length <= 4)) {
+                roomNum = candidate;
+                break;
+              }
             }
           }
           if (!roomNum) continue;
+
+          const roomType = lineTokens[rtIdx].toUpperCase() || getCatalogRoomType(roomNum);
 
           let arrangement = "";
           let arrIdx = -1;
