@@ -1,12 +1,12 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="theme-color" content="#072a57" />
-  <title>Breakfast Checking — Platinum Hotel & Convention Hall Balikpapan</title>
+  <title>Breakfast Checking & Reconciliation — Platinum Hotel & Convention Hall Balikpapan</title>
   <link rel="icon" href="logo%20platinum%20hotel%20Balikpapan.png" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -64,6 +64,15 @@
     .vhp-btn-secondary:active {
       transform: scale(0.99);
     }
+    .vhp-btn-gold {
+      background: linear-gradient(180deg, #fef3c7 0%, #fde68a 100%);
+      color: #78350f;
+      border: 1px solid rgba(252, 211, 77, 0.9);
+      box-shadow: 0 2px 8px rgba(5, 31, 66, 0.18);
+    }
+    .vhp-btn-gold:hover {
+      background: #fef3c7;
+    }
     .vhp-btn-danger-outline {
       background: rgba(127, 29, 29, 0.68);
       color: #fee2e2;
@@ -97,20 +106,39 @@
         font-size: 16px !important;
       }
     }
+    @media print {
+      body {
+        background: #ffffff !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      #reconcileModal {
+        position: static !important;
+        background: #ffffff !important;
+        padding: 0 !important;
+      }
+      #reconcileModalCard {
+        box-shadow: none !important;
+        border: none !important;
+        max-height: none !important;
+        overflow: visible !important;
+      }
+    }
   </style>
 </head>
 <body class="min-h-screen antialiased selection:bg-[#0b3d7a] selection:text-white">
 
-  <!-- ==================== MODE MONITOR TAMU ==================== -->
+  <!-- ==================== GUEST MONITOR SCREEN ==================== -->
   <div id="guestMonitorView" class="hidden min-h-screen flex flex-col justify-between p-4 sm:p-6 md:p-10 vhp-cloud-shell text-white">
     <div class="flex flex-wrap items-center justify-between gap-3 border-b border-white/20 pb-4">
       <div class="flex items-center gap-3.5">
-        <div id="monLogoBox" class="bg-white rounded-2xl p-1.5 shadow-md flex items-center justify-center w-14 h-14 sm:w-16 sm:h-16 overflow-hidden">
+        <div class="bg-white rounded-2xl px-3.5 py-2 shadow-md flex items-center justify-center h-14 sm:h-16 min-w-[112px] sm:min-w-[132px]">
           <img
             src="logo%20platinum%20hotel%20Balikpapan.png"
             alt="Platinum Hotel Logo"
             onerror="handleLogoError(this, 'monLogoFallback')"
-            class="w-full h-full object-contain scale-110"
+            class="h-10 sm:h-12 w-auto max-w-[140px] object-contain"
           />
           <span id="monLogoFallback" class="hidden text-base font-black tracking-tight text-[#072a57]">PHB</span>
         </div>
@@ -121,51 +149,52 @@
       </div>
       <div class="text-right ml-auto">
         <div id="monitorClock" class="text-lg sm:text-2xl md:text-3xl font-mono font-bold text-white">00:00:00 WITA</div>
-        <button onclick="switchMode('greeter')" class="mt-1 text-xs text-sky-200 hover:text-white underline">Kembali ke Mode Greeter</button>
+        <button onclick="switchMode('greeter')" class="mt-1 text-xs text-sky-200 hover:text-white underline">Back to Greeter Console</button>
       </div>
     </div>
 
     <div class="my-auto mx-auto w-full max-w-4xl rounded-3xl bg-white text-slate-900 p-6 sm:p-10 md:p-12 text-center shadow-2xl border border-sky-200">
       <p id="monitorBadge" class="inline-block px-4 py-1.5 rounded-full text-xs md:text-sm font-bold bg-[#09356b] text-white mb-6">
-        SILAKAN TAP KARTU KAMAR ONITY ATAU KONFIRMASI DI MEJA GREETER
+        PLEASE TAP YOUR ONITY ROOM KEYCARD OR CHECK IN AT THE GREETER DESK
       </p>
       <div id="monitorRoom" class="text-4xl sm:text-6xl md:text-8xl font-black tracking-tight text-[#082f60]">WELCOME</div>
-      <div id="monitorGuest" class="text-lg sm:text-2xl md:text-3xl font-semibold text-slate-700 mt-3">Tap keycard Onity atau pilih kamar</div>
+      <div id="monitorGuest" class="text-lg sm:text-2xl md:text-3xl font-semibold text-slate-700 mt-3">Tap Onity keycard or select room</div>
       <div id="monitorCompany" class="text-xs sm:text-sm font-bold text-slate-500 mt-1"></div>
       <div id="monitorPaxInfo" class="mt-8 grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4 text-left hidden">
         <div class="rounded-2xl bg-slate-50 p-4 sm:p-5 border border-slate-200">
-          <div class="text-xs uppercase font-semibold text-slate-500">Tipe / Argt Code</div>
+          <div class="text-xs uppercase font-semibold text-slate-500">Room Type / Argt Code</div>
           <div id="monMealPlan" class="text-xl sm:text-2xl font-bold text-[#082f60] mt-1">-</div>
         </div>
         <div class="rounded-2xl bg-slate-50 p-4 sm:p-5 border border-slate-200">
-          <div class="text-xs uppercase font-semibold text-slate-500">Jatah Pax (VHP)</div>
+          <div class="text-xs uppercase font-semibold text-slate-500">Entitled Pax (VHP)</div>
           <div id="monEntitled" class="text-xl sm:text-2xl font-bold text-emerald-700 mt-1">0 Pax</div>
         </div>
         <div class="rounded-2xl bg-slate-50 p-4 sm:p-5 border border-slate-200">
-          <div class="text-xs uppercase font-semibold text-slate-500">Sisa Jatah Hari Ini</div>
+          <div class="text-xs uppercase font-semibold text-slate-500">Remaining Balance Today</div>
           <div id="monRemaining" class="text-xl sm:text-2xl font-bold text-[#0b3d7a] mt-1">0 Pax</div>
         </div>
       </div>
     </div>
 
     <div class="text-center text-xs md:text-sm text-sky-100">
-      Selamat menikmati sarapan pagi • <span id="monitorDateLabel"></span>
+      Enjoy your breakfast • <span id="monitorDateLabel"></span>
     </div>
   </div>
 
-  <!-- ==================== MODE GREETER (iOS, Android & PC) ==================== -->
-  <div id="greeterView" class="max-w-7xl mx-auto px-2.5 sm:px-4 md:px-6 pt-2.5 sm:pt-4 pb-10 space-y-4">
+  <!-- ==================== GREETER & F&B OPERATIONS VIEW ==================== -->
+  <div id="greeterView" class="max-w-7xl mx-auto px-2.5 sm:px-4 md:px-6 pt-2.5 sm:pt-4 pb-10 space-y-4 no-print">
 
     <!-- Top VHP Cloud Hero Panel -->
     <section class="vhp-cloud-shell text-white rounded-3xl p-4 sm:p-6 md:p-7 space-y-5">
       <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 border-b border-white/15 pb-4">
         <div class="flex items-center gap-3.5 sm:gap-4">
-          <div class="bg-white rounded-2xl p-1.5 sm:p-2 shrink-0 shadow-lg flex items-center justify-center w-14 h-14 sm:w-16 sm:h-16 md:w-[72px] md:h-[72px] overflow-hidden ring-2 ring-white/25">
+          <!-- Landscape Emblem Frame so Wide Hotel Logo Renders Cleanly -->
+          <div class="bg-white rounded-2xl px-3.5 py-2 shrink-0 shadow-lg flex items-center justify-center h-14 sm:h-16 md:h-[72px] min-w-[116px] sm:min-w-[138px] md:min-w-[154px] ring-2 ring-white/25">
             <img
               src="logo%20platinum%20hotel%20Balikpapan.png"
-              alt="Logo Platinum Hotel Balikpapan"
+              alt="Platinum Hotel & Convention Hall Balikpapan"
               onerror="handleLogoError(this, 'heroLogoFallback')"
-              class="w-full h-full object-contain scale-110"
+              class="h-10 sm:h-12 md:h-14 w-auto max-w-[144px] object-contain"
             />
             <span id="heroLogoFallback" class="hidden text-base sm:text-lg font-black tracking-tight text-[#072a57]">PHB</span>
           </div>
@@ -182,14 +211,14 @@
               </span>
             </div>
             <div id="realtimeWitaBanner" class="text-[11px] sm:text-xs font-mono font-semibold text-sky-100 mt-1.5">
-              Memuat waktu WITA...
+              Loading WITA time...
             </div>
           </div>
         </div>
 
         <div class="flex flex-wrap items-center justify-between sm:justify-end gap-2">
           <div class="flex items-center bg-[#041a38]/85 border border-white/25 rounded-xl px-3 py-1.5 gap-2">
-            <span class="text-[11px] font-bold uppercase text-sky-200">Tanggal:</span>
+            <span class="text-[11px] font-bold uppercase text-sky-200">Date:</span>
             <input
               type="date"
               id="breakfastDate"
@@ -198,10 +227,10 @@
             <button
               type="button"
               onclick="setTodayDate()"
-              title="Kembali ke tanggal hari ini (WITA)"
-              class="px-2 py-1 rounded-lg bg-sky-500/25 hover:bg-sky-500/40 border border-sky-300/30 text-[11px] font-bold text-sky-100 transition"
+              title="Reset to today's WITA date"
+              class="px-2.5 py-1 rounded-lg bg-sky-500/25 hover:bg-sky-500/40 border border-sky-300/30 text-[11px] font-bold text-sky-100 transition"
             >
-              Hari Ini
+              Today
             </button>
           </div>
           <button
@@ -214,47 +243,74 @@
         </div>
       </div>
 
-      <!-- 4 KPI Cards -->
-      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-3.5">
-        <div class="vhp-glass-kpi rounded-2xl p-3.5 sm:p-4 flex items-center gap-3.5">
-          <div class="w-11 h-11 rounded-xl bg-white/15 border border-white/20 flex items-center justify-center text-sm sm:text-base font-black tracking-wider shrink-0">RM</div>
+      <!-- 6 Executive KPI Cards: Rooms, Entitled, Checked-In, Guest Balance (Remaining), Extra Pax, Room Only -->
+      <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-2.5 sm:gap-3">
+        <div class="vhp-glass-kpi rounded-2xl p-3 sm:p-3.5 flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-white/15 border border-white/20 flex items-center justify-center text-xs sm:text-sm font-black shrink-0">RM</div>
           <div>
-            <div class="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-sky-200">IN-HOUSE ROOMS</div>
-            <div id="kpiOccupied" class="text-2xl sm:text-3xl font-extrabold text-white mt-0.5 leading-none">0</div>
+            <div class="text-[10px] font-bold uppercase tracking-wider text-sky-200">IN-HOUSE ROOMS</div>
+            <div id="kpiOccupied" class="text-xl sm:text-2xl font-extrabold text-white mt-0.5 leading-none">0</div>
           </div>
         </div>
 
-        <div class="vhp-glass-kpi rounded-2xl p-3.5 sm:p-4 flex items-center gap-3.5">
-          <div class="w-11 h-11 rounded-xl bg-white/15 border border-white/20 flex items-center justify-center text-sm sm:text-base font-black tracking-wider shrink-0">PX</div>
+        <div class="vhp-glass-kpi rounded-2xl p-3 sm:p-3.5 flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-white/15 border border-white/20 flex items-center justify-center text-xs sm:text-sm font-black shrink-0">PX</div>
           <div>
-            <div class="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-sky-200">ENTITLED PAX (VHP)</div>
-            <div id="kpiEntitled" class="text-2xl sm:text-3xl font-extrabold text-white mt-0.5 leading-none">0</div>
+            <div class="text-[10px] font-bold uppercase tracking-wider text-sky-200">ENTITLED PAX</div>
+            <div id="kpiEntitled" class="text-xl sm:text-2xl font-extrabold text-white mt-0.5 leading-none">0</div>
           </div>
         </div>
 
-        <div class="vhp-glass-kpi rounded-2xl p-3.5 sm:p-4 flex items-center gap-3.5">
-          <div class="w-11 h-11 rounded-xl bg-white/15 border border-white/20 flex items-center justify-center text-sm sm:text-base font-black tracking-wider shrink-0">CI</div>
+        <div class="vhp-glass-kpi rounded-2xl p-3 sm:p-3.5 flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-emerald-400/20 border border-emerald-300/30 flex items-center justify-center text-xs sm:text-sm font-black text-emerald-200 shrink-0">CI</div>
           <div>
-            <div class="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-sky-200">CHECKED-IN PAX</div>
-            <div id="kpiChecked" class="text-2xl sm:text-3xl font-extrabold text-white mt-0.5 leading-none">0</div>
+            <div class="text-[10px] font-bold uppercase tracking-wider text-emerald-200">ACTUAL CHECKED-IN</div>
+            <div id="kpiChecked" class="text-xl sm:text-2xl font-extrabold text-white mt-0.5 leading-none">0</div>
           </div>
         </div>
 
-        <div class="vhp-glass-kpi rounded-2xl p-3.5 sm:p-4 flex items-center gap-3.5">
-          <div class="w-11 h-11 rounded-xl bg-white/15 border border-white/20 flex items-center justify-center text-sm sm:text-base font-black tracking-wider shrink-0">+X</div>
+        <div class="vhp-glass-kpi rounded-2xl p-3 sm:p-3.5 flex items-center gap-3 ring-1 ring-amber-300/40">
+          <div class="w-10 h-10 rounded-xl bg-amber-400/25 border border-amber-300/40 flex items-center justify-center text-xs sm:text-sm font-black text-amber-200 shrink-0">BL</div>
           <div>
-            <div class="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-sky-200">EXTRA / ROOM ONLY</div>
-            <div id="kpiExtra" class="text-2xl sm:text-3xl font-extrabold text-white mt-0.5 leading-none">0</div>
+            <div class="text-[10px] font-bold uppercase tracking-wider text-amber-200">GUEST BALANCE</div>
+            <div id="kpiBalance" class="text-xl sm:text-2xl font-extrabold text-amber-200 mt-0.5 leading-none">0</div>
+            <div class="text-[9px] text-sky-200/80 mt-0.5">Not Yet Eaten</div>
+          </div>
+        </div>
+
+        <div class="vhp-glass-kpi rounded-2xl p-3 sm:p-3.5 flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-rose-400/20 border border-rose-300/30 flex items-center justify-center text-xs sm:text-sm font-black text-rose-200 shrink-0">+X</div>
+          <div>
+            <div class="text-[10px] font-bold uppercase tracking-wider text-rose-200">EXTRA PAX</div>
+            <div id="kpiExtra" class="text-xl sm:text-2xl font-extrabold text-white mt-0.5 leading-none">0</div>
+            <div class="text-[9px] text-sky-200/80 mt-0.5">Over Entitled</div>
+          </div>
+        </div>
+
+        <div class="vhp-glass-kpi rounded-2xl p-3 sm:p-3.5 flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-purple-400/20 border border-purple-300/30 flex items-center justify-center text-xs sm:text-sm font-black text-purple-200 shrink-0">RO</div>
+          <div>
+            <div class="text-[10px] font-bold uppercase tracking-wider text-purple-200">ROOM ONLY PAX</div>
+            <div id="kpiRoomOnly" class="text-xl sm:text-2xl font-extrabold text-white mt-0.5 leading-none">0</div>
+            <div class="text-[9px] text-sky-200/80 mt-0.5">RO / Walk-In</div>
           </div>
         </div>
       </div>
 
-      <!-- Tombol Aksi 3 Baris x 2 Kolom -->
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3 pt-1">
+      <!-- Action Buttons Grid -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-3 pt-1">
         <label class="cursor-pointer vhp-btn-primary font-bold text-xs sm:text-sm py-3 px-4 rounded-xl flex items-center justify-center gap-2 transition min-h-[46px]">
           <span>+ Import VHP Breakfast (CSV / Excel / PDF)</span>
           <input type="file" id="vhpFileInput" accept=".csv,.xlsx,.xls,.pdf,text/csv,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/pdf" class="hidden" />
         </label>
+
+        <button
+          type="button"
+          onclick="openReconciliationModal()"
+          class="vhp-btn-gold font-extrabold text-xs sm:text-sm py-3 px-4 rounded-xl flex items-center justify-center gap-2 transition min-h-[46px]"
+        >
+          <span>Executive Summary & Reconciliation</span>
+        </button>
 
         <button
           type="button"
@@ -274,14 +330,6 @@
 
         <button
           type="button"
-          onclick="exportCheckinCSV()"
-          class="vhp-btn-secondary font-bold text-xs sm:text-sm py-3 px-4 rounded-xl flex items-center justify-center gap-2 transition min-h-[46px]"
-        >
-          <span>Export CSV Report</span>
-        </button>
-
-        <button
-          type="button"
           onclick="resetMatrixView()"
           class="vhp-btn-secondary font-bold text-xs sm:text-sm py-3 px-4 rounded-xl flex items-center justify-center gap-2 transition min-h-[46px]"
         >
@@ -293,18 +341,20 @@
           onclick="toggleClearDateModal(true)"
           class="vhp-btn-danger-outline font-bold text-xs sm:text-sm py-3 px-4 rounded-xl flex items-center justify-center gap-2 transition min-h-[46px]"
         >
-          <span>Hapus Data Tanggal (Clear Date)</span>
+          <span>Clear Date Data</span>
         </button>
       </div>
     </section>
 
-    <!-- Status Sync Pill -->
+    <!-- Status Sync & Kitchen Balance Banner -->
     <div class="flex flex-wrap items-center justify-between gap-2 px-1">
       <span id="syncStatusPill" class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-bold bg-emerald-700 text-white shadow-sm">
         <span class="w-2 h-2 rounded-full bg-emerald-200 animate-pulse"></span>
         Synced + Supabase Cloud
       </span>
-      <span class="text-xs font-semibold text-slate-600">Support CSV / Excel VHP Breakfast Report (Room Number, Guest Name, Arrival, Departure, Argt Code, Adult, Child, Reservation Name)</span>
+      <div id="kitchenBalanceBanner" class="text-xs font-bold text-[#082f60] bg-white border border-slate-300 px-3.5 py-1.5 rounded-full shadow-2xs">
+        Kitchen & Greeter Balance: 0 Entitled − 0 Checked = 0 Guests Remaining
+      </div>
     </div>
 
     <!-- Greeter / Tap Onity / Selected Room Check-In Card -->
@@ -318,11 +368,11 @@
             type="text"
             id="rfidInput"
             autocomplete="off"
-            placeholder="Tap kartu Onity di sini..."
+            placeholder="Tap Onity keycard here..."
             class="bg-slate-50 border border-slate-300 focus:border-[#0b3d7a] focus:bg-white rounded-xl px-3.5 py-2 text-xs sm:text-sm font-mono text-slate-900 w-full xl:w-48 focus:outline-none min-h-[42px]"
           />
           <label
-            title="Saat aktif, tap kartu Onity yang sudah terikat akan langsung check-in 1 Pax (dengan jeda anti-double tap 2 detik). Matikan untuk extra pax atau Room Only."
+            title="When enabled, tapping a paired Onity card automatically checks in 1 Pax (with a 2s anti-double-tap cooldown). Disable for Extra Pax or Room Only."
             class="inline-flex items-center justify-center gap-2 bg-slate-100 hover:bg-slate-200/80 border border-slate-300 rounded-xl px-3 py-2 text-xs font-bold text-[#082f60] cursor-pointer select-none min-h-[42px]"
           >
             <input type="checkbox" id="autoCheckinToggle" class="rounded accent-[#0b3d7a] w-4 h-4" />
@@ -338,111 +388,260 @@
         </div>
       </div>
 
-      <!-- Pairing Box saat UID baru di-tap -->
+      <!-- Pairing Box when new UID is tapped -->
       <div id="pairingBox" class="hidden rounded-xl bg-amber-50 border border-amber-300 p-3.5 space-y-2.5">
         <div class="text-xs font-bold text-amber-900">
-          Kartu Onity Baru Terdeteksi: <span id="pendingCardUid" class="font-mono underline"></span>
+          New Onity Keycard Detected: <span id="pendingCardUid" class="font-mono underline"></span>
         </div>
         <div class="flex flex-col sm:flex-row gap-2">
           <select id="pairRoomSelect" class="flex-1 bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-900 min-h-[42px]"></select>
           <button onclick="confirmCardBinding()" class="bg-[#0b3d7a] hover:bg-[#082c59] text-white font-bold text-xs px-4 py-2 rounded-xl min-h-[42px]">
-            Ikat Kartu & Pilih Kamar
+            Pair Card & Select Room
           </button>
           <button onclick="cancelCardBinding()" class="bg-slate-200 text-slate-800 text-xs font-semibold px-3 py-2 rounded-xl min-h-[42px]">
-            Batal
+            Cancel
           </button>
         </div>
       </div>
 
-      <!-- Bar Data Kamar Terpilih -->
+      <!-- Selected Room Detail Bar -->
       <div id="selectedRoomPanel" class="rounded-xl bg-slate-50/90 border border-slate-200/90 p-4">
         <div class="text-xs sm:text-sm text-slate-600 leading-relaxed">
-          Klik kotak nomor kamar pada matrix di bawah atau tap kartu Onity. Untuk memasukkan data tamu pagi, klik <b>+ Import VHP Breakfast (CSV / Excel / PDF)</b> dan pilih file <code>Breakfast (1).csv</code> atau Excel export VHP.
+          Click any room tile in the matrix below or tap an Onity keycard. To load morning guest data, click <b>+ Import VHP Breakfast (CSV / Excel / PDF)</b> and select your VHP export file.
         </div>
       </div>
     </section>
 
-    <!-- Tab Tipe Kamar & Matrix Kotak-Kotak Nomor Kamar -->
+    <!-- Room Type Tabs & 200-Room Matrix Grid -->
     <section class="vhp-surface rounded-2xl p-4 sm:p-5 space-y-4">
       <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2.5 border-b border-slate-200 pb-3">
         <div class="flex flex-wrap items-center gap-2.5">
           <span class="vhp-section-badge inline-flex items-center px-3.5 py-1.5 rounded-lg text-[11px] sm:text-xs font-extrabold uppercase">
-            ROOM TYPE & PAX MATRIX
+            ROOM TYPE & PAX BALANCE MATRIX
           </span>
-          <span id="matrixRoomCountLabel" class="text-xs text-slate-500">200 Kamar (Lt. 5–11)</span>
+          <span id="matrixRoomCountLabel" class="text-xs text-slate-500">200 Rooms (Floors 5–11)</span>
         </div>
 
         <div class="flex flex-wrap items-center gap-3 text-[11px] sm:text-xs font-semibold text-slate-700">
-          <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-emerald-100 border border-emerald-600 inline-block"></span> Ada Jatah Pax</span>
-          <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-sky-100 border border-[#0b3d7a] inline-block"></span> Sudah Sarapan (Full)</span>
-          <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-rose-100 border border-rose-600 inline-block"></span> Room Only / 0 Pax</span>
+          <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-emerald-100 border border-emerald-600 inline-block"></span> Balance Available</span>
+          <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-sky-100 border border-[#0b3d7a] inline-block"></span> Completed (0 Balance)</span>
+          <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-rose-100 border border-rose-600 inline-block"></span> Room Only (RO)</span>
           <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-slate-100 border border-slate-300 inline-block"></span> Vacant</span>
         </div>
       </div>
 
-      <!-- Tab Tipe Kamar -->
+      <!-- Room Category & Status Filter Tabs -->
       <div id="roomTypeTabs" class="flex items-center gap-2 overflow-x-auto pb-1"></div>
 
-      <!-- Grid Kotak Nomor Kamar -->
+      <!-- Room Tiles Grid -->
       <div id="roomMatrixGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 xl:grid-cols-8 gap-2.5 pt-1"></div>
     </section>
 
-    <!-- Log Check-In Hari Ini -->
+    <!-- Today Breakfast Check-In Log -->
     <section class="vhp-surface rounded-2xl p-4 sm:p-5 space-y-3">
-      <div class="flex items-center justify-between">
+      <div class="flex flex-wrap items-center justify-between gap-2">
         <span class="vhp-section-badge inline-flex items-center px-3.5 py-1.5 rounded-lg text-[11px] sm:text-xs font-extrabold uppercase">
           TODAY BREAKFAST CHECK-IN LOG
         </span>
-        <span id="logCount" class="text-xs font-bold text-slate-600">0 entri</span>
+        <div class="flex items-center gap-2">
+          <span id="logCount" class="text-xs font-bold text-slate-600">0 entries</span>
+          <button
+            type="button"
+            onclick="exportCheckinCSV()"
+            class="px-3 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 border border-slate-300 text-xs font-bold text-[#082f60]"
+          >
+            Export Log CSV
+          </button>
+        </div>
       </div>
       <div id="logList" class="space-y-2 max-h-80 overflow-y-auto pr-1">
-        <div class="text-xs text-slate-500 py-6 text-center">Belum ada transaksi check-in sarapan.</div>
+        <div class="text-xs text-slate-500 py-6 text-center">No breakfast check-in transactions recorded yet.</div>
       </div>
     </section>
 
   </div>
 
-  <!-- Modal Konfirmasi Hapus Data Tanggal (Clear Date) -->
-  <div id="clearDateModal" class="hidden fixed inset-0 bg-slate-950/70 backdrop-blur-xs flex items-center justify-center p-4 z-50">
+  <!-- ==================== EXECUTIVE SUMMARY & RECONCILIATION MODAL ==================== -->
+  <div id="reconcileModal" class="hidden fixed inset-0 bg-slate-950/75 backdrop-blur-xs flex items-center justify-center p-2 sm:p-4 z-50">
+    <div id="reconcileModalCard" class="bg-white text-slate-900 border border-slate-200 rounded-3xl max-w-5xl w-full max-h-[92vh] overflow-y-auto p-5 sm:p-7 space-y-5 shadow-2xl">
+      <!-- Header -->
+      <div class="flex flex-wrap items-start justify-between gap-3 border-b border-slate-200 pb-4">
+        <div class="flex items-center gap-3">
+          <div class="bg-white border border-slate-200 rounded-xl px-2.5 py-1.5 flex items-center justify-center h-12 min-w-[96px]">
+            <img
+              src="logo%20platinum%20hotel%20Balikpapan.png"
+              alt="Platinum Hotel Logo"
+              onerror="handleLogoError(this, 'recLogoFallback')"
+              class="h-9 w-auto max-w-[110px] object-contain"
+            />
+            <span id="recLogoFallback" class="hidden text-sm font-black text-[#072a57]">PHB</span>
+          </div>
+          <div>
+            <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Platinum Hotel & Convention Hall Balikpapan</p>
+            <h2 class="text-lg sm:text-2xl font-black text-[#082f60]">Breakfast Reconciliation & Executive Summary</h2>
+            <p class="text-xs font-semibold text-slate-600 mt-0.5">
+              Service Date: <span id="recDateLabel" class="font-bold text-[#0b3d7a]"></span> • Printed: <span id="recPrintedAt"></span>
+            </p>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2 no-print">
+          <button onclick="exportReconciliationCSV()" class="px-3.5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs shadow">
+            Export Reconciliation CSV
+          </button>
+          <button onclick="window.print()" class="px-3.5 py-2 rounded-xl bg-[#0b3d7a] hover:bg-[#082c59] text-white font-bold text-xs shadow">
+            Print Report
+          </button>
+          <button onclick="closeReconciliationModal()" class="px-3.5 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold text-xs">
+            Close
+          </button>
+        </div>
+      </div>
+
+      <!-- Executive KPI Summary Strip -->
+      <div id="recSummaryCards" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5"></div>
+
+      <!-- Two-Column Breakdown: By Argt Code & By Room Type -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div class="rounded-2xl border border-slate-200 overflow-hidden">
+          <div class="bg-[#09356b] text-white px-4 py-2.5 text-xs font-extrabold uppercase tracking-wider">
+            Reconciliation by Arrangement (Argt Code)
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="bg-slate-100 text-slate-700 border-b border-slate-200">
+                  <th class="py-2 px-3 font-extrabold">Argt</th>
+                  <th class="py-2 px-2 text-right font-extrabold">Rooms</th>
+                  <th class="py-2 px-2 text-right font-extrabold">Entitled</th>
+                  <th class="py-2 px-2 text-right font-extrabold">Checked</th>
+                  <th class="py-2 px-2 text-right font-extrabold">Balance</th>
+                  <th class="py-2 px-2 text-right font-extrabold">Extra</th>
+                  <th class="py-2 px-3 text-right font-extrabold">Room Only</th>
+                </tr>
+              </thead>
+              <tbody id="recArgtTableBody" class="divide-y divide-slate-200"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="rounded-2xl border border-slate-200 overflow-hidden">
+          <div class="bg-[#09356b] text-white px-4 py-2.5 text-xs font-extrabold uppercase tracking-wider">
+            Reconciliation by Room Type
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="bg-slate-100 text-slate-700 border-b border-slate-200">
+                  <th class="py-2 px-3 font-extrabold">Room Type</th>
+                  <th class="py-2 px-2 text-right font-extrabold">Rooms</th>
+                  <th class="py-2 px-2 text-right font-extrabold">Entitled</th>
+                  <th class="py-2 px-2 text-right font-extrabold">Checked</th>
+                  <th class="py-2 px-2 text-right font-extrabold">Balance</th>
+                  <th class="py-2 px-2 text-right font-extrabold">Extra</th>
+                  <th class="py-2 px-3 text-right font-extrabold">Room Only</th>
+                </tr>
+              </thead>
+              <tbody id="recRoomTypeTableBody" class="divide-y divide-slate-200"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Chargeable Transactions Table (Extra Pax & Room Only) -->
+      <div class="rounded-2xl border border-slate-200 overflow-hidden">
+        <div class="bg-rose-800 text-white px-4 py-2.5 text-xs font-extrabold uppercase tracking-wider flex items-center justify-between">
+          <span>Chargeable Breakfast Summary (Extra Pax & Room Only)</span>
+          <span id="recChargeableBadge" class="bg-white/20 px-2.5 py-0.5 rounded-full text-[11px]">0 Chargeable Pax</span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="bg-slate-100 text-slate-700 border-b border-slate-200">
+                <th class="py-2 px-3 font-extrabold">Time</th>
+                <th class="py-2 px-3 font-extrabold">Room</th>
+                <th class="py-2 px-3 font-extrabold">Guest Name</th>
+                <th class="py-2 px-3 font-extrabold">Company / TA</th>
+                <th class="py-2 px-3 font-extrabold">Type</th>
+                <th class="py-2 px-2 text-right font-extrabold">Entitled</th>
+                <th class="py-2 px-2 text-right font-extrabold">Actual</th>
+                <th class="py-2 px-2 text-right font-extrabold text-rose-700">Extra Pax</th>
+                <th class="py-2 px-3 text-right font-extrabold text-purple-700">Room Only Pax</th>
+              </tr>
+            </thead>
+            <tbody id="recChargeableBody" class="divide-y divide-slate-200"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Unchecked / Remaining Guest Balance List (For Greeter & Kitchen) -->
+      <div class="rounded-2xl border border-slate-200 overflow-hidden">
+        <div class="bg-amber-700 text-white px-4 py-2.5 text-xs font-extrabold uppercase tracking-wider flex items-center justify-between">
+          <span>Remaining Guest Balance (Entitled Guests Not Yet Checked-In)</span>
+          <span id="recUncheckedBadge" class="bg-white/20 px-2.5 py-0.5 rounded-full text-[11px]">0 Pax Remaining</span>
+        </div>
+        <div class="overflow-x-auto max-h-64">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="bg-slate-100 text-slate-700 border-b border-slate-200">
+                <th class="py-2 px-3 font-extrabold">Room</th>
+                <th class="py-2 px-3 font-extrabold">Type / Argt</th>
+                <th class="py-2 px-3 font-extrabold">Guest Name</th>
+                <th class="py-2 px-3 font-extrabold">Company / TA</th>
+                <th class="py-2 px-3 font-extrabold">Stay Dates</th>
+                <th class="py-2 px-2 text-right font-extrabold">Entitled</th>
+                <th class="py-2 px-2 text-right font-extrabold">Checked</th>
+                <th class="py-2 px-3 text-right font-extrabold text-amber-800">Remaining Balance</th>
+              </tr>
+            </thead>
+            <tbody id="recUncheckedBody" class="divide-y divide-slate-200"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Clear Date -->
+  <div id="clearDateModal" class="hidden fixed inset-0 bg-slate-950/70 backdrop-blur-xs flex items-center justify-center p-4 z-50 no-print">
     <div class="bg-white text-slate-900 border border-slate-200 rounded-2xl max-w-md w-full p-5 sm:p-6 space-y-4 shadow-2xl">
       <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-        <h3 class="text-base sm:text-lg font-extrabold text-rose-700">Hapus Data Tanggal (Clear Date)</h3>
+        <h3 class="text-base sm:text-lg font-extrabold text-rose-700">Clear Date Data</h3>
         <button onclick="toggleClearDateModal(false)" class="text-slate-400 hover:text-slate-700 text-sm font-bold px-2">✕</button>
       </div>
       <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
-        Pilih cakupan data yang ingin dihapus untuk tanggal: <strong id="clearTargetDateLabel" class="text-[#082f60] bg-sky-50 px-2 py-0.5 rounded"></strong>.
-        Gunakan ini jika salah *upload* file VHP agar data tidak tercampur.
+        Select the data scope to delete for service date: <strong id="clearTargetDateLabel" class="text-[#082f60] bg-sky-50 px-2 py-0.5 rounded"></strong>.
+        Use this if an incorrect VHP file was uploaded so old and new records do not mix.
       </p>
 
       <div class="space-y-2.5 bg-slate-50 border border-slate-200 rounded-xl p-3.5 text-xs">
         <label class="flex items-start gap-2.5 cursor-pointer font-semibold text-slate-800">
           <input type="radio" name="clearScope" id="scopeMasterOnly" value="master_only" checked class="mt-1" />
           <span>
-            <b>Hapus Data In-House Master saja</b> — menghapus daftar kamar VHP tanggal ini agar bisa langsung *import* ulang file yang benar.
+            <b>Clear In-House Master List Only</b> — deletes imported VHP rooms for this date so you can re-upload the correct file immediately.
           </span>
         </label>
         <label class="flex items-start gap-2.5 cursor-pointer font-semibold text-slate-800 pt-1 border-t border-slate-200">
           <input type="radio" name="clearScope" id="scopeAllDate" value="all_date" class="mt-1" />
           <span>
-            <b>Hapus Semua Data Tanggal Ini</b> — menghapus Master Kamar + Log Check-In + Binding Kartu Onity secara menyeluruh.
+            <b>Clear All Data for This Date</b> — deletes In-House Master + Check-In Logs + Onity Keycard Bindings completely.
           </span>
         </label>
       </div>
 
       <div class="flex justify-end gap-2 pt-2">
-        <button onclick="toggleClearDateModal(false)" class="px-4 py-2.5 rounded-xl bg-slate-200 text-slate-800 font-semibold text-xs sm:text-sm">Batal</button>
+        <button onclick="toggleClearDateModal(false)" class="px-4 py-2.5 rounded-xl bg-slate-200 text-slate-800 font-semibold text-xs sm:text-sm">Cancel</button>
         <button id="btnConfirmClearDate" onclick="executeClearDate()" class="px-4 py-2.5 rounded-xl bg-rose-700 hover:bg-rose-800 text-white font-bold text-xs sm:text-sm shadow">
-          Ya, Hapus Data
+          Yes, Delete Data
         </button>
       </div>
     </div>
   </div>
 
-  <!-- Modal Konfigurasi Supabase -->
-  <div id="configModal" class="hidden fixed inset-0 bg-slate-950/70 backdrop-blur-xs flex items-center justify-center p-4 z-50">
+  <!-- Modal Supabase Configuration -->
+  <div id="configModal" class="hidden fixed inset-0 bg-slate-950/70 backdrop-blur-xs flex items-center justify-center p-4 z-50 no-print">
     <div class="bg-white text-slate-900 border border-slate-200 rounded-2xl max-w-md w-full p-5 sm:p-6 space-y-4 shadow-2xl">
       <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-        <h3 class="text-base sm:text-lg font-extrabold text-[#082f60]">Konfigurasi Supabase Cloud</h3>
+        <h3 class="text-base sm:text-lg font-extrabold text-[#082f60]">Supabase Cloud Configuration</h3>
         <button onclick="toggleConfigModal(false)" class="text-slate-400 hover:text-slate-700 text-sm font-bold px-2">✕</button>
       </div>
       <div class="space-y-3">
@@ -456,14 +655,14 @@
         </div>
       </div>
       <div class="flex justify-end gap-2 pt-2">
-        <button onclick="toggleConfigModal(false)" class="px-4 py-2.5 rounded-xl bg-slate-200 text-slate-800 font-semibold text-xs sm:text-sm">Tutup</button>
-        <button onclick="saveSupabaseConfig()" class="px-4 py-2.5 rounded-xl bg-[#0b3d7a] hover:bg-[#082c59] text-white font-bold text-xs sm:text-sm shadow">Simpan</button>
+        <button onclick="toggleConfigModal(false)" class="px-4 py-2.5 rounded-xl bg-slate-200 text-slate-800 font-semibold text-xs sm:text-sm">Close</button>
+        <button onclick="saveSupabaseConfig()" class="px-4 py-2.5 rounded-xl bg-[#0b3d7a] hover:bg-[#082c59] text-white font-bold text-xs sm:text-sm shadow">Save</button>
       </div>
     </div>
   </div>
 
   <!-- Toast -->
-  <div id="toast" class="hidden fixed bottom-5 left-4 right-4 sm:left-auto sm:right-5 z-50 px-4 py-3 rounded-xl text-xs sm:text-sm font-bold shadow-xl border text-center sm:text-left"></div>
+  <div id="toast" class="hidden fixed bottom-5 left-4 right-4 sm:left-auto sm:right-5 z-50 px-4 py-3 rounded-xl text-xs sm:text-sm font-bold shadow-xl border text-center sm:text-left no-print"></div>
 
   <script>
     if (window.pdfjsLib) {
@@ -474,7 +673,7 @@
     const DEFAULT_SUPABASE_KEY = "sb_publishable_AvLLrrZ0-7F2_AXjC1LQhg_H_bolEmB";
     const AUTO_TAP_COOLDOWN_MS = 2000;
 
-    // Katalog resmi 200 kamar Platinum Hotel & Convention Hall Balikpapan (berdasarkan Room Type.xlsx)
+    // Official 200-Room Catalog of Platinum Hotel & Convention Hall Balikpapan (from Room Type.xlsx)
     const HOTEL_ROOM_CATALOG = {
       "501": "BSNT", "502": "JSU", "503": "BSNQ", "505": "DLXT", "506": "DLXT", "507": "DLXT", "508": "DLXT", "509": "BSNT", "510": "EXS", "511": "BSNT", "512": "BSNT", "515": "DLXT", "516": "DLXQ", "517": "DLXT", "518": "DLXQ", "519": "DLXT", "520": "DLXQ", "521": "DLXT", "522": "DLXQ", "523": "DLXT", "525": "DLXT", "526": "DLXQ", "527": "DLXT", "528": "BSNQ", "529": "DLXT", "530": "BSNQ", "531": "DLXT", "532": "BSNQ", "533": "DLXT", "535": "DLXT", "536": "BSNQ", "537": "JSU", "538": "BSNQ",
       "601": "BSNT", "602": "JSU", "603": "BSNQ", "605": "DLXT", "606": "DLXT", "607": "DLXT", "608": "DLXT", "609": "BSNT", "610": "EXS", "611": "BSNT", "612": "DLXT", "615": "DLXT", "616": "DLXQ", "617": "DLXT", "618": "DLXQ", "619": "DLXT", "620": "DLXQ", "621": "DLXT", "622": "DLXQ", "623": "DLXT", "625": "DLXT", "626": "DLXQ", "627": "DLXT", "628": "DLXQ", "629": "DLXT", "630": "DLXQ", "631": "DLXT", "632": "DLXQ", "633": "DLXT", "635": "DLXT", "636": "DLXQ", "637": "JSU", "638": "DLXQ",
@@ -488,10 +687,12 @@
     const BASE_ROOMS = Object.keys(HOTEL_ROOM_CATALOG);
 
     const ROOM_GROUP_LABELS = {
-      "ALL": `Semua Kamar (${BASE_ROOMS.length})`,
+      "ALL": `All Rooms (${BASE_ROOMS.length})`,
+      "REMAINING": "Guest Balance (>0 Pax)",
       "DLX": "Deluxe (DLXT / DLXQ)",
       "BSN": "Business (BSNT / BSNQ)",
-      "SUITE": "Suite (JSU / EXS / PLS)"
+      "SUITE": "Suite (JSU / EXS / PLS)",
+      "ROOM_ONLY": "Room Only (RO)"
     };
 
     let sb = null;
@@ -540,7 +741,7 @@
       lastAutoDateStr = nowStr;
       document.getElementById("breakfastDate").value = nowStr;
       refreshAll();
-      showToast(`Tanggal diatur ke hari ini (${nowStr}).`, "info");
+      showToast(`Service date set to today (${nowStr}).`, "info");
     }
 
     function showToast(msg, type = "info") {
@@ -551,7 +752,7 @@
         error: "bg-rose-700 text-white border-rose-500",
         info: "bg-slate-900 text-white border-slate-700"
       };
-      el.className = `fixed bottom-5 left-4 right-4 sm:left-auto sm:right-5 z-50 px-4 py-3 rounded-xl text-xs sm:text-sm font-bold shadow-xl border text-center sm:text-left ${styles[type] || styles.info}`;
+      el.className = `fixed bottom-5 left-4 right-4 sm:left-auto sm:right-5 z-50 px-4 py-3 rounded-xl text-xs sm:text-sm font-bold shadow-xl border text-center sm:text-left no-print ${styles[type] || styles.info}`;
       el.textContent = msg;
       el.classList.remove("hidden");
       clearTimeout(window.__toastTimer);
@@ -560,7 +761,7 @@
 
     function toggleClearDateModal(show) {
       if (show && !sb) {
-        return showToast("Atur koneksi Supabase terlebih dahulu.", "error");
+        return showToast("Please configure Supabase connection first.", "error");
       }
       document.getElementById("clearTargetDateLabel").textContent = getDateVal();
       document.getElementById("scopeMasterOnly").checked = true;
@@ -568,13 +769,13 @@
     }
 
     async function executeClearDate() {
-      if (!sb) return showToast("Atur koneksi Supabase terlebih dahulu.", "error");
+      if (!sb) return showToast("Please configure Supabase connection first.", "error");
       const bDate = getDateVal();
       const deleteAll = document.getElementById("scopeAllDate").checked;
       const btn = document.getElementById("btnConfirmClearDate");
 
       btn.disabled = true;
-      btn.textContent = "Menghapus...";
+      btn.textContent = "Deleting...";
 
       try {
         const delMaster = await sb.from("bf_inhouse_master").delete().eq("breakfast_date", bDate);
@@ -592,11 +793,11 @@
         selectedRoom = null;
         document.getElementById("selectedRoomPanel").innerHTML = `
           <div class="text-xs sm:text-sm text-slate-600">
-            Data tanggal <b>${escapeHtml(bDate)}</b> sudah dibersihkan. Klik <b>+ Import VHP Breakfast (CSV / Excel / PDF)</b> untuk memasukkan file VHP yang benar.
+            Records for <b>${escapeHtml(bDate)}</b> have been cleared. Click <b>+ Import VHP Breakfast (CSV / Excel / PDF)</b> to upload the updated VHP guest list.
           </div>
         `;
         document.getElementById("monitorRoom").textContent = "WELCOME";
-        document.getElementById("monitorGuest").textContent = "Tap keycard Onity atau pilih kamar";
+        document.getElementById("monitorGuest").textContent = "Tap Onity keycard or select room";
         document.getElementById("monitorCompany").textContent = "";
         document.getElementById("monitorPaxInfo").classList.add("hidden");
 
@@ -604,15 +805,15 @@
         await refreshAll();
         showToast(
           deleteAll
-            ? `Semua data tanggal ${bDate} (Master, Log & Kartu) berhasil dihapus.`
-            : `Data master kamar tanggal ${bDate} berhasil dihapus. Silakan import ulang file VHP.`,
+            ? `All records for ${bDate} (Master, Logs & Keycards) cleared.`
+            : `In-House Master list for ${bDate} cleared. Ready for re-import.`,
           "success"
         );
       } catch (err) {
-        showToast("Gagal menghapus data tanggal: " + err.message, "error");
+        showToast("Failed to clear date records: " + err.message, "error");
       } finally {
         btn.disabled = false;
-        btn.textContent = "Ya, Hapus Data";
+        btn.textContent = "Yes, Delete Data";
       }
     }
 
@@ -627,13 +828,13 @@
     function saveSupabaseConfig() {
       const url = cleanSupabaseUrl(document.getElementById("cfgUrl").value);
       const key = document.getElementById("cfgKey").value.trim();
-      if (!url || !key) return showToast("Project URL dan Publishable/Anon Key wajib diisi.", "error");
+      if (!url || !key) return showToast("Project URL and Publishable/Anon Key are required.", "error");
       localStorage.setItem("bf_sb_url", url);
       localStorage.setItem("bf_sb_key", key);
       initSupabase();
       toggleConfigModal(false);
       refreshAll();
-      showToast("Konfigurasi Supabase tersimpan.", "success");
+      showToast("Supabase configuration saved.", "success");
     }
 
     function setupRealtime() {
@@ -665,7 +866,7 @@
       }
       if (pill) {
         pill.className = "inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-bold bg-amber-700 text-white shadow-sm";
-        pill.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-200"></span> Belum Terhubung Supabase`;
+        pill.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-200"></span> Supabase Disconnected`;
       }
       return false;
     }
@@ -682,9 +883,10 @@
       if (isTouchDevice) return;
       const cfgOpen = !document.getElementById("configModal").classList.contains("hidden");
       const clrOpen = !document.getElementById("clearDateModal").classList.contains("hidden");
+      const recOpen = !document.getElementById("reconcileModal").classList.contains("hidden");
       const pairingOpen = !document.getElementById("pairingBox").classList.contains("hidden");
       const activeTag = document.activeElement?.tagName;
-      if (!cfgOpen && !clrOpen && !pairingOpen && activeTag !== "INPUT" && activeTag !== "SELECT") {
+      if (!cfgOpen && !clrOpen && !recOpen && !pairingOpen && activeTag !== "INPUT" && activeTag !== "SELECT") {
         document.getElementById("rfidInput")?.focus();
       }
     }
@@ -717,12 +919,41 @@
       if (selectedRoom) {
         renderSelectedRoomPanel(buildRoomViewModel(selectedRoom.room_number));
       }
+      if (!document.getElementById("reconcileModal").classList.contains("hidden")) {
+        renderReconciliationContent();
+      }
     }
 
-    function getCheckedPax(roomNumber) {
-      return checkinLogs
-        .filter(l => String(l.room_number) === String(roomNumber))
-        .reduce((sum, r) => sum + Number(r.pax_entered || 0), 0);
+    // Separate breakdown of check-ins per room: total entered, entitled consumed, extra pax (over entitled), and room-only pax
+    function getRoomCheckinBreakdown(roomNumber) {
+      const logs = checkinLogs.filter(l => String(l.room_number) === String(roomNumber));
+      let totalEntered = 0;
+      let extraPax = 0;
+      let roomOnlyPax = 0;
+
+      for (const l of logs) {
+        const entered = Number(l.pax_entered || 0);
+        const rawExtra = Number(l.pax_extra || 0);
+        const explicitRo = Number(l.pax_room_only || 0);
+        totalEntered += entered;
+
+        if (explicitRo > 0) {
+          roomOnlyPax += explicitRo;
+          extraPax += rawExtra;
+        } else if (l.status === "ROOM_ONLY" || l.status === "MANUAL_CHECK") {
+          roomOnlyPax += entered;
+        } else {
+          extraPax += rawExtra;
+        }
+      }
+
+      const entitledConsumed = Math.max(0, totalEntered - extraPax - roomOnlyPax);
+      return {
+        total_entered: totalEntered,
+        entitled_consumed: entitledConsumed,
+        extra_pax: extraPax,
+        room_only_pax: roomOnlyPax
+      };
     }
 
     function getAllKnownRoomNumbers() {
@@ -774,7 +1005,7 @@
       const rmStr = String(roomNumber);
       const mRow = masterList.find(m => String(m.room_number) === rmStr) || null;
       const cRow = cardBindings.find(c => String(c.room_number) === rmStr) || null;
-      const usedPax = getCheckedPax(rmStr);
+      const breakdown = getRoomCheckinBreakdown(rmStr);
       const entitledPax = mRow ? Number(mRow.entitled_pax || 0) : 0;
       const mealPlan = mRow ? String(mRow.meal_plan || "RO").toUpperCase() : "VACANT";
       const catalogType = getCatalogRoomType(rmStr);
@@ -783,37 +1014,87 @@
       const checkInDate = mRow && mRow.check_in_date ? formatStayDate(mRow.check_in_date) : "-";
       const checkOutDate = mRow && mRow.check_out_date ? formatStayDate(mRow.check_out_date) : "-";
       const isOccupied = !!mRow;
-      const isNoBreakfast = isOccupied && (mealPlan === "RO" || entitledPax <= 0);
-      const remainingPax = isNoBreakfast ? 0 : Math.max(0, entitledPax - usedPax);
+      const isRoomOnly = isOccupied && (mealPlan === "RO" || entitledPax <= 0);
+      const remainingPax = isRoomOnly ? 0 : Math.max(0, entitledPax - breakdown.entitled_consumed);
 
       return {
         room_number: rmStr,
         raw_room_type: rawRoomType,
         category: normalizeCategory(rawRoomType),
-        guest_name: mRow ? String(mRow.guest_name || "").trim() : "Vacant / Belum di List",
+        guest_name: mRow ? String(mRow.guest_name || "").trim() : "Vacant / Not Listed",
         company_name: companyName || "-",
         check_in_date: checkInDate,
         check_out_date: checkOutDate,
         entitled_pax: entitledPax,
-        used_pax: usedPax,
+        used_pax: breakdown.total_entered,
+        entitled_consumed: breakdown.entitled_consumed,
+        extra_pax: breakdown.extra_pax,
+        room_only_pax: breakdown.room_only_pax,
         remaining_pax: remainingPax,
         meal_plan: mealPlan,
         is_occupied: isOccupied,
-        is_no_breakfast: isNoBreakfast,
+        is_room_only: isRoomOnly,
         card_uid: cRow ? cRow.card_uid : null
       };
     }
 
-    function renderKPI() {
-      const occupied = masterList.length;
-      const entitled = masterList.reduce((s, r) => s + Number(r.entitled_pax || 0), 0);
-      const checked = checkinLogs.reduce((s, l) => s + Number(l.pax_entered || 0), 0);
-      const extra = checkinLogs.reduce((s, l) => s + Number(l.pax_extra || 0), 0);
+    function computeExecutiveMetrics() {
+      const occupiedRooms = masterList.length;
+      const totalEntitled = masterList.reduce((s, r) => s + Number(r.entitled_pax || 0), 0);
 
-      document.getElementById("kpiOccupied").textContent = occupied;
-      document.getElementById("kpiEntitled").textContent = entitled;
-      document.getElementById("kpiChecked").textContent = checked;
-      document.getElementById("kpiExtra").textContent = extra;
+      let totalCheckedIn = 0;
+      let totalEntitledCheckedIn = 0;
+      let totalExtraPax = 0;
+      let totalRoomOnlyPax = 0;
+
+      for (const l of checkinLogs) {
+        const entered = Number(l.pax_entered || 0);
+        const rawExtra = Number(l.pax_extra || 0);
+        const explicitRo = Number(l.pax_room_only || 0);
+        totalCheckedIn += entered;
+
+        if (explicitRo > 0) {
+          totalRoomOnlyPax += explicitRo;
+          totalExtraPax += rawExtra;
+          totalEntitledCheckedIn += Math.max(0, entered - explicitRo - rawExtra);
+        } else if (l.status === "ROOM_ONLY" || l.status === "MANUAL_CHECK") {
+          totalRoomOnlyPax += entered;
+        } else {
+          totalExtraPax += rawExtra;
+          totalEntitledCheckedIn += Math.max(0, entered - rawExtra);
+        }
+      }
+
+      const guestBalance = Math.max(0, totalEntitled - totalEntitledCheckedIn);
+      const totalChargeablePax = totalExtraPax + totalRoomOnlyPax;
+
+      return {
+        occupiedRooms,
+        totalEntitled,
+        totalCheckedIn,
+        totalEntitledCheckedIn,
+        guestBalance,
+        totalExtraPax,
+        totalRoomOnlyPax,
+        totalChargeablePax
+      };
+    }
+
+    function renderKPI() {
+      const m = computeExecutiveMetrics();
+
+      document.getElementById("kpiOccupied").textContent = m.occupiedRooms;
+      document.getElementById("kpiEntitled").textContent = m.totalEntitled;
+      document.getElementById("kpiChecked").textContent = m.totalCheckedIn;
+      document.getElementById("kpiBalance").textContent = m.guestBalance;
+      document.getElementById("kpiExtra").textContent = m.totalExtraPax;
+      document.getElementById("kpiRoomOnly").textContent = m.totalRoomOnlyPax;
+
+      document.getElementById("kitchenBalanceBanner").textContent =
+        `Kitchen & Greeter Balance: ${m.totalEntitled} Entitled − ${m.totalEntitledCheckedIn} Entitled Checked-In = ${m.guestBalance} Guests Remaining` +
+        (m.totalExtraPax > 0 || m.totalRoomOnlyPax > 0
+          ? `  |  +${m.totalExtraPax} Extra Pax, ${m.totalRoomOnlyPax} Room Only`
+          : "");
     }
 
     function renderTabs() {
@@ -849,7 +1130,10 @@
       const filtered = allRooms
         .map(rm => buildRoomViewModel(rm))
         .filter(vm => {
-          if (activeTab !== "ALL" && vm.category !== activeTab) return false;
+          if (activeTab === "REMAINING" && !(vm.is_occupied && !vm.is_room_only && vm.remaining_pax > 0)) return false;
+          if (activeTab === "ROOM_ONLY" && !vm.is_room_only) return false;
+          if ((activeTab === "DLX" || activeTab === "BSN" || activeTab === "SUITE") && vm.category !== activeTab) return false;
+
           if (!q) return true;
           return (
             vm.room_number.toLowerCase().includes(q) ||
@@ -861,10 +1145,10 @@
         });
 
       document.getElementById("matrixRoomCountLabel").textContent =
-        `Menampilkan ${filtered.length} dari ${allRooms.length} Kamar (Lt. 5–11)`;
+        `Showing ${filtered.length} of ${allRooms.length} Rooms (Floors 5–11)`;
 
       if (!filtered.length) {
-        grid.innerHTML = `<div class="col-span-full text-center text-xs text-slate-500 py-8">Tidak ada kamar yang sesuai dengan filter.</div>`;
+        grid.innerHTML = `<div class="col-span-full text-center text-xs text-slate-500 py-8">No rooms match the current filter.</div>`;
         return;
       }
 
@@ -873,15 +1157,18 @@
         let paxBadge = `<span class="text-[11px] font-semibold text-slate-400">Vacant</span>`;
 
         if (vm.is_occupied) {
-          if (vm.is_no_breakfast) {
+          if (vm.is_room_only) {
             boxStyle = "bg-rose-50 border-rose-400 text-rose-950 hover:border-rose-600";
-            paxBadge = `<span class="text-[11px] font-extrabold text-rose-700">${escapeHtml(vm.meal_plan)} • 0 Pax</span>`;
+            paxBadge = vm.room_only_pax > 0
+              ? `<span class="text-[11px] font-extrabold text-rose-700">RO (${vm.room_only_pax} Pax)</span>`
+              : `<span class="text-[11px] font-extrabold text-rose-700">${escapeHtml(vm.meal_plan)} • 0 Pax</span>`;
           } else if (vm.remaining_pax > 0) {
             boxStyle = "bg-emerald-50 border-emerald-500 text-slate-900 hover:border-emerald-700";
-            paxBadge = `<span class="text-[11px] font-extrabold text-emerald-700">Pax: ${vm.remaining_pax}/${vm.entitled_pax}</span>`;
+            paxBadge = `<span class="text-[11px] font-extrabold text-emerald-700">Bal: ${vm.remaining_pax}/${vm.entitled_pax}</span>`;
           } else {
             boxStyle = "bg-sky-100/90 border-[#0b3d7a] text-[#072a57] hover:border-[#051e3e]";
-            paxBadge = `<span class="text-[11px] font-extrabold text-[#072a57]">✓ Full (${vm.used_pax}/${vm.entitled_pax})</span>`;
+            const extraTag = vm.extra_pax > 0 ? ` +${vm.extra_pax}X` : "";
+            paxBadge = `<span class="text-[11px] font-extrabold text-[#072a57]">✓ Done (${vm.entitled_consumed}/${vm.entitled_pax}${extraTag})</span>`;
           }
         }
 
@@ -928,18 +1215,23 @@
         <div class="flex flex-wrap items-start justify-between gap-3 border-b border-slate-200 pb-3">
           <div class="space-y-1">
             <div class="flex flex-wrap items-center gap-2">
-              <span class="text-xl sm:text-2xl font-black text-[#082f60]">Kamar ${escapeHtml(vm.room_number)}</span>
+              <span class="text-xl sm:text-2xl font-black text-[#082f60]">Room ${escapeHtml(vm.room_number)}</span>
               <span class="text-xs px-2.5 py-0.5 rounded-full bg-[#09356b] text-white font-bold">${escapeHtml(vm.raw_room_type)}</span>
-              <span class="text-xs px-2.5 py-0.5 rounded-full bg-slate-200 text-slate-800 font-bold">${escapeHtml(vm.meal_plan)}</span>
+              <span class="text-xs px-2.5 py-0.5 rounded-full ${vm.is_room_only ? "bg-rose-100 text-rose-800" : "bg-slate-200 text-slate-800"} font-bold">${escapeHtml(vm.meal_plan)}</span>
             </div>
             <div class="text-sm sm:text-base font-bold text-slate-900">${escapeHtml(vm.guest_name)}</div>
           </div>
 
           <div class="text-left sm:text-right">
-            <div class="text-[11px] font-semibold text-slate-500">Jatah VHP / Terpakai / Sisa</div>
+            <div class="text-[11px] font-semibold text-slate-500">Entitled / Checked-In / Guest Balance</div>
             <div class="text-lg font-extrabold text-slate-900">
-              ${vm.entitled_pax} <span class="text-slate-400">/</span> <span class="text-[#0b3d7a]">${vm.used_pax}</span> <span class="text-slate-400">/</span> <span class="${vm.remaining_pax > 0 ? "text-emerald-700" : "text-rose-700"}">${vm.remaining_pax} Pax</span>
+              ${vm.entitled_pax} <span class="text-slate-400">/</span> <span class="text-[#0b3d7a]">${vm.entitled_consumed}</span> <span class="text-slate-400">/</span> <span class="${vm.remaining_pax > 0 ? "text-emerald-700" : "text-rose-700"}">${vm.remaining_pax} Pax</span>
             </div>
+            ${(vm.extra_pax > 0 || vm.room_only_pax > 0) ? `
+              <div class="text-[11px] font-bold text-rose-700 mt-0.5">
+                Chargeable: +${vm.extra_pax} Extra Pax • ${vm.room_only_pax} Room Only Pax
+              </div>
+            ` : ""}
           </div>
         </div>
 
@@ -949,11 +1241,11 @@
             <div class="text-xs font-bold text-slate-800 mt-0.5 truncate" title="${escapeHtml(vm.company_name)}">${escapeHtml(vm.company_name)}</div>
           </div>
           <div>
-            <div class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">ARRIVAL (CHECK IN)</div>
+            <div class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">ARRIVAL (CHECK-IN)</div>
             <div class="text-xs font-bold text-[#082f60] mt-0.5">${escapeHtml(vm.check_in_date)}</div>
           </div>
           <div>
-            <div class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">DEPARTURE (CHECK OUT)</div>
+            <div class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">DEPARTURE (CHECK-OUT)</div>
             <div class="text-xs font-bold text-[#082f60] mt-0.5">${escapeHtml(vm.check_out_date)}</div>
           </div>
         </div>
@@ -961,14 +1253,14 @@
         ${!vm.is_occupied ? `
           <div class="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-2.5 bg-white border border-slate-300 rounded-xl p-3">
             <div>
-              <label class="block text-[11px] font-bold text-[#082f60] mb-1">Nama Tamu Manual (Early Check-In / Walk-In)</label>
-              <input type="text" id="manualGuestName" placeholder="Contoh: Tn. Andi (Early CI)" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-900" />
+              <label class="block text-[11px] font-bold text-[#082f60] mb-1">Walk-In / Early Check-In Guest Name</label>
+              <input type="text" id="manualGuestName" placeholder="e.g., Mr. Andi (Early CI)" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-900" />
             </div>
             <div>
-              <label class="block text-[11px] font-bold text-slate-600 mb-1">Argt Code</label>
+              <label class="block text-[11px] font-bold text-slate-600 mb-1">Arrangement Code</label>
               <select id="manualMealPlan" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-900">
-                <option value="RB">RB (Room & Breakfast - Verifikasi FO)</option>
-                <option value="RO">RO (Room Only / Extra Charge)</option>
+                <option value="RO">RO (Room Only / Chargeable Breakfast)</option>
+                <option value="RB">RB (Room & Breakfast - FO Confirmed)</option>
               </select>
             </div>
           </div>
@@ -976,22 +1268,22 @@
 
         <div class="mt-3 grid grid-cols-1 sm:grid-cols-3 gap-2.5 items-end">
           <div>
-            <label class="block text-[11px] font-bold text-slate-600 mb-1">Jumlah Pax Hadir</label>
+            <label class="block text-[11px] font-bold text-slate-600 mb-1">Actual Guests Entering (Pax)</label>
             <input type="number" id="paxInput" min="1" max="20" value="${defaultPax}" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-base font-extrabold text-slate-900 min-h-[44px]" />
           </div>
           <div>
-            <label class="block text-[11px] font-bold text-slate-600 mb-1">Catatan</label>
-            <input type="text" id="noteInput" placeholder="Opsional" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-900 min-h-[44px]" />
+            <label class="block text-[11px] font-bold text-slate-600 mb-1">Greeter Note</label>
+            <input type="text" id="noteInput" placeholder="Optional note (e.g. Bill #104)" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-900 min-h-[44px]" />
           </div>
           <button onclick="submitCheckin()" class="w-full bg-[#0b3d7a] hover:bg-[#082c59] text-white font-extrabold py-2.5 px-4 rounded-xl text-xs sm:text-sm transition shadow min-h-[44px]">
-            CHECK IN KAMAR ${escapeHtml(vm.room_number)}
+            CHECK IN ROOM ${escapeHtml(vm.room_number)}
           </button>
         </div>
       `;
     }
 
     function updateGuestMonitor(vm) {
-      document.getElementById("monitorRoom").textContent = `KAMAR ${vm.room_number}`;
+      document.getElementById("monitorRoom").textContent = `ROOM ${vm.room_number}`;
       document.getElementById("monitorGuest").textContent = vm.guest_name;
       document.getElementById("monitorCompany").textContent = vm.company_name !== "-" ? `${vm.company_name} (${vm.check_in_date} – ${vm.check_out_date})` : "";
       document.getElementById("monMealPlan").textContent = `${vm.raw_room_type} • ${vm.meal_plan}`;
@@ -1000,15 +1292,15 @@
       document.getElementById("monitorPaxInfo").classList.remove("hidden");
 
       const badge = document.getElementById("monitorBadge");
-      if (!vm.is_occupied || vm.is_no_breakfast) {
+      if (!vm.is_occupied || vm.is_room_only) {
         badge.className = "inline-block px-4 py-1.5 rounded-full text-xs md:text-sm font-bold bg-rose-700 text-white mb-6";
-        badge.textContent = "ROOM ONLY / HOUSE USE / MANUAL — KONFIRMASI KASIR";
-      } else if (vm.remaining_pax <= 0 && vm.used_pax > 0) {
+        badge.textContent = "ROOM ONLY / WALK-IN — PLEASE CONFIRM WITH CASHIER";
+      } else if (vm.remaining_pax <= 0 && vm.entitled_consumed > 0) {
         badge.className = "inline-block px-4 py-1.5 rounded-full text-xs md:text-sm font-bold bg-amber-600 text-white mb-6";
-        badge.textContent = "JATAH PAX HARI INI SUDAH TERPAKAI PENUH";
+        badge.textContent = "ENTITLED BREAKFAST QUOTA FULLY USED TODAY";
       } else {
         badge.className = "inline-block px-4 py-1.5 rounded-full text-xs md:text-sm font-bold bg-emerald-700 text-white mb-6";
-        badge.textContent = "BREAKFAST VERIFIED — SILAKAN MASUK";
+        badge.textContent = "BREAKFAST VERIFIED — WELCOME & ENJOY";
       }
     }
 
@@ -1017,19 +1309,19 @@
       const rooms = getAllKnownRoomNumbers();
       sel.innerHTML = rooms.map(rm => {
         const vm = buildRoomViewModel(rm);
-        return `<option value="${escapeHtml(rm)}">Kamar ${escapeHtml(rm)} (${escapeHtml(vm.raw_room_type)}) — ${escapeHtml(vm.guest_name)} (${vm.entitled_pax} Pax)</option>`;
+        return `<option value="${escapeHtml(rm)}">Room ${escapeHtml(rm)} (${escapeHtml(vm.raw_room_type)}) — ${escapeHtml(vm.guest_name)} (${vm.entitled_pax} Pax)</option>`;
       }).join("");
     }
 
     async function handleRfidScan(uidRaw) {
       const uid = String(uidRaw || "").trim().toUpperCase();
       if (!uid) return;
-      if (!sb) return showToast("Atur koneksi Supabase terlebih dahulu.", "error");
+      if (!sb) return showToast("Please configure Supabase connection first.", "error");
 
       const now = Date.now();
       const prevTs = lastTapByUid.get(uid) || 0;
       if (now - prevTs < AUTO_TAP_COOLDOWN_MS) {
-        return showToast(`Kartu ${uid} baru saja di-tap (jeda 2 detik).`, "warn");
+        return showToast(`Card ${uid} tapped too quickly (2s cooldown).`, "warn");
       }
       lastTapByUid.set(uid, now);
 
@@ -1042,8 +1334,8 @@
 
           const autoEnabled = document.getElementById("autoCheckinToggle")?.checked;
           if (autoEnabled) {
-            if (vm.is_no_breakfast || vm.remaining_pax <= 0) {
-              showToast(`Kamar ${vm.room_number}: cek manual (${vm.meal_plan} / sisa ${vm.remaining_pax} pax).`, "warn");
+            if (vm.is_room_only || vm.remaining_pax <= 0) {
+              showToast(`Room ${vm.room_number}: manual check required (${vm.meal_plan} / balance ${vm.remaining_pax} pax).`, "warn");
               return;
             }
             const paxInputEl = document.getElementById("paxInput");
@@ -1052,7 +1344,7 @@
             return;
           }
 
-          showToast(`Kartu Onity terdeteksi: Kamar ${vm.room_number} (${vm.entitled_pax} Pax)`, "success");
+          showToast(`Onity keycard detected: Room ${vm.room_number} (Balance: ${vm.remaining_pax}/${vm.entitled_pax} Pax)`, "success");
           return;
         }
       }
@@ -1060,7 +1352,7 @@
       pendingUid = uid;
       document.getElementById("pendingCardUid").textContent = uid;
       document.getElementById("pairingBox").classList.remove("hidden");
-      showToast("Kartu Onity baru di-tap. Pilih kamar untuk mengikat kartu.", "warn");
+      showToast("New Onity keycard detected. Select room to pair.", "warn");
     }
 
     async function confirmCardBinding() {
@@ -1076,13 +1368,13 @@
         updated_at: new Date().toISOString()
       }, { onConflict: "breakfast_date,card_uid" });
 
-      if (error) return showToast("Gagal mengikat kartu: " + error.message, "error");
+      if (error) return showToast("Failed to pair keycard: " + error.message, "error");
 
       pendingUid = null;
       document.getElementById("pairingBox").classList.add("hidden");
       await refreshAll();
       renderSelectedRoomPanel(buildRoomViewModel(roomNum));
-      showToast(`Kartu terikat ke Kamar ${roomNum}.`, "success");
+      showToast(`Keycard paired to Room ${roomNum}.`, "success");
       focusRfidInput();
     }
 
@@ -1100,10 +1392,11 @@
 
       let guestName = selectedRoom.guest_name;
       let mealPlan = selectedRoom.meal_plan;
+      let isOccupiedNow = selectedRoom.is_occupied;
 
-      if (!selectedRoom.is_occupied) {
-        const manualName = (document.getElementById("manualGuestName")?.value || "").trim() || `Manual / Early CI (${selectedRoom.room_number})`;
-        const manualPlan = document.getElementById("manualMealPlan")?.value || "RB";
+      if (!isOccupiedNow) {
+        const manualName = (document.getElementById("manualGuestName")?.value || "").trim() || `Walk-In / Early CI (${selectedRoom.room_number})`;
+        const manualPlan = document.getElementById("manualMealPlan")?.value || "RO";
         guestName = manualName;
         mealPlan = manualPlan;
 
@@ -1121,14 +1414,29 @@
         }, { onConflict: "breakfast_date,room_number" });
       }
 
-      const usedBefore = getCheckedPax(selectedRoom.room_number);
+      const prevBreakdown = getRoomCheckinBreakdown(selectedRoom.room_number);
       const entitled = Number(selectedRoom.entitled_pax || 0);
-      const isNoBfast = !selectedRoom.is_occupied || mealPlan === "RO" || entitled <= 0;
-      const availableQuota = isNoBfast ? 0 : Math.max(0, entitled - usedBefore);
-      const paxExtra = Math.max(0, paxEntered - availableQuota);
-      const status = !selectedRoom.is_occupied ? "MANUAL_CHECK" : (isNoBfast ? "ROOM_ONLY" : (paxExtra > 0 ? "EXTRA_PAX" : "VALID"));
+      const isRoomOnlyRoom = !isOccupiedNow || mealPlan === "RO" || entitled <= 0;
 
-      const { error } = await sb.from("bf_checkin_logs").insert({
+      // Clear separation:
+      // 1. If Room Only (RO or 0 entitled pax from VHP list): all paxEntered go into Room Only Pax (paxExtra = 0).
+      // 2. If Entitled > 0 (e.g. FO system = 1 pax, actual eating = 2 pax): 1 covered by quota, 1 goes into Extra Pax.
+      let paxExtra = 0;
+      let paxRoomOnly = 0;
+      let status = "VALID";
+
+      if (isRoomOnlyRoom) {
+        paxRoomOnly = paxEntered;
+        paxExtra = 0;
+        status = isOccupiedNow ? "ROOM_ONLY" : "MANUAL_CHECK";
+      } else {
+        const availableQuota = Math.max(0, entitled - prevBreakdown.entitled_consumed);
+        paxExtra = Math.max(0, paxEntered - availableQuota);
+        paxRoomOnly = 0;
+        status = paxExtra > 0 ? "EXTRA_PAX" : "VALID";
+      }
+
+      const insertPayload = {
         breakfast_date: bDate,
         room_number: selectedRoom.room_number,
         guest_name: guestName,
@@ -1136,18 +1444,29 @@
         entitled_pax: entitled,
         pax_entered: paxEntered,
         pax_extra: paxExtra,
+        pax_room_only: paxRoomOnly,
         status,
         greeter_note: note || null
-      });
+      };
 
-      if (error) return showToast("Gagal check-in: " + error.message, "error");
+      let { error } = await sb.from("bf_checkin_logs").insert(insertPayload);
 
-      showToast(
-        paxExtra > 0
-          ? `Kamar ${selectedRoom.room_number}: ${paxEntered} Pax (+${paxExtra} Extra)`
-          : `Kamar ${selectedRoom.room_number}: ${paxEntered} Pax berhasil check-in.`,
-        paxExtra > 0 ? "warn" : "success"
-      );
+      // Fallback if pax_room_only column has not yet been added in Supabase
+      if (error && String(error.message || "").includes("pax_room_only")) {
+        delete insertPayload.pax_room_only;
+        const retry = await sb.from("bf_checkin_logs").insert(insertPayload);
+        error = retry.error;
+      }
+
+      if (error) return showToast("Check-in failed: " + error.message, "error");
+
+      if (paxRoomOnly > 0) {
+        showToast(`Room ${selectedRoom.room_number}: ${paxRoomOnly} Pax logged under ROOM ONLY.`, "warn");
+      } else if (paxExtra > 0) {
+        showToast(`Room ${selectedRoom.room_number}: ${paxEntered} Pax checked in (+${paxExtra} EXTRA PAX).`, "warn");
+      } else {
+        showToast(`Room ${selectedRoom.room_number}: ${paxEntered} Pax checked in successfully.`, "success");
+      }
 
       await refreshAll();
       focusRfidInput();
@@ -1155,29 +1474,42 @@
 
     function renderLogs() {
       const container = document.getElementById("logList");
-      document.getElementById("logCount").textContent = `${checkinLogs.length} entri`;
+      document.getElementById("logCount").textContent = `${checkinLogs.length} entries`;
 
       if (!checkinLogs.length) {
-        container.innerHTML = `<div class="text-xs text-slate-500 py-6 text-center">Belum ada transaksi check-in sarapan.</div>`;
+        container.innerHTML = `<div class="text-xs text-slate-500 py-6 text-center">No breakfast check-in transactions recorded yet.</div>`;
         return;
       }
 
       container.innerHTML = checkinLogs.map(l => {
-        const timeStr = new Date(l.checkin_at).toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" });
-        const alertStyle = l.pax_extra > 0 || l.status !== "VALID"
-          ? "bg-rose-100 text-rose-800 border-rose-300"
-          : "bg-emerald-100 text-emerald-800 border-emerald-300";
+        const timeStr = new Date(l.checkin_at).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: "Asia/Makassar" });
+        const entered = Number(l.pax_entered || 0);
+        const extra = Number(l.pax_extra || 0);
+        const explicitRo = Number(l.pax_room_only || 0);
+        const isRoLog = explicitRo > 0 || l.status === "ROOM_ONLY" || l.status === "MANUAL_CHECK";
+
+        let badgeClass = "bg-emerald-100 text-emerald-800 border-emerald-300";
+        let badgeText = `${entered} Pax`;
+
+        if (isRoLog) {
+          badgeClass = "bg-purple-100 text-purple-800 border-purple-300";
+          badgeText = `${explicitRo || entered} Pax (ROOM ONLY)`;
+        } else if (extra > 0) {
+          badgeClass = "bg-rose-100 text-rose-800 border-rose-300";
+          badgeText = `${entered} Pax (+${extra} EXTRA)`;
+        }
+
         return `
           <div class="rounded-xl bg-slate-50 border border-slate-200 px-3.5 py-2.5 flex items-center justify-between gap-2">
             <div class="min-w-0">
               <div class="truncate">
-                <span class="font-extrabold text-xs text-[#082f60]">Kmr ${escapeHtml(l.room_number)}</span>
+                <span class="font-extrabold text-xs text-[#082f60]">Room ${escapeHtml(l.room_number)}</span>
                 <span class="text-xs font-semibold text-slate-800 ml-1.5">${escapeHtml(l.guest_name)}</span>
               </div>
-              <div class="text-[10px] text-slate-500 mt-0.5">${timeStr} • ${escapeHtml(l.status)}${l.greeter_note ? " • " + escapeHtml(l.greeter_note) : ""}</div>
+              <div class="text-[10px] text-slate-500 mt-0.5">${timeStr} WITA • ${escapeHtml(l.status)}${l.greeter_note ? " • " + escapeHtml(l.greeter_note) : ""}</div>
             </div>
-            <span class="shrink-0 text-[11px] font-extrabold px-2.5 py-0.5 rounded-full border ${alertStyle}">
-              ${l.pax_entered} Pax${l.pax_extra > 0 ? ` (+${l.pax_extra})` : ""}
+            <span class="shrink-0 text-[11px] font-extrabold px-2.5 py-0.5 rounded-full border ${badgeClass}">
+              ${badgeText}
             </span>
           </div>
         `;
@@ -1189,7 +1521,232 @@
       document.getElementById("quickFilterInput").value = "";
       renderTabs();
       renderRoomMatrix();
-      showToast("Tampilan matrix kamar direset.", "info");
+      showToast("Room matrix filter reset.", "info");
+    }
+
+    // ==================== EXECUTIVE SUMMARY & RECONCILIATION ====================
+    function openReconciliationModal() {
+      renderReconciliationContent();
+      document.getElementById("reconcileModal").classList.remove("hidden");
+    }
+
+    function closeReconciliationModal() {
+      document.getElementById("reconcileModal").classList.add("hidden");
+      focusRfidInput();
+    }
+
+    function renderReconciliationContent() {
+      const bDate = getDateVal();
+      const nowWita = new Date().toLocaleString("en-GB", { timeZone: "Asia/Makassar" }) + " WITA";
+      document.getElementById("recDateLabel").textContent = bDate;
+      document.getElementById("recPrintedAt").textContent = nowWita;
+
+      const m = computeExecutiveMetrics();
+
+      document.getElementById("recSummaryCards").innerHTML = `
+        <div class="rounded-2xl bg-slate-50 border border-slate-200 p-3">
+          <div class="text-[10px] font-extrabold uppercase text-slate-500">In-House Rooms</div>
+          <div class="text-2xl font-black text-[#082f60] mt-1">${m.occupiedRooms}</div>
+        </div>
+        <div class="rounded-2xl bg-slate-50 border border-slate-200 p-3">
+          <div class="text-[10px] font-extrabold uppercase text-slate-500">Entitled Pax (FO)</div>
+          <div class="text-2xl font-black text-slate-900 mt-1">${m.totalEntitled}</div>
+        </div>
+        <div class="rounded-2xl bg-emerald-50 border border-emerald-200 p-3">
+          <div class="text-[10px] font-extrabold uppercase text-emerald-700">Actual Checked-In</div>
+          <div class="text-2xl font-black text-emerald-800 mt-1">${m.totalCheckedIn}</div>
+        </div>
+        <div class="rounded-2xl bg-amber-50 border border-amber-300 p-3">
+          <div class="text-[10px] font-extrabold uppercase text-amber-800">Guest Balance</div>
+          <div class="text-2xl font-black text-amber-900 mt-1">${m.guestBalance}</div>
+        </div>
+        <div class="rounded-2xl bg-rose-50 border border-rose-200 p-3">
+          <div class="text-[10px] font-extrabold uppercase text-rose-700">Extra Pax</div>
+          <div class="text-2xl font-black text-rose-800 mt-1">${m.totalExtraPax}</div>
+        </div>
+        <div class="rounded-2xl bg-purple-50 border border-purple-200 p-3">
+          <div class="text-[10px] font-extrabold uppercase text-purple-700">Room Only Pax</div>
+          <div class="text-2xl font-black text-purple-800 mt-1">${m.totalRoomOnlyPax}</div>
+        </div>
+      `;
+
+      // Group by Argt Code & Room Type
+      const argtMap = new Map();
+      const rtMap = new Map();
+
+      const ensureBucket = (map, key) => {
+        if (!map.has(key)) {
+          map.set(key, { rooms: 0, entitled: 0, checked: 0, balance: 0, extra: 0, roomOnly: 0 });
+        }
+        return map.get(key);
+      };
+
+      for (const row of masterList) {
+        const vm = buildRoomViewModel(row.room_number);
+        const argtKey = vm.meal_plan || "UNKNOWN";
+        const rtKey = vm.raw_room_type || "ROOM";
+
+        for (const bucket of [ensureBucket(argtMap, argtKey), ensureBucket(rtMap, rtKey)]) {
+          bucket.rooms += 1;
+          bucket.entitled += vm.entitled_pax;
+          bucket.checked += vm.used_pax;
+          bucket.balance += vm.remaining_pax;
+          bucket.extra += vm.extra_pax;
+          bucket.roomOnly += vm.room_only_pax;
+        }
+      }
+
+      const renderBreakdownRows = (mapObj, tbodyId) => {
+        const tbody = document.getElementById(tbodyId);
+        const entries = Array.from(mapObj.entries()).sort((a, b) => a[0].localeCompare(b[0]));
+        if (!entries.length) {
+          tbody.innerHTML = `<tr><td colspan="7" class="py-4 px-3 text-center text-slate-400">No VHP data imported for this date.</td></tr>`;
+          return;
+        }
+
+        let tot = { rooms: 0, entitled: 0, checked: 0, balance: 0, extra: 0, roomOnly: 0 };
+        const htmlRows = entries.map(([label, b]) => {
+          tot.rooms += b.rooms;
+          tot.entitled += b.entitled;
+          tot.checked += b.checked;
+          tot.balance += b.balance;
+          tot.extra += b.extra;
+          tot.roomOnly += b.roomOnly;
+          return `
+            <tr class="hover:bg-slate-50">
+              <td class="py-2 px-3 font-extrabold text-[#082f60]">${escapeHtml(label)}</td>
+              <td class="py-2 px-2 text-right font-semibold">${b.rooms}</td>
+              <td class="py-2 px-2 text-right font-semibold">${b.entitled}</td>
+              <td class="py-2 px-2 text-right font-bold text-emerald-700">${b.checked}</td>
+              <td class="py-2 px-2 text-right font-bold text-amber-700">${b.balance}</td>
+              <td class="py-2 px-2 text-right font-bold text-rose-700">${b.extra}</td>
+              <td class="py-2 px-3 text-right font-bold text-purple-700">${b.roomOnly}</td>
+            </tr>
+          `;
+        }).join("");
+
+        tbody.innerHTML = htmlRows + `
+          <tr class="bg-slate-100 font-extrabold text-slate-900 border-t-2 border-slate-300">
+            <td class="py-2 px-3">TOTAL</td>
+            <td class="py-2 px-2 text-right">${tot.rooms}</td>
+            <td class="py-2 px-2 text-right">${tot.entitled}</td>
+            <td class="py-2 px-2 text-right text-emerald-800">${tot.checked}</td>
+            <td class="py-2 px-2 text-right text-amber-800">${tot.balance}</td>
+            <td class="py-2 px-2 text-right text-rose-800">${tot.extra}</td>
+            <td class="py-2 px-3 text-right text-purple-800">${tot.roomOnly}</td>
+          </tr>
+        `;
+      };
+
+      renderBreakdownRows(argtMap, "recArgtTableBody");
+      renderBreakdownRows(rtMap, "recRoomTypeTableBody");
+
+      // Chargeable Table (Extra Pax & Room Only)
+      const chargeableLogs = checkinLogs.filter(l => {
+        const extra = Number(l.pax_extra || 0);
+        const ro = Number(l.pax_room_only || 0);
+        return extra > 0 || ro > 0 || l.status === "ROOM_ONLY" || l.status === "MANUAL_CHECK" || l.status === "EXTRA_PAX";
+      });
+
+      document.getElementById("recChargeableBadge").textContent =
+        `${m.totalExtraPax + m.totalRoomOnlyPax} Chargeable Pax (${m.totalExtraPax} Extra + ${m.totalRoomOnlyPax} Room Only)`;
+
+      const chBody = document.getElementById("recChargeableBody");
+      if (!chargeableLogs.length) {
+        chBody.innerHTML = `<tr><td colspan="9" class="py-4 px-3 text-center text-slate-400">No Extra Pax or Room Only transactions recorded today.</td></tr>`;
+      } else {
+        chBody.innerHTML = chargeableLogs.map(l => {
+          const master = masterList.find(x => String(x.room_number) === String(l.room_number)) || {};
+          const timeStr = new Date(l.checkin_at).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: "Asia/Makassar" });
+          const entered = Number(l.pax_entered || 0);
+          const extra = Number(l.pax_extra || 0);
+          const explicitRo = Number(l.pax_room_only || 0);
+          const roVal = explicitRo > 0 ? explicitRo : ((l.status === "ROOM_ONLY" || l.status === "MANUAL_CHECK") ? entered : 0);
+
+          return `
+            <tr class="hover:bg-slate-50">
+              <td class="py-2 px-3 font-mono">${timeStr}</td>
+              <td class="py-2 px-3 font-extrabold text-[#082f60]">${escapeHtml(l.room_number)}</td>
+              <td class="py-2 px-3 font-semibold">${escapeHtml(l.guest_name)}</td>
+              <td class="py-2 px-3 text-slate-600">${escapeHtml(cleanReservationCompany(master.company_name) || "-")}</td>
+              <td class="py-2 px-3 font-bold">${escapeHtml(l.status)}</td>
+              <td class="py-2 px-2 text-right">${Number(l.entitled_pax || 0)}</td>
+              <td class="py-2 px-2 text-right font-bold">${entered}</td>
+              <td class="py-2 px-2 text-right font-extrabold text-rose-700">${extra}</td>
+              <td class="py-2 px-3 text-right font-extrabold text-purple-700">${roVal}</td>
+            </tr>
+          `;
+        }).join("");
+      }
+
+      // Unchecked / Remaining Guest Balance List
+      const uncheckedRooms = masterList
+        .map(r => buildRoomViewModel(r.room_number))
+        .filter(vm => !vm.is_room_only && vm.remaining_pax > 0);
+
+      document.getElementById("recUncheckedBadge").textContent = `${m.guestBalance} Pax Remaining (${uncheckedRooms.length} Rooms)`;
+      const unBody = document.getElementById("recUncheckedBody");
+
+      if (!uncheckedRooms.length) {
+        unBody.innerHTML = `<tr><td colspan="8" class="py-4 px-3 text-center text-slate-400">All entitled guests have checked in (0 remaining balance).</td></tr>`;
+      } else {
+        unBody.innerHTML = uncheckedRooms.map(vm => `
+          <tr class="hover:bg-slate-50">
+            <td class="py-2 px-3 font-extrabold text-[#082f60]">${escapeHtml(vm.room_number)}</td>
+            <td class="py-2 px-3 font-semibold">${escapeHtml(vm.raw_room_type)} • ${escapeHtml(vm.meal_plan)}</td>
+            <td class="py-2 px-3 font-bold">${escapeHtml(vm.guest_name)}</td>
+            <td class="py-2 px-3 text-slate-600">${escapeHtml(vm.company_name)}</td>
+            <td class="py-2 px-3 text-slate-500">${escapeHtml(vm.check_in_date)} → ${escapeHtml(vm.check_out_date)}</td>
+            <td class="py-2 px-2 text-right">${vm.entitled_pax}</td>
+            <td class="py-2 px-2 text-right">${vm.entitled_consumed}</td>
+            <td class="py-2 px-3 text-right font-extrabold text-amber-800">${vm.remaining_pax} Pax</td>
+          </tr>
+        `).join("");
+      }
+    }
+
+    function exportReconciliationCSV() {
+      const bDate = getDateVal();
+      const m = computeExecutiveMetrics();
+      const lines = [
+        `"PLATINUM HOTEL & CONVENTION HALL BALIKPAPAN - BREAKFAST RECONCILIATION"`,
+        `"Service Date","${bDate}"`,
+        `"In-House Rooms",${m.occupiedRooms}`,
+        `"Entitled Pax (VHP)",${m.totalEntitled}`,
+        `"Actual Entitled Checked-In",${m.totalEntitledCheckedIn}`,
+        `"Remaining Guest Balance",${m.guestBalance}`,
+        `"Extra Pax (Over Entitled)",${m.totalExtraPax}`,
+        `"Room Only Pax",${m.totalRoomOnlyPax}`,
+        `"Total Actual Guests Entered",${m.totalCheckedIn}`,
+        "",
+        `"Room","Room Type","Argt Code","Guest Name","Company / TA","Arrival","Departure","Entitled Pax","Entitled Checked-In","Guest Balance","Extra Pax","Room Only Pax"`
+      ];
+
+      for (const row of masterList) {
+        const vm = buildRoomViewModel(row.room_number);
+        lines.push([
+          `"${vm.room_number}"`,
+          `"${vm.raw_room_type}"`,
+          `"${vm.meal_plan}"`,
+          `"${vm.guest_name.replace(/"/g, '""')}"`,
+          `"${vm.company_name.replace(/"/g, '""')}"`,
+          `"${vm.check_in_date}"`,
+          `"${vm.check_out_date}"`,
+          vm.entitled_pax,
+          vm.entitled_consumed,
+          vm.remaining_pax,
+          vm.extra_pax,
+          vm.room_only_pax
+        ].join(","));
+      }
+
+      const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `phb-breakfast-reconciliation-${bDate}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
     }
 
     function normalizeVhpRoomNumber(rawDigits) {
@@ -1202,8 +1759,8 @@
       return d;
     }
 
-    // Parser utama sesuai format file Breakfast (1).csv / Excel VHP
-    // Header: Room Number | Guest Name | Arrival | Departure | Nights | Room Type | Argt Code | Adult | Child | Age Child | Compliment | Rate | Consumed | Use | Reservation Status | Reservation Number | Nationality | Reservation Name
+    // Parser mapped directly to VHP Breakfast CSV/Excel columns:
+    // Room Number | Guest Name | Arrival | Departure | Nights | Room Type | Argt Code | Adult | Child | Age Child | Compliment | Rate | Consumed | Use | Reservation Status | Reservation Number | Nationality | Reservation Name
     function parseVhpSpreadsheetRows(rows, bDate) {
       if (!Array.isArray(rows) || !rows.length) return [];
 
@@ -1258,6 +1815,7 @@
 
           const companyName = colIdx.company !== -1 ? (cleanReservationCompany(r[colIdx.company]) || "-") : "-";
           const finalMealPlan = argtCode || (totalPax > 0 ? "RB" : "RO");
+          // Automatic Room Only integration: if Argt Code is RO, entitled_pax = 0 so any breakfast check-in goes straight to ROOM ONLY
           const entitledPax = finalMealPlan === "RO" ? 0 : Math.max(0, totalPax);
 
           recordsMap.set(roomNum, {
@@ -1276,7 +1834,7 @@
         return Array.from(recordsMap.values());
       }
 
-      // Fallback jika file Excel VHP memakai format tabel tanpa header standar di atas
+      // Fallback parser for non-standard VHP table layouts
       const roomTypeRegex = /^(DLXQQ|DLXTT|DLXOO|DLXT|DLXQ|BSNQQ|BSNTT|BSNOO|BSNT|BSNQ|JSU|EXS|PLS|DLX[A-Z0-9]*|BSN[A-Z0-9]*|STE[A-Z0-9]*|JST[A-Z0-9]*)$/i;
       const arrRegex = /^(RB|RB2|RBF|RBDS|RBLD|RBLD2|RO|XMAS|FBP|BB|FB|HB)$/i;
 
@@ -1348,7 +1906,7 @@
     }
 
     async function parseVhpPdfFile(file, bDate) {
-      if (!window.pdfjsLib) throw new Error("Library PDF.js belum termuat.");
+      if (!window.pdfjsLib) throw new Error("PDF.js library not loaded.");
       const arrayBuffer = await file.arrayBuffer();
       const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
 
@@ -1448,7 +2006,7 @@
       if (!file) return;
       if (!sb) {
         e.target.value = "";
-        return showToast("Atur koneksi Supabase terlebih dahulu.", "error");
+        return showToast("Please configure Supabase connection first.", "error");
       }
 
       try {
@@ -1457,10 +2015,10 @@
         let payload = [];
 
         if (fileName.endsWith(".pdf")) {
-          showToast("Membaca PDF VHP In-House Guest List...", "info");
+          showToast("Parsing VHP PDF guest list...", "info");
           payload = await parseVhpPdfFile(file, bDate);
         } else if (fileName.endsWith(".csv")) {
-          if (!window.XLSX) throw new Error("Library XLSX/CSV belum termuat, periksa koneksi internet.");
+          if (!window.XLSX) throw new Error("Spreadsheet library not loaded. Check internet connection.");
           const text = await file.text();
           const wb = XLSX.read(text, { type: "string" });
           for (const sheetName of wb.SheetNames) {
@@ -1472,7 +2030,7 @@
             }
           }
         } else {
-          if (!window.XLSX) throw new Error("Library Excel belum termuat, periksa koneksi internet.");
+          if (!window.XLSX) throw new Error("Excel library not loaded. Check internet connection.");
           const buffer = await file.arrayBuffer();
           const wb = XLSX.read(buffer, { type: "array" });
 
@@ -1487,11 +2045,11 @@
         }
 
         if (!payload.length) {
-          return showToast("Tidak ada data kamar yang berhasil dibaca dari file.", "warn");
+          return showToast("No valid room records found in the uploaded file.", "warn");
         }
 
         const { error } = await sb.from("bf_inhouse_master").upsert(payload, { onConflict: "breakfast_date,room_number" });
-        if (error) return showToast("Gagal simpan ke Supabase: " + error.message, "error");
+        if (error) return showToast("Failed to save to Supabase: " + error.message, "error");
 
         for (const item of payload) {
           const existing = cardBindings.find(c => String(c.room_number) === String(item.room_number));
@@ -1500,33 +2058,39 @@
           }
         }
 
-        showToast(`Berhasil import ${payload.length} kamar untuk tanggal ${bDate}.`, "success");
+        showToast(`Successfully imported ${payload.length} rooms for ${bDate}.`, "success");
         await refreshAll();
       } catch (err) {
-        showToast("Gagal memproses file VHP: " + err.message, "error");
+        showToast("Failed to process VHP file: " + err.message, "error");
       } finally {
         e.target.value = "";
       }
     });
 
     function exportCheckinCSV() {
-      if (!checkinLogs.length) return showToast("Belum ada data check-in untuk di-export.", "warn");
-      const headers = ["Date", "Time", "Room", "Guest Name", "Reservation Name / Company", "Arrival", "Departure", "Entitled Pax", "Pax Entered", "Extra Pax", "Status", "Note"];
+      if (!checkinLogs.length) return showToast("No check-in transactions available to export.", "warn");
+      const headers = ["Date", "Time (WITA)", "Room", "Guest Name", "Reservation Name / Company", "Arrival", "Departure", "Entitled Pax", "Actual Entered", "Extra Pax", "Room Only Pax", "Status", "Note"];
       const lines = [
         headers.join(","),
         ...checkinLogs.map(l => {
           const m = masterList.find(x => String(x.room_number) === String(l.room_number)) || {};
+          const entered = Number(l.pax_entered || 0);
+          const extra = Number(l.pax_extra || 0);
+          const explicitRo = Number(l.pax_room_only || 0);
+          const roVal = explicitRo > 0 ? explicitRo : ((l.status === "ROOM_ONLY" || l.status === "MANUAL_CHECK") ? entered : 0);
+
           return [
             l.breakfast_date,
-            new Date(l.checkin_at).toLocaleTimeString("id-ID"),
+            new Date(l.checkin_at).toLocaleTimeString("en-GB", { timeZone: "Asia/Makassar" }),
             `"${l.room_number}"`,
             `"${String(l.guest_name).replace(/"/g, '""')}"`,
-            `"${String(m.company_name || "-").replace(/"/g, '""')}"`,
+            `"${String(cleanReservationCompany(m.company_name) || "-").replace(/"/g, '""')}"`,
             `"${String(m.check_in_date || "-").replace(/"/g, '""')}"`,
             `"${String(m.check_out_date || "-").replace(/"/g, '""')}"`,
             l.entitled_pax,
-            l.pax_entered,
-            l.pax_extra,
+            entered,
+            extra,
+            roVal,
             l.status,
             `"${String(l.greeter_note || "").replace(/"/g, '""')}"`
           ].join(",");
@@ -1536,7 +2100,7 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = `phb-breakfast-checkin-${getDateVal()}.csv`;
+      a.download = `phb-breakfast-checkin-log-${getDateVal()}.csv`;
       a.click();
       URL.revokeObjectURL(url);
     }
@@ -1554,17 +2118,16 @@
       const currentWitaDate = getCurrentWitaDateStr();
       const dateInput = document.getElementById("breakfastDate");
 
-      // Sinkronkan tanggal otomatis jika berganti hari (lewat tengah malam WITA) dan user sedang berada di tanggal hari sebelumnya
       if (dateInput && (!dateInput.value || dateInput.value === lastAutoDateStr) && lastAutoDateStr !== currentWitaDate) {
         lastAutoDateStr = currentWitaDate;
         dateInput.value = currentWitaDate;
         refreshAll();
       }
 
-      const fullDateWita = now.toLocaleDateString("id-ID", {
+      const fullDateWita = now.toLocaleDateString("en-US", {
         weekday: "long", year: "numeric", month: "long", day: "numeric", timeZone: "Asia/Makassar"
       });
-      const timeWita = now.toLocaleTimeString("id-ID", {
+      const timeWita = now.toLocaleTimeString("en-GB", {
         hour: "2-digit", minute: "2-digit", second: "2-digit", timeZone: "Asia/Makassar"
       });
 
@@ -1594,7 +2157,6 @@
     document.getElementById("breakfastDate").addEventListener("change", () => refreshAll());
     document.addEventListener("click", () => setTimeout(focusRfidInput, 150));
 
-    // Inisialisasi tanggal real-time WITA segera saat halaman dimuat
     lastAutoDateStr = getCurrentWitaDateStr();
     document.getElementById("breakfastDate").value = lastAutoDateStr;
     updateRealtimeClock();
