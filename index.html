@@ -6,7 +6,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="theme-color" content="#072a57" />
-  <title>Breakfast Checking & Reconciliation — Platinum Hotel & Convention Hall Balikpapan</title>
+  <title>Palladium Restaurant • Breakfast Checking & Reconciliation — Platinum Hotel & Convention Hall Balikpapan</title>
   <link rel="icon" type="image/png" sizes="32x32" href="logo%20(2).png" />
   <link rel="icon" type="image/png" sizes="192x192" href="logo%20(2).png" />
   <link rel="shortcut icon" href="logo%20(2).png" />
@@ -170,7 +170,7 @@
         </div>
         <div>
           <p class="text-[11px] sm:text-xs uppercase tracking-[0.2em] text-sky-200 font-semibold">Platinum Hotel & Convention Hall Balikpapan</p>
-          <h1 class="text-lg sm:text-2xl md:text-3xl font-bold text-white mt-0.5">Restaurant Breakfast Welcome Screen</h1>
+          <h1 class="text-lg sm:text-2xl md:text-3xl font-bold text-white mt-0.5">Palladium Restaurant • Breakfast Welcome Screen</h1>
         </div>
       </div>
       <div class="text-right ml-auto">
@@ -203,7 +203,7 @@
     </div>
 
     <div class="text-center text-xs md:text-sm text-sky-100">
-      Enjoy your breakfast • <span id="monitorDateLabel"></span>
+      Enjoy your breakfast at Palladium Restaurant • <span id="monitorDateLabel"></span>
     </div>
   </div>
 
@@ -229,7 +229,7 @@
             </h1>
             <div class="flex flex-wrap items-center gap-2 mt-1">
               <span class="text-xs sm:text-sm font-semibold tracking-wider uppercase text-sky-200">
-                GUEST BREAKFAST CHECKING • VHP CLOUD SYNC
+                PALLADIUM RESTAURANT • BREAKFAST CHECKING • VHP SYNC
               </span>
               <span class="px-2.5 py-0.5 rounded-full text-[10px] sm:text-[11px] font-bold bg-white/15 border border-white/25 text-white">
                 BALIKPAPAN • 200 ROOMS
@@ -258,6 +258,13 @@
               Today
             </button>
           </div>
+          <button
+            type="button"
+            onclick="toggleVoiceModal(true)"
+            class="bg-sky-400/20 hover:bg-sky-400/30 border border-sky-200/40 text-white text-xs sm:text-sm font-bold px-3.5 py-2.5 rounded-xl transition min-h-[42px] inline-flex items-center gap-1.5"
+          >
+            <span>Voice & Tone</span>
+          </button>
           <button
             type="button"
             onclick="toggleConfigModal(true)"
@@ -744,6 +751,98 @@
     </div>
   </div>
 
+  <!-- Modal Voice & Tone Announcement Settings -->
+  <div id="voiceModal" class="hidden fixed inset-0 bg-slate-950/75 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 z-50 no-print">
+    <div class="bg-white text-slate-900 border border-slate-200 rounded-3xl max-w-lg w-full max-h-[90vh] overflow-y-auto p-5 sm:p-6 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div>
+          <p class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Palladium Restaurant • Airport-Style PA</p>
+          <h3 class="text-base sm:text-lg font-black text-[#082f60]">Voice & Tone Announcement Settings</h3>
+        </div>
+        <button type="button" onclick="toggleVoiceModal(false)" class="text-slate-400 hover:text-slate-700 text-sm font-bold px-2">✕</button>
+      </div>
+
+      <div class="space-y-3.5 text-xs">
+        <label class="flex items-center justify-between bg-slate-50 border border-slate-200 rounded-xl p-3 cursor-pointer">
+          <div>
+            <div class="font-extrabold text-[#082f60]">Enable Voice Welcome on Check-In (Enter)</div>
+            <div class="text-[11px] text-slate-500">Speaks only after Check-In is confirmed (silent when clicking room tiles)</div>
+          </div>
+          <input type="checkbox" id="voiceEnabledToggle" checked class="rounded accent-[#0b3d7a] w-4 h-4 shrink-0" />
+        </label>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-[11px] font-extrabold text-slate-700 mb-1">Language & Regional Dialect</label>
+            <select id="voiceLangSelect" onchange="onVoiceSettingsPreviewChange()" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs font-bold text-[#082f60] min-h-[42px]">
+              <optgroup label="National & International">
+                <option value="id-ID">Bahasa Indonesia (Airport PA)</option>
+                <option value="en-US">English (US Elegant)</option>
+                <option value="en-GB">English (British Royal)</option>
+                <option value="ms-MY">Bahasa Melayu</option>
+                <option value="zh-CN">Mandarin (中文)</option>
+                <option value="ja-JP">Japanese (日本語)</option>
+                <option value="ko-KR">Korean (한국어)</option>
+                <option value="ar-SA">Arabic (العربية)</option>
+              </optgroup>
+              <optgroup label="Bahasa Daerah Nusantara">
+                <option value="jv-ID">Bahasa Jawa (Krama Halus)</option>
+                <option value="bjn-ID">Bahasa Banjar (Kalimantan)</option>
+                <option value="su-ID">Bahasa Sunda (Lemes)</option>
+                <option value="bug-ID">Bahasa Bugis / Makassar</option>
+                <option value="ban-ID">Bahasa Bali (Alus)</option>
+              </optgroup>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-[11px] font-extrabold text-slate-700 mb-1">Voice Persona (Elegant Style)</label>
+            <select id="voiceGenderSelect" onchange="onVoiceSettingsPreviewChange()" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs font-bold text-[#082f60] min-h-[42px]">
+              <option value="female_elegant">Wanita Elegance (Warm & Graceful)</option>
+              <option value="male_elegant">Pria Elegance (Deep & Authoritative)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-[11px] font-extrabold text-slate-700 mb-1">Speech Speed (Kecepatan Bicara)</label>
+            <select id="voiceSpeedSelect" onchange="onVoiceSettingsPreviewChange()" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs font-bold text-[#082f60] min-h-[42px]">
+              <option value="normal">Normal (0.94x — Jelas & Tenang)</option>
+              <option value="medium">Medium (1.06x — Standar Bandara)</option>
+              <option value="fast">Cepat (1.20x — Cepat & Tegas)</option>
+              <option value="very_fast">Cepat Sekali (1.36x — Express)</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-[11px] font-extrabold text-slate-700 mb-1">Browser Voice Engine (Optional)</label>
+            <select id="voiceEngineSelect" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs font-semibold text-slate-800 min-h-[42px]">
+              <option value="auto">Auto-Select Best Voice</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="rounded-xl bg-sky-50 border border-sky-200 p-3 space-y-1">
+          <div class="text-[10px] font-extrabold uppercase tracking-wider text-[#082f60]">Live Announcement Preview</div>
+          <div id="voicePreviewScript" class="text-xs font-semibold text-slate-800 italic">
+            "Selamat pagi. Selamat datang Bapak Budi Santoso, kamar 505, di Palladium Restaurant. Selamat menikmati hidangan sarapan Anda."
+          </div>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100">
+        <button type="button" onclick="testVoiceAnnouncement()" class="px-3.5 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs shadow">
+          Test Suara Sekarang
+        </button>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="toggleVoiceModal(false)" class="px-4 py-2.5 rounded-xl bg-slate-200 text-slate-800 font-semibold text-xs">Close</button>
+          <button type="button" onclick="saveVoiceSettings()" class="px-4 py-2.5 rounded-xl bg-[#0b3d7a] hover:bg-[#082c59] text-white font-bold text-xs shadow">Save Settings</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Toast -->
   <div id="toast" class="hidden fixed bottom-5 left-4 right-4 sm:left-auto sm:right-5 z-50 px-4 py-3 rounded-xl text-xs sm:text-sm font-bold shadow-xl border text-center sm:text-left no-print"></div>
 
@@ -1010,9 +1109,10 @@
       const cfgOpen = !document.getElementById("configModal").classList.contains("hidden");
       const clrOpen = !document.getElementById("clearDateModal").classList.contains("hidden");
       const recOpen = !document.getElementById("reconcileModal").classList.contains("hidden");
+      const voiceOpen = !document.getElementById("voiceModal").classList.contains("hidden");
       const pairingOpen = !document.getElementById("pairingBox").classList.contains("hidden");
       const activeTag = document.activeElement?.tagName;
-      if (!cfgOpen && !clrOpen && !recOpen && !pairingOpen && activeTag !== "INPUT" && activeTag !== "SELECT") {
+      if (!cfgOpen && !clrOpen && !recOpen && !voiceOpen && !pairingOpen && activeTag !== "INPUT" && activeTag !== "SELECT") {
         document.getElementById("rfidInput")?.focus();
       }
     }
@@ -1317,25 +1417,231 @@
       }).join("");
     }
 
-    function speakRoomStatus(vm) {
+    const DEFAULT_VOICE_SETTINGS = {
+      enabled: true,
+      lang: "id-ID",
+      gender: "female_elegant",
+      speed: "medium",
+      engine: "auto"
+    };
+
+    function getVoiceSettings() {
       try {
-        if (!("speechSynthesis" in window)) return;
-        window.speechSynthesis.cancel();
-        let msg = "";
-        if (!vm.is_occupied) {
-          msg = `Room ${vm.room_number}, Vacant.`;
-        } else if (vm.is_room_only) {
-          msg = `Room ${vm.room_number}, ${vm.guest_name}, Room Only, zero pax.`;
-        } else if (vm.remaining_pax > 0) {
-          msg = `Room ${vm.room_number}, ${vm.guest_name}, balance ${vm.remaining_pax} of ${vm.entitled_pax} pax.`;
-        } else {
-          msg = `Room ${vm.room_number}, ${vm.guest_name}, completed.`;
+        const raw = localStorage.getItem("phb_voice_settings");
+        if (raw) {
+          return { ...DEFAULT_VOICE_SETTINGS, ...JSON.parse(raw) };
         }
-        const utter = new SpeechSynthesisUtterance(msg);
-        utter.lang = "en-US";
-        utter.rate = 1.08;
+      } catch (_) {}
+      return { ...DEFAULT_VOICE_SETTINGS };
+    }
+
+    function populateVoiceEngineDropdown() {
+      const sel = document.getElementById("voiceEngineSelect");
+      if (!sel || !("speechSynthesis" in window)) return;
+      const voices = window.speechSynthesis.getVoices() || [];
+      const currentVal = getVoiceSettings().engine || "auto";
+      sel.innerHTML = `<option value="auto">Auto-Select Best Voice</option>` + voices.map(v => {
+        const label = `${v.name} (${v.lang})`;
+        return `<option value="${escapeHtml(v.name)}">${escapeHtml(label)}</option>`;
+      }).join("");
+      sel.value = currentVal;
+    }
+
+    if ("speechSynthesis" in window) {
+      window.speechSynthesis.getVoices();
+      window.speechSynthesis.onvoiceschanged = populateVoiceEngineDropdown;
+    }
+
+    function toggleVoiceModal(show) {
+      if (show) {
+        const cfg = getVoiceSettings();
+        populateVoiceEngineDropdown();
+        document.getElementById("voiceEnabledToggle").checked = cfg.enabled !== false;
+        document.getElementById("voiceLangSelect").value = cfg.lang || "id-ID";
+        document.getElementById("voiceGenderSelect").value = cfg.gender || "female_elegant";
+        document.getElementById("voiceSpeedSelect").value = cfg.speed || "medium";
+        document.getElementById("voiceEngineSelect").value = cfg.engine || "auto";
+        onVoiceSettingsPreviewChange();
+      }
+      document.getElementById("voiceModal").classList.toggle("hidden", !show);
+      if (!show) focusRfidInput();
+    }
+
+    function saveVoiceSettings() {
+      const cfg = {
+        enabled: document.getElementById("voiceEnabledToggle").checked,
+        lang: document.getElementById("voiceLangSelect").value,
+        gender: document.getElementById("voiceGenderSelect").value,
+        speed: document.getElementById("voiceSpeedSelect").value,
+        engine: document.getElementById("voiceEngineSelect").value
+      };
+      localStorage.setItem("phb_voice_settings", JSON.stringify(cfg));
+      toggleVoiceModal(false);
+      showToast("Voice & Tone settings saved.", "success");
+    }
+
+    function formatGuestNameForLanguage(rawName, langCode) {
+      const isIndoFamily = ["id-ID", "jv-ID", "bjn-ID", "su-ID", "bug-ID", "ban-ID", "ms-MY"].includes(langCode);
+      const cleaned = String(rawName || "")
+        .replace(/(?:^|\s|,)(MR|MRS|MS|MISS|DR|IR|DRS)\b\.?/gi, (full, title) => {
+          const u = title.toUpperCase();
+          if (langCode === "jv-ID") {
+            if (u === "MR") return " Bapak ";
+            if (u === "MRS") return " Ibu ";
+            if (u === "MS" || u === "MISS") return " Mbak ";
+            if (u === "DR") return " Doktor ";
+          } else if (langCode === "bjn-ID") {
+            if (u === "MR") return " Pian Bapak ";
+            if (u === "MRS") return " Pian Ibu ";
+            if (u === "MS" || u === "MISS") return " Acil ";
+            if (u === "DR") return " Doktor ";
+          } else if (langCode === "su-ID") {
+            if (u === "MR") return " Bapa ";
+            if (u === "MRS") return " Ibu ";
+            if (u === "MS" || u === "MISS") return " Teteh ";
+            if (u === "DR") return " Doktor ";
+          } else if (isIndoFamily) {
+            if (u === "MR") return " Bapak ";
+            if (u === "MRS") return " Ibu ";
+            if (u === "MS" || u === "MISS") return " Saudari ";
+            if (u === "DR") return " Doktor ";
+          } else {
+            if (u === "MR") return " Mister ";
+            if (u === "MRS") return " Missus ";
+            if (u === "MS" || u === "MISS") return " Miss ";
+            if (u === "DR") return " Doctor ";
+          }
+          return " ";
+        })
+        .replace(/[\/,]+/g, ", ")
+        .replace(/\s+/g, " ")
+        .trim();
+
+      if (cleaned) return cleaned;
+      return isIndoFamily ? "Tamu Terhormat" : "Valued Guest";
+    }
+
+    function buildAnnouncementScript(guestName, roomNumber, langCode) {
+      const guest = formatGuestNameForLanguage(guestName, langCode);
+      switch (langCode) {
+        case "en-US":
+        case "en-GB":
+          return `Good morning. Welcome ${guest}, Room ${roomNumber}, to Palladium Restaurant. Enjoy your breakfast.`;
+        case "ms-MY":
+          return `Selamat pagi. Selamat datang ${guest}, bilik ${roomNumber}, ke Palladium Restaurant. Selamat menjamu selera.`;
+        case "zh-CN":
+          return `早上好。欢迎 ${guest}，${roomNumber} 号房，来到 Palladium 餐厅。祝您用餐愉快。`;
+        case "ja-JP":
+          return `おはようございます。${guest}様、${roomNumber}号室、パラディウムレストランへようこそ。ごゆっくり朝食をお楽しみください。`;
+        case "ko-KR":
+          return `좋은 아침입니다. ${roomNumber}호 ${guest}님, 팔라디움 레스토랑에 오신 것을 환영합니다. 맛있게 드세요.`;
+        case "ar-SA":
+          return `صباح الخير. أهلاً وسهلاً ${guest}، غرفة رقم ${roomNumber}، في مطعم بالاديوم. نتمنى لك إفطاراً شهياً.`;
+        case "jv-ID":
+          return `Sugeng enjang. Sugeng rawuh ${guest}, kamar ${roomNumber}, wonten ing Palladium Restaurant. Sugeng dhahar sarapanipun.`;
+        case "bjn-ID":
+          return `Selamat baisukan. Selamat datang ${guest}, kamar ${roomNumber}, di Palladium Restaurant. Nyaman banar sarapan pian hari ini.`;
+        case "su-ID":
+          return `Wilujeng enjing. Wilujeng sumping ${guest}, kamar ${roomNumber}, di Palladium Restaurant. Mangga wilujeng tuang sarapan.`;
+        case "bug-ID":
+          return `Salama ele. Salama pole ${guest}, bili ${roomNumber}, ri Palladium Restaurant. Madeceng manre ele.`;
+        case "ban-ID":
+          return `Rahajeng semeng. Rahajeng rauh ${guest}, kamar ${roomNumber}, ring Palladium Restaurant. Rahajeng ngajeng sarapan.`;
+        case "id-ID":
+        default:
+          return `Selamat pagi. Selamat datang ${guest}, kamar ${roomNumber}, di Palladium Restaurant. Selamat menikmati hidangan sarapan Anda.`;
+      }
+    }
+
+    function onVoiceSettingsPreviewChange() {
+      const lang = document.getElementById("voiceLangSelect")?.value || "id-ID";
+      const previewEl = document.getElementById("voicePreviewScript");
+      if (previewEl) {
+        previewEl.textContent = `"${buildAnnouncementScript("MR BUDI SANTOSO", "505", lang)}"`;
+      }
+    }
+
+    function resolveSpeechVoice(voices, langCode, gender, engineName) {
+      if (!voices || !voices.length) return null;
+      if (engineName && engineName !== "auto") {
+        const manual = voices.find(v => v.name === engineName);
+        if (manual) return manual;
+      }
+
+      // Map regional Indonesian languages to Indonesian TTS voice engines when native dialect engine isn't installed
+      const baseLang = ["jv-ID", "bjn-ID", "su-ID", "bug-ID", "ban-ID"].includes(langCode) ? "id-ID" : langCode;
+      const langPrefix = baseLang.split("-")[0].toLowerCase();
+
+      const langMatches = voices.filter(v =>
+        v.lang.toLowerCase() === baseLang.toLowerCase() ||
+        v.lang.toLowerCase().startsWith(langPrefix)
+      );
+
+      const pool = langMatches.length ? langMatches : voices;
+
+      const femaleHints = /female|woman|gadis|damayanti|aria|jenny|samantha|victoria|karen|zira|google bahasa indonesia|google uk english female/i;
+      const maleHints = /male|man|ardi|guy|daniel|david|alex|fred|google uk english male/i;
+
+      if (gender === "male_elegant") {
+        const mVoice = pool.find(v => maleHints.test(v.name));
+        if (mVoice) return mVoice;
+      } else {
+        const fVoice = pool.find(v => femaleHints.test(v.name));
+        if (fVoice) return fVoice;
+      }
+
+      return pool[0] || null;
+    }
+
+    function speakWithConfiguredTone(text, overrideCfg = null) {
+      try {
+        if (!("speechSynthesis" in window) || !text) return;
+        const cfg = overrideCfg || getVoiceSettings();
+        if (cfg.enabled === false && !overrideCfg) return;
+
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(text);
+        const voices = window.speechSynthesis.getVoices() || [];
+        const chosenVoice = resolveSpeechVoice(voices, cfg.lang, cfg.gender, cfg.engine);
+
+        const baseLang = ["jv-ID", "bjn-ID", "su-ID", "bug-ID", "ban-ID"].includes(cfg.lang) ? "id-ID" : cfg.lang;
+        if (chosenVoice) {
+          utter.voice = chosenVoice;
+          utter.lang = chosenVoice.lang || baseLang;
+        } else {
+          utter.lang = baseLang;
+        }
+
+        const speedMap = {
+          normal: 0.94,
+          medium: 1.06,
+          fast: 1.20,
+          very_fast: 1.36
+        };
+        utter.rate = speedMap[cfg.speed] || 1.06;
+        utter.pitch = cfg.gender === "male_elegant" ? 0.88 : 1.06;
+
         window.speechSynthesis.speak(utter);
       } catch (_) {}
+    }
+
+    function testVoiceAnnouncement() {
+      const tempCfg = {
+        enabled: true,
+        lang: document.getElementById("voiceLangSelect").value,
+        gender: document.getElementById("voiceGenderSelect").value,
+        speed: document.getElementById("voiceSpeedSelect").value,
+        engine: document.getElementById("voiceEngineSelect").value
+      };
+      const script = buildAnnouncementScript("MR BUDI SANTOSO", "505", tempCfg.lang);
+      speakWithConfiguredTone(script, tempCfg);
+    }
+
+    function speakCheckinWelcome(guestName, roomNumber) {
+      const cfg = getVoiceSettings();
+      if (cfg.enabled === false) return;
+      const script = buildAnnouncementScript(guestName, roomNumber, cfg.lang);
+      speakWithConfiguredTone(script, cfg);
     }
 
     function closeQuickRoomSheet() {
@@ -1347,11 +1653,11 @@
       }
     }
 
+    // Silent when clicking room tiles — only opens the floating check-in sheet
     function onClickRoomBox(roomNumber) {
       const vm = buildRoomViewModel(roomNumber);
       renderSelectedRoomPanel(vm, true);
       renderRoomMatrix();
-      speakRoomStatus(vm);
     }
 
     function renderSelectedRoomPanel(vm, openSheet = false) {
@@ -1429,17 +1735,26 @@
         <div class="mt-2.5 grid grid-cols-12 gap-2 items-end">
           <div class="col-span-4 sm:col-span-3">
             <label class="block text-[10px] font-bold text-slate-600 mb-0.5">Pax</label>
-            <input type="number" id="paxInput" min="1" max="20" value="${defaultPax}" class="w-full bg-white border border-slate-300 rounded-xl px-2.5 py-2 text-base font-extrabold text-slate-900 min-h-[42px]" />
+            <input type="number" id="paxInput" min="1" max="20" value="${defaultPax}" onkeydown="if(event.key==='Enter'){event.preventDefault();submitCheckin();}" class="w-full bg-white border border-slate-300 rounded-xl px-2.5 py-2 text-base font-extrabold text-slate-900 min-h-[42px]" />
           </div>
           <div class="col-span-8 sm:col-span-4">
             <label class="block text-[10px] font-bold text-slate-600 mb-0.5">Note</label>
-            <input type="text" id="noteInput" placeholder="Optional note" class="w-full bg-white border border-slate-300 rounded-xl px-2.5 py-2 text-xs text-slate-900 min-h-[42px]" />
+            <input type="text" id="noteInput" placeholder="Optional note" onkeydown="if(event.key==='Enter'){event.preventDefault();submitCheckin();}" class="w-full bg-white border border-slate-300 rounded-xl px-2.5 py-2 text-xs text-slate-900 min-h-[42px]" />
           </div>
-          <button onclick="submitCheckin()" class="col-span-12 sm:col-span-5 w-full bg-[#0b3d7a] hover:bg-[#082c59] text-white font-extrabold py-2.5 px-4 rounded-xl text-xs sm:text-sm transition shadow min-h-[44px]">
+          <button type="button" id="btnSubmitCheckin" onclick="submitCheckin()" class="col-span-12 sm:col-span-5 w-full bg-[#0b3d7a] hover:bg-[#082c59] text-white font-extrabold py-2.5 px-4 rounded-xl text-xs sm:text-sm transition shadow min-h-[44px]">
             CHECK IN ROOM ${escapeHtml(vm.room_number)}
           </button>
         </div>
       `;
+      if (openSheet) {
+        setTimeout(() => {
+          const paxEl = document.getElementById("paxInput");
+          if (paxEl) {
+            paxEl.focus();
+            paxEl.select();
+          }
+        }, 60);
+      }
     }
 
     function updateGuestMonitor(vm) {
@@ -1491,7 +1806,6 @@
         if (vm.is_occupied && vm.guest_name.trim().toLowerCase() === String(bound.guest_name).trim().toLowerCase()) {
           renderSelectedRoomPanel(vm, true);
           renderRoomMatrix();
-          speakRoomStatus(vm);
 
           const autoEnabled = document.getElementById("autoCheckinToggle")?.checked;
           if (autoEnabled) {
@@ -1616,6 +1930,8 @@
       }
 
       if (error) return showToast("Check-in failed: " + error.message, "error");
+
+      speakCheckinWelcome(guestName, selectedRoom.room_number);
 
       if (paxRoomOnly > 0) {
         showToast(`Room ${selectedRoom.room_number}: ${paxRoomOnly} Pax logged under ROOM ONLY.`, "warn");
