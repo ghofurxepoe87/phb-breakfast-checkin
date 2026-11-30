@@ -397,13 +397,34 @@
               placeholder="Tap Onity keycard..."
               class="bg-slate-50 border border-slate-300 focus:border-[#0b3d7a] focus:bg-white rounded-xl px-3.5 py-2.5 text-sm font-mono text-slate-900 w-full sm:w-44 focus:outline-none min-h-[44px]"
             />
-            <input
-              type="text"
-              id="quickFilterInput"
-              oninput="renderRoomMatrix()"
-              placeholder="Search room, guest, company..."
-              class="bg-slate-50 border border-slate-300 focus:border-[#0b3d7a] focus:bg-white rounded-xl px-3.5 py-2.5 text-sm text-slate-900 w-full sm:w-56 focus:outline-none min-h-[44px]"
-            />
+            <div class="relative flex items-center gap-1.5 w-full sm:w-64">
+              <input
+                type="text"
+                id="quickFilterInput"
+                enterkeyhint="go"
+                autocomplete="off"
+                oninput="onSearchInputChange()"
+                onfocus="onSearchInputChange()"
+                onkeydown="handleSearchKeydown(event)"
+                placeholder="Room / guest / company + Enter..."
+                class="bg-slate-50 border border-slate-300 focus:border-[#0b3d7a] focus:bg-white rounded-xl px-3 py-2.5 text-sm text-slate-900 flex-1 min-w-0 focus:outline-none min-h-[44px]"
+              />
+              <button
+                type="button"
+                id="btnSearchEnter"
+                onclick="triggerSearchEnter()"
+                title="Cari & buka kamar langsung (Enter)"
+                class="shrink-0 bg-[#0b3d7a] hover:bg-[#082c59] active:scale-95 text-white font-extrabold text-xs px-3 py-2.5 rounded-xl transition shadow-xs min-h-[44px]"
+              >
+                Enter
+              </button>
+
+              <!-- Floating Search Results Dropdown (shows matches immediately without scrolling down to the matrix) -->
+              <div
+                id="searchFloatingResults"
+                class="hidden fixed sm:absolute left-2 right-2 sm:left-0 sm:right-0 top-auto sm:top-full mt-1.5 z-50 bg-white border-2 border-[#0b3d7a] rounded-2xl shadow-2xl max-h-64 overflow-y-auto divide-y divide-slate-100"
+              ></div>
+            </div>
           </div>
           <label
             title="When enabled, tapping a paired Onity card automatically checks in 1 Pax (with a 2s anti-double-tap cooldown). Disable for Extra Pax or Room Only."
@@ -431,10 +452,11 @@
         </div>
       </div>
 
-      <!-- Selected Room Detail Bar -->
-      <div id="selectedRoomPanel" class="rounded-xl bg-slate-50/90 border border-slate-200/90 p-4">
+      <!-- Selected Room Detail Bar (Desktop inline + Instant Floating Quick-Action Sheet on Mobile/Tablet so zero scrolling needed) -->
+      <div id="selectedRoomBackdrop" onclick="closeQuickRoomSheet()" class="hidden fixed inset-0 bg-slate-950/55 backdrop-blur-[1px] z-40 sm:hidden"></div>
+      <div id="selectedRoomPanel" class="rounded-xl bg-slate-50/90 border border-slate-200/90 p-3.5 sm:p-4 transition-all">
         <div class="text-xs sm:text-sm text-slate-600 leading-relaxed">
-          Click any room tile in the matrix below or tap an Onity keycard. To load morning guest data, click <b>+ Import VHP Breakfast (CSV / Excel / PDF)</b> and select your VHP export file.
+          Tap any room tile in the matrix below or tap an Onity keycard — details & instant check-in appear immediately without scrolling.
         </div>
       </div>
     </section>
@@ -460,8 +482,8 @@
       <!-- Room Category & Status Filter Tabs -->
       <div id="roomTypeTabs" class="flex items-center gap-2 overflow-x-auto pb-1"></div>
 
-      <!-- Room Tiles Grid -->
-      <div id="roomMatrixGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 xl:grid-cols-8 gap-2.5 pt-1"></div>
+      <!-- Room Tiles Grid (Compact 3-col mobile / 4-col wide-phone / up to 8-col desktop so many rooms fit in 1 screen) -->
+      <div id="roomMatrixGrid" class="grid grid-cols-3 min-[430px]:grid-cols-4 sm:grid-cols-5 md:grid-cols-6 lg:grid-cols-8 xl:grid-cols-10 gap-1.5 sm:gap-2 pt-1"></div>
     </section>
 
     <!-- Today Breakfast Check-In Log -->
@@ -1279,103 +1301,141 @@
           <button
             type="button"
             onclick="onClickRoomBox('${escapeHtml(vm.room_number)}')"
-            class="text-left rounded-xl border p-2.5 transition ${boxStyle} ${ringClass} flex flex-col justify-between min-h-[112px]"
+            class="text-left rounded-xl border p-1.5 sm:p-2 transition ${boxStyle} ${ringClass} flex flex-col justify-between min-h-[72px] sm:min-h-[84px]"
           >
-            <div class="flex items-center justify-between gap-1">
-              <span class="text-base font-black tracking-tight">${escapeHtml(vm.room_number)}</span>
-              <span class="text-[10px] px-1.5 py-0.5 rounded bg-white/95 border border-slate-200 font-bold text-slate-700">${escapeHtml(vm.raw_room_type)}</span>
+            <div class="flex items-center justify-between gap-0.5">
+              <span class="text-xs sm:text-sm font-black tracking-tight leading-none">${escapeHtml(vm.room_number)}</span>
+              <span class="text-[8px] sm:text-[9px] px-1 py-0.5 rounded bg-white/95 border border-slate-200 font-bold text-slate-700 leading-none">${escapeHtml(vm.raw_room_type)}</span>
             </div>
-            <div class="text-[11px] truncate opacity-95 my-0.5 font-bold" title="${escapeHtml(vm.guest_name)}">${escapeHtml(vm.guest_name)}</div>
-            ${vm.is_occupied ? `
-              <div class="text-[10px] truncate text-slate-600 font-medium" title="${escapeHtml(vm.company_name)}">${escapeHtml(vm.company_name)}</div>
-              <div class="text-[10px] text-slate-500 font-semibold">${escapeHtml(vm.check_in_date)} → ${escapeHtml(vm.check_out_date)}</div>
-            ` : ""}
-            <div class="flex items-center justify-between gap-1 mt-1">
-              ${paxBadge}
-              ${vm.is_occupied ? `<span class="text-[10px] font-bold text-slate-500">${escapeHtml(vm.meal_plan)}</span>` : ""}
+            <div class="text-[10px] sm:text-[11px] truncate opacity-95 my-0.5 font-bold leading-tight" title="${escapeHtml(vm.guest_name)}">${escapeHtml(vm.is_occupied ? vm.guest_name : "Vacant")}</div>
+            <div class="flex items-center justify-between gap-0.5 leading-none">
+              <span class="truncate">${paxBadge}</span>
+              ${vm.is_occupied ? `<span class="text-[8px] sm:text-[9px] font-bold text-slate-500 shrink-0">${escapeHtml(vm.meal_plan)}</span>` : ""}
             </div>
           </button>
         `;
       }).join("");
     }
 
-    function onClickRoomBox(roomNumber) {
-      renderSelectedRoomPanel(buildRoomViewModel(roomNumber));
-      renderRoomMatrix();
+    function speakRoomStatus(vm) {
+      try {
+        if (!("speechSynthesis" in window)) return;
+        window.speechSynthesis.cancel();
+        let msg = "";
+        if (!vm.is_occupied) {
+          msg = `Room ${vm.room_number}, Vacant.`;
+        } else if (vm.is_room_only) {
+          msg = `Room ${vm.room_number}, ${vm.guest_name}, Room Only, zero pax.`;
+        } else if (vm.remaining_pax > 0) {
+          msg = `Room ${vm.room_number}, ${vm.guest_name}, balance ${vm.remaining_pax} of ${vm.entitled_pax} pax.`;
+        } else {
+          msg = `Room ${vm.room_number}, ${vm.guest_name}, completed.`;
+        }
+        const utter = new SpeechSynthesisUtterance(msg);
+        utter.lang = "en-US";
+        utter.rate = 1.08;
+        window.speechSynthesis.speak(utter);
+      } catch (_) {}
     }
 
-    function renderSelectedRoomPanel(vm) {
+    function closeQuickRoomSheet() {
+      const panel = document.getElementById("selectedRoomPanel");
+      const backdrop = document.getElementById("selectedRoomBackdrop");
+      if (backdrop) backdrop.classList.add("hidden");
+      if (panel) {
+        panel.className = "rounded-xl bg-slate-50/90 border border-slate-200/90 p-3.5 sm:p-4 transition-all";
+      }
+    }
+
+    function onClickRoomBox(roomNumber) {
+      const vm = buildRoomViewModel(roomNumber);
+      renderSelectedRoomPanel(vm, true);
+      renderRoomMatrix();
+      speakRoomStatus(vm);
+    }
+
+    function renderSelectedRoomPanel(vm, openSheet = false) {
       selectedRoom = vm;
       updateGuestMonitor(vm);
 
       const panel = document.getElementById("selectedRoomPanel");
+      const backdrop = document.getElementById("selectedRoomBackdrop");
       const defaultPax = vm.is_occupied ? (vm.remaining_pax > 0 ? vm.remaining_pax : 1) : 1;
 
+      if (openSheet) {
+        if (backdrop) backdrop.classList.remove("hidden");
+        // Floating bottom-sheet on mobile (<640px) so user never has to scroll up/down, and clean sticky card on larger screens
+        panel.className = "fixed inset-x-2 bottom-2 z-50 rounded-2xl bg-white border-2 border-[#0b3d7a] p-3.5 shadow-2xl max-h-[82vh] overflow-y-auto sm:static sm:inset-auto sm:z-auto sm:rounded-xl sm:bg-slate-50/95 sm:border sm:border-slate-300 sm:p-4 sm:shadow-sm sm:max-h-none";
+      }
+
       panel.innerHTML = `
-        <div class="flex flex-wrap items-start justify-between gap-3 border-b border-slate-200 pb-3">
-          <div class="space-y-1">
-            <div class="flex flex-wrap items-center gap-2">
-              <span class="text-xl sm:text-2xl font-black text-[#082f60]">Room ${escapeHtml(vm.room_number)}</span>
-              <span class="text-xs px-2.5 py-0.5 rounded-full bg-[#09356b] text-white font-bold">${escapeHtml(vm.raw_room_type)}</span>
-              <span class="text-xs px-2.5 py-0.5 rounded-full ${vm.is_room_only ? "bg-rose-100 text-rose-800" : "bg-slate-200 text-slate-800"} font-bold">${escapeHtml(vm.meal_plan)}</span>
+        <div class="flex items-start justify-between gap-2 border-b border-slate-200 pb-2.5">
+          <div class="space-y-0.5 min-w-0">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="text-lg sm:text-2xl font-black text-[#082f60]">Room ${escapeHtml(vm.room_number)}</span>
+              <span class="text-[11px] px-2 py-0.5 rounded-full bg-[#09356b] text-white font-bold">${escapeHtml(vm.raw_room_type)}</span>
+              <span class="text-[11px] px-2 py-0.5 rounded-full ${vm.is_room_only ? "bg-rose-100 text-rose-800" : "bg-slate-200 text-slate-800"} font-bold">${escapeHtml(vm.meal_plan)}</span>
             </div>
-            <div class="text-sm sm:text-base font-bold text-slate-900">${escapeHtml(vm.guest_name)}</div>
+            <div class="text-xs sm:text-base font-bold text-slate-900 truncate">${escapeHtml(vm.guest_name)}</div>
           </div>
 
-          <div class="text-left sm:text-right">
-            <div class="text-[11px] font-semibold text-slate-500">Entitled / Checked-In / Guest Balance</div>
-            <div class="text-lg font-extrabold text-slate-900">
-              ${vm.entitled_pax} <span class="text-slate-400">/</span> <span class="text-[#0b3d7a]">${vm.entitled_consumed}</span> <span class="text-slate-400">/</span> <span class="${vm.remaining_pax > 0 ? "text-emerald-700" : "text-rose-700"}">${vm.remaining_pax} Pax</span>
-            </div>
-            ${(vm.extra_pax > 0 || vm.room_only_pax > 0) ? `
-              <div class="text-[11px] font-bold text-rose-700 mt-0.5">
-                Chargeable: +${vm.extra_pax} Extra Pax • ${vm.room_only_pax} Room Only Pax
+          <div class="flex items-start gap-2 shrink-0">
+            <div class="text-right">
+              <div class="text-[10px] font-semibold text-slate-500">Ent / Used / Bal</div>
+              <div class="text-sm sm:text-lg font-extrabold text-slate-900">
+                ${vm.entitled_pax} <span class="text-slate-400">/</span> <span class="text-[#0b3d7a]">${vm.entitled_consumed}</span> <span class="text-slate-400">/</span> <span class="${vm.remaining_pax > 0 ? "text-emerald-700" : "text-rose-700"}">${vm.remaining_pax} Pax</span>
               </div>
-            ` : ""}
+              ${(vm.extra_pax > 0 || vm.room_only_pax > 0) ? `
+                <div class="text-[10px] font-bold text-rose-700">
+                  +${vm.extra_pax} Extra • ${vm.room_only_pax} RO
+                </div>
+              ` : ""}
+            </div>
+            <button type="button" onclick="closeQuickRoomSheet()" title="Close Panel" class="sm:hidden w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-black text-xs flex items-center justify-center">✕</button>
           </div>
         </div>
 
-        <div class="mt-3 grid grid-cols-1 sm:grid-cols-3 gap-2.5 bg-white border border-slate-200 rounded-xl p-3">
-          <div>
-            <div class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">RESERVATION NAME / COMPANY</div>
-            <div class="text-xs font-bold text-slate-800 mt-0.5 truncate" title="${escapeHtml(vm.company_name)}">${escapeHtml(vm.company_name)}</div>
+        <div class="mt-2 grid grid-cols-3 gap-1.5 sm:gap-2.5 bg-slate-50 border border-slate-200 rounded-xl p-2 sm:p-3">
+          <div class="min-w-0">
+            <div class="text-[9px] sm:text-[10px] font-extrabold uppercase tracking-wider text-slate-400">COMPANY / TA</div>
+            <div class="text-[11px] sm:text-xs font-bold text-slate-800 mt-0.5 truncate" title="${escapeHtml(vm.company_name)}">${escapeHtml(vm.company_name)}</div>
           </div>
           <div>
-            <div class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">ARRIVAL (CHECK-IN)</div>
-            <div class="text-xs font-bold text-[#082f60] mt-0.5">${escapeHtml(vm.check_in_date)}</div>
+            <div class="text-[9px] sm:text-[10px] font-extrabold uppercase tracking-wider text-slate-400">ARRIVAL</div>
+            <div class="text-[11px] sm:text-xs font-bold text-[#082f60] mt-0.5">${escapeHtml(vm.check_in_date)}</div>
           </div>
           <div>
-            <div class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">DEPARTURE (CHECK-OUT)</div>
-            <div class="text-xs font-bold text-[#082f60] mt-0.5">${escapeHtml(vm.check_out_date)}</div>
+            <div class="text-[9px] sm:text-[10px] font-extrabold uppercase tracking-wider text-slate-400">DEPARTURE</div>
+            <div class="text-[11px] sm:text-xs font-bold text-[#082f60] mt-0.5">${escapeHtml(vm.check_out_date)}</div>
           </div>
         </div>
 
         ${!vm.is_occupied ? `
-          <div class="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-2.5 bg-white border border-slate-300 rounded-xl p-3">
+          <div class="mt-2 grid grid-cols-1 sm:grid-cols-2 gap-2 bg-slate-50 border border-slate-300 rounded-xl p-2.5">
             <div>
-              <label class="block text-[11px] font-bold text-[#082f60] mb-1">Walk-In / Early Check-In Guest Name</label>
-              <input type="text" id="manualGuestName" placeholder="e.g., Mr. Andi (Early CI)" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-900" />
+              <label class="block text-[10px] font-bold text-[#082f60] mb-0.5">Walk-In / Early CI Guest Name</label>
+              <input type="text" id="manualGuestName" placeholder="e.g., Mr. Andi (Early CI)" class="w-full bg-white border border-slate-300 rounded-xl px-2.5 py-1.5 text-xs text-slate-900" />
             </div>
             <div>
-              <label class="block text-[11px] font-bold text-slate-600 mb-1">Arrangement Code</label>
-              <select id="manualMealPlan" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-900">
-                <option value="RO">RO (Room Only / Chargeable Breakfast)</option>
+              <label class="block text-[10px] font-bold text-slate-600 mb-0.5">Arrangement Code</label>
+              <select id="manualMealPlan" class="w-full bg-white border border-slate-300 rounded-xl px-2.5 py-1.5 text-xs text-slate-900">
+                <option value="RO">RO (Room Only / Chargeable)</option>
                 <option value="RB">RB (Room & Breakfast - FO Confirmed)</option>
               </select>
             </div>
           </div>
         ` : ""}
 
-        <div class="mt-3 grid grid-cols-1 sm:grid-cols-3 gap-2.5 items-end">
-          <div>
-            <label class="block text-[11px] font-bold text-slate-600 mb-1">Actual Guests Entering (Pax)</label>
-            <input type="number" id="paxInput" min="1" max="20" value="${defaultPax}" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-base font-extrabold text-slate-900 min-h-[44px]" />
+        <div class="mt-2.5 grid grid-cols-12 gap-2 items-end">
+          <div class="col-span-4 sm:col-span-3">
+            <label class="block text-[10px] font-bold text-slate-600 mb-0.5">Pax</label>
+            <input type="number" id="paxInput" min="1" max="20" value="${defaultPax}" class="w-full bg-white border border-slate-300 rounded-xl px-2.5 py-2 text-base font-extrabold text-slate-900 min-h-[42px]" />
           </div>
-          <div>
-            <label class="block text-[11px] font-bold text-slate-600 mb-1">Greeter Note</label>
-            <input type="text" id="noteInput" placeholder="Optional note (e.g. Bill #104)" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-900 min-h-[44px]" />
+          <div class="col-span-8 sm:col-span-4">
+            <label class="block text-[10px] font-bold text-slate-600 mb-0.5">Note</label>
+            <input type="text" id="noteInput" placeholder="Optional note" class="w-full bg-white border border-slate-300 rounded-xl px-2.5 py-2 text-xs text-slate-900 min-h-[42px]" />
           </div>
-          <button onclick="submitCheckin()" class="w-full bg-[#0b3d7a] hover:bg-[#082c59] text-white font-extrabold py-2.5 px-4 rounded-xl text-xs sm:text-sm transition shadow min-h-[44px]">
+          <button onclick="submitCheckin()" class="col-span-12 sm:col-span-5 w-full bg-[#0b3d7a] hover:bg-[#082c59] text-white font-extrabold py-2.5 px-4 rounded-xl text-xs sm:text-sm transition shadow min-h-[44px]">
             CHECK IN ROOM ${escapeHtml(vm.room_number)}
           </button>
         </div>
@@ -1429,8 +1489,9 @@
       if (bound) {
         const vm = buildRoomViewModel(bound.room_number);
         if (vm.is_occupied && vm.guest_name.trim().toLowerCase() === String(bound.guest_name).trim().toLowerCase()) {
-          renderSelectedRoomPanel(vm);
+          renderSelectedRoomPanel(vm, true);
           renderRoomMatrix();
+          speakRoomStatus(vm);
 
           const autoEnabled = document.getElementById("autoCheckinToggle")?.checked;
           if (autoEnabled) {
@@ -1564,6 +1625,7 @@
         showToast(`Room ${selectedRoom.room_number}: ${paxEntered} Pax checked in successfully.`, "success");
       }
 
+      closeQuickRoomSheet();
       await refreshAll();
       focusRfidInput();
     }
@@ -1615,9 +1677,120 @@
       }).join("");
     }
 
+    function closeSearchFloatingResults() {
+      const box = document.getElementById("searchFloatingResults");
+      if (box) box.classList.add("hidden");
+    }
+
+    function getMatchingSearchRooms(rawQuery) {
+      const q = String(rawQuery || "").trim().toLowerCase();
+      if (!q) return [];
+      const allRooms = getAllKnownRoomNumbers();
+      return allRooms
+        .map(rm => buildRoomViewModel(rm))
+        .filter(vm => {
+          return (
+            vm.room_number.toLowerCase().includes(q) ||
+            vm.guest_name.toLowerCase().includes(q) ||
+            vm.company_name.toLowerCase().includes(q) ||
+            vm.raw_room_type.toLowerCase().includes(q) ||
+            vm.meal_plan.toLowerCase().includes(q)
+          );
+        });
+    }
+
+    function onSearchInputChange() {
+      renderRoomMatrix();
+      const q = (document.getElementById("quickFilterInput")?.value || "").trim();
+      const box = document.getElementById("searchFloatingResults");
+      if (!box) return;
+
+      if (!q) {
+        box.classList.add("hidden");
+        box.innerHTML = "";
+        return;
+      }
+
+      const matches = getMatchingSearchRooms(q);
+      if (!matches.length) {
+        box.innerHTML = `<div class="px-3.5 py-3 text-xs font-semibold text-slate-500">No matching room found for "<b>${escapeHtml(q)}</b>".</div>`;
+        box.classList.remove("hidden");
+        return;
+      }
+
+      box.innerHTML = matches.slice(0, 12).map(vm => {
+        const statusLabel = !vm.is_occupied
+          ? `<span class="text-[10px] font-bold text-slate-400">Vacant</span>`
+          : vm.is_room_only
+            ? `<span class="text-[10px] font-extrabold text-rose-700">${escapeHtml(vm.meal_plan)} • 0 Pax</span>`
+            : `<span class="text-[10px] font-extrabold text-emerald-700">Bal: ${vm.remaining_pax}/${vm.entitled_pax}</span>`;
+
+        return `
+          <button
+            type="button"
+            onclick="selectSearchResultRoom('${escapeHtml(vm.room_number)}')"
+            class="w-full text-left px-3.5 py-2.5 hover:bg-sky-50 active:bg-sky-100 flex items-center justify-between gap-2 transition"
+          >
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5">
+                <span class="text-xs sm:text-sm font-black text-[#082f60]">Room ${escapeHtml(vm.room_number)}</span>
+                <span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-100 border border-slate-200 font-bold text-slate-700">${escapeHtml(vm.raw_room_type)}</span>
+              </div>
+              <div class="text-xs font-bold text-slate-800 truncate">${escapeHtml(vm.guest_name)}</div>
+              ${vm.is_occupied && vm.company_name !== "-" ? `<div class="text-[10px] text-slate-500 truncate">${escapeHtml(vm.company_name)}</div>` : ""}
+            </div>
+            <div class="shrink-0 text-right">
+              ${statusLabel}
+            </div>
+          </button>
+        `;
+      }).join("");
+
+      box.classList.remove("hidden");
+    }
+
+    function selectSearchResultRoom(roomNumber) {
+      closeSearchFloatingResults();
+      const vm = buildRoomViewModel(roomNumber);
+      renderSelectedRoomPanel(vm, true);
+      renderRoomMatrix();
+      speakRoomStatus(vm);
+    }
+
+    function triggerSearchEnter() {
+      const inputEl = document.getElementById("quickFilterInput");
+      const raw = (inputEl?.value || "").trim();
+      if (!raw) {
+        inputEl?.focus();
+        return;
+      }
+
+      const qLower = raw.toLowerCase();
+      const matches = getMatchingSearchRooms(raw);
+      if (!matches.length) {
+        showToast(`Room "${raw}" not found.`, "warn");
+        return;
+      }
+
+      // Prioritize exact room number match if user typed e.g. "507" or "1001"
+      const exactRoom = matches.find(m => m.room_number.toLowerCase() === qLower);
+      const chosen = exactRoom || matches[0];
+      selectSearchResultRoom(chosen.room_number);
+    }
+
+    function handleSearchKeydown(e) {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        triggerSearchEnter();
+      } else if (e.key === "Escape") {
+        closeSearchFloatingResults();
+      }
+    }
+
     function resetMatrixView() {
       activeTab = "ALL";
       document.getElementById("quickFilterInput").value = "";
+      closeSearchFloatingResults();
       renderTabs();
       renderRoomMatrix();
       showToast("Room matrix filter reset.", "info");
@@ -2496,7 +2669,12 @@
     });
 
     document.getElementById("breakfastDate").addEventListener("change", () => refreshAll());
-    document.addEventListener("click", () => setTimeout(focusRfidInput, 150));
+    document.addEventListener("click", (e) => {
+      if (!e.target.closest("#quickFilterInput") && !e.target.closest("#btnSearchEnter") && !e.target.closest("#searchFloatingResults")) {
+        closeSearchFloatingResults();
+      }
+      setTimeout(focusRfidInput, 150);
+    });
 
     // Immediate initialization before any async or network calls
     lastAutoDateStr = getCurrentWitaDateStr();
