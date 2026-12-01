@@ -1,7 +1,8 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" translate="no" class="notranslate">
 <head>
   <meta charset="UTF-8" />
+  <meta name="google" content="notranslate" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -391,51 +392,66 @@
 
     <!-- Greeter / Tap Onity / Selected Room Check-In Card -->
     <section class="vhp-surface rounded-2xl p-4 sm:p-5 space-y-4">
-      <div class="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-3">
-        <span class="vhp-section-badge inline-flex items-center self-start px-3.5 py-1.5 rounded-lg text-[11px] sm:text-xs font-extrabold uppercase">
-          GREETER / ONITY CARD & CHECK-IN
-        </span>
-        <div class="flex flex-col sm:flex-row sm:items-center gap-2.5 w-full xl:w-auto">
-          <div class="grid grid-cols-1 sm:flex sm:items-center gap-2 flex-1">
+      <div class="flex flex-col gap-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="vhp-section-badge inline-flex items-center self-start px-3.5 py-1.5 rounded-lg text-[11px] sm:text-xs font-extrabold uppercase">
+            GREETER / ONITY CARD & CHECK-IN
+          </span>
+          <button
+            type="button"
+            onclick="openInhouseEditorModal()"
+            class="inline-flex items-center gap-1.5 bg-sky-50 hover:bg-sky-100 border border-sky-300 text-[#082f60] font-extrabold text-xs px-3.5 py-2 rounded-xl transition shadow-2xs min-h-[38px]"
+          >
+            <span>Edit Guest In-House & Pax</span>
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-2.5 items-stretch">
+          <!-- Larger Prominent Search Box (Room, Guest Name, Company/TA + Enter) -->
+          <div class="relative flex items-center gap-2 lg:col-span-6">
+            <input
+              type="text"
+              id="quickFilterInput"
+              enterkeyhint="go"
+              autocomplete="off"
+              oninput="onSearchInputChange()"
+              onfocus="onSearchInputChange()"
+              onkeydown="handleSearchKeydown(event)"
+              placeholder="Cari Nomor Kamar, Nama Tamu, Perusahaan..."
+              class="bg-white border-2 border-[#0b3d7a]/70 focus:border-[#0b3d7a] ring-2 ring-sky-100/70 rounded-2xl px-4 py-3 text-sm sm:text-base font-bold text-slate-900 placeholder:font-normal placeholder:text-slate-400 flex-1 min-w-0 focus:outline-none min-h-[52px] shadow-xs"
+            />
+            <button
+              type="button"
+              id="btnSearchEnter"
+              onclick="triggerSearchEnter()"
+              title="Cari & buka kamar langsung (Enter)"
+              class="shrink-0 bg-[#0b3d7a] hover:bg-[#082c59] active:scale-95 text-white font-extrabold text-xs sm:text-sm px-4 sm:px-5 py-3 rounded-2xl transition shadow-sm min-h-[52px]"
+            >
+              Enter
+            </button>
+
+            <!-- Floating Search Results Dropdown (shows matches immediately without scrolling down to the matrix) -->
+            <div
+              id="searchFloatingResults"
+              class="hidden fixed sm:absolute left-2 right-2 sm:left-0 sm:right-0 top-auto sm:top-full mt-1.5 z-50 bg-white border-2 border-[#0b3d7a] rounded-2xl shadow-2xl max-h-72 overflow-y-auto divide-y divide-slate-100"
+            ></div>
+          </div>
+
+          <!-- Tap Onity Keycard Input -->
+          <div class="lg:col-span-3">
             <input
               type="text"
               id="rfidInput"
               autocomplete="off"
               placeholder="Tap Onity keycard..."
-              class="bg-slate-50 border border-slate-300 focus:border-[#0b3d7a] focus:bg-white rounded-xl px-3.5 py-2.5 text-sm font-mono text-slate-900 w-full sm:w-44 focus:outline-none min-h-[44px]"
+              class="bg-slate-50 border border-slate-300 focus:border-[#0b3d7a] focus:bg-white rounded-2xl px-3.5 py-3 text-sm font-mono text-slate-900 w-full focus:outline-none min-h-[52px]"
             />
-            <div class="relative flex items-center gap-1.5 w-full sm:w-64">
-              <input
-                type="text"
-                id="quickFilterInput"
-                enterkeyhint="go"
-                autocomplete="off"
-                oninput="onSearchInputChange()"
-                onfocus="onSearchInputChange()"
-                onkeydown="handleSearchKeydown(event)"
-                placeholder="Room / guest / company + Enter..."
-                class="bg-slate-50 border border-slate-300 focus:border-[#0b3d7a] focus:bg-white rounded-xl px-3 py-2.5 text-sm text-slate-900 flex-1 min-w-0 focus:outline-none min-h-[44px]"
-              />
-              <button
-                type="button"
-                id="btnSearchEnter"
-                onclick="triggerSearchEnter()"
-                title="Cari & buka kamar langsung (Enter)"
-                class="shrink-0 bg-[#0b3d7a] hover:bg-[#082c59] active:scale-95 text-white font-extrabold text-xs px-3 py-2.5 rounded-xl transition shadow-xs min-h-[44px]"
-              >
-                Enter
-              </button>
-
-              <!-- Floating Search Results Dropdown (shows matches immediately without scrolling down to the matrix) -->
-              <div
-                id="searchFloatingResults"
-                class="hidden fixed sm:absolute left-2 right-2 sm:left-0 sm:right-0 top-auto sm:top-full mt-1.5 z-50 bg-white border-2 border-[#0b3d7a] rounded-2xl shadow-2xl max-h-64 overflow-y-auto divide-y divide-slate-100"
-              ></div>
-            </div>
           </div>
+
+          <!-- Auto Tap Toggle -->
           <label
             title="When enabled, tapping a paired Onity card automatically checks in 1 Pax (with a 2s anti-double-tap cooldown). Disable for Extra Pax or Room Only."
-            class="inline-flex items-center justify-between sm:justify-center gap-2.5 bg-slate-100 hover:bg-slate-200/80 border border-slate-300 rounded-xl px-3.5 py-2.5 text-xs font-bold text-[#082f60] cursor-pointer select-none min-h-[44px] shrink-0"
+            class="lg:col-span-3 inline-flex items-center justify-between sm:justify-center gap-2.5 bg-slate-100 hover:bg-slate-200/80 border border-slate-300 rounded-2xl px-3.5 py-3 text-xs font-bold text-[#082f60] cursor-pointer select-none min-h-[52px]"
           >
             <span>Auto Tap (1 Pax / 2s)</span>
             <input type="checkbox" id="autoCheckinToggle" class="rounded accent-[#0b3d7a] w-4 h-4 shrink-0" />
@@ -480,8 +496,8 @@
 
         <div class="flex flex-wrap items-center gap-3 text-[11px] sm:text-xs font-semibold text-slate-700">
           <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-emerald-100 border border-emerald-600 inline-block"></span> Balance Available</span>
-          <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-sky-100 border border-[#0b3d7a] inline-block"></span> Completed (0 Balance)</span>
-          <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-rose-100 border border-rose-600 inline-block"></span> Room Only (RO)</span>
+          <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-red-600 border border-red-800 inline-block"></span> Locked / Full (Max 2 Pax)</span>
+          <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-amber-100 border border-amber-500 inline-block"></span> Room Only (RO)</span>
           <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-slate-100 border border-slate-300 inline-block"></span> Vacant</span>
         </div>
       </div>
@@ -843,6 +859,157 @@
     </div>
   </div>
 
+  <!-- Modal Edit Guest In-House & Pax Correction -->
+  <div id="inhouseEditorModal" class="hidden fixed inset-0 bg-slate-950/75 backdrop-blur-xs flex items-center justify-center p-2.5 sm:p-4 z-50 no-print">
+    <div class="bg-white text-slate-900 border border-slate-200 rounded-3xl max-w-2xl w-full max-h-[92vh] overflow-y-auto p-5 sm:p-6 space-y-4 shadow-2xl">
+      <div class="flex items-start justify-between gap-2 border-b border-slate-100 pb-3">
+        <div>
+          <p class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Palladium Restaurant • Master & Pax Correction</p>
+          <h3 class="text-base sm:text-xl font-black text-[#082f60]">Edit Guest In-House & Koreksi Pax</h3>
+        </div>
+        <button type="button" onclick="closeInhouseEditorModal()" class="text-slate-400 hover:text-slate-700 text-sm font-bold px-2">✕</button>
+      </div>
+
+      <!-- Room Selector / Quick Room Lookup -->
+      <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 bg-slate-50 border border-slate-200 rounded-2xl p-3">
+        <div class="sm:col-span-4">
+          <label class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-500 mb-1">Cari Nomor Kamar</label>
+          <input
+            type="text"
+            id="ihEditorSearchRoom"
+            placeholder="Ketik misal: 505..."
+            oninput="onInhouseEditorRoomSearch()"
+            class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-sm font-bold text-[#082f60] min-h-[42px]"
+          />
+        </div>
+        <div class="sm:col-span-8">
+          <label class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-500 mb-1">Pilih Kamar (Termasuk Kamar Merah / Full)</label>
+          <select
+            id="ihEditorRoomSelect"
+            onchange="loadInhouseRoomIntoEditor(this.value)"
+            class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs sm:text-sm font-bold text-slate-900 min-h-[42px]"
+          ></select>
+        </div>
+      </div>
+
+      <!-- In-House Master Fields -->
+      <div class="space-y-3 text-xs">
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+          <div class="sm:col-span-6">
+            <label class="block text-[11px] font-extrabold text-slate-700 mb-1">Guest Name (Nama Tamu)</label>
+            <input type="text" id="ihEditGuestName" placeholder="Nama lengkap tamu..." class="w-full bg-slate-50 border border-slate-300 focus:bg-white focus:border-[#0b3d7a] rounded-xl px-3 py-2 text-sm font-bold text-slate-900 min-h-[42px]" />
+          </div>
+          <div class="sm:col-span-3">
+            <label class="block text-[11px] font-extrabold text-slate-700 mb-1">Entitled Pax (Max 2)</label>
+            <select id="ihEditEntitledPax" class="w-full bg-slate-50 border border-slate-300 focus:bg-white focus:border-[#0b3d7a] rounded-xl px-3 py-2 text-sm font-extrabold text-[#082f60] min-h-[42px]">
+              <option value="0">0 Pax (Room Only)</option>
+              <option value="1">1 Pax</option>
+              <option value="2">2 Pax (Maksimal)</option>
+            </select>
+          </div>
+          <div class="sm:col-span-3">
+            <label class="block text-[11px] font-extrabold text-slate-700 mb-1">Argt Code</label>
+            <select id="ihEditMealPlan" onchange="if(this.value==='RO'){document.getElementById('ihEditEntitledPax').value='0';}" class="w-full bg-slate-50 border border-slate-300 focus:bg-white focus:border-[#0b3d7a] rounded-xl px-3 py-2 text-sm font-bold text-slate-900 min-h-[42px]">
+              <option value="RB">RB (Room & Breakfast)</option>
+              <option value="RB2">RB2 (Breakfast 2 Pax)</option>
+              <option value="RBF">RBF (Family Breakfast)</option>
+              <option value="RO">RO (Room Only)</option>
+              <option value="COMP">COMP (Complimentary)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+          <div class="sm:col-span-6">
+            <label class="block text-[11px] font-extrabold text-slate-700 mb-1">Company / Travel Agent</label>
+            <input type="text" id="ihEditCompany" placeholder="Nama perusahaan / OTA..." class="w-full bg-slate-50 border border-slate-300 focus:bg-white focus:border-[#0b3d7a] rounded-xl px-3 py-2 text-xs font-semibold text-slate-900 min-h-[40px]" />
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block text-[11px] font-extrabold text-slate-700 mb-1">Type</label>
+            <input type="text" id="ihEditRoomType" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-2.5 py-2 text-xs font-bold uppercase text-slate-900 min-h-[40px]" />
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block text-[11px] font-extrabold text-slate-700 mb-1">Arrival</label>
+            <input type="text" id="ihEditCheckIn" placeholder="DD/MM/YY" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-2.5 py-2 text-xs font-semibold text-slate-900 min-h-[40px]" />
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block text-[11px] font-extrabold text-slate-700 mb-1">Departure</label>
+            <input type="text" id="ihEditCheckOut" placeholder="DD/MM/YY" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-2.5 py-2 text-xs font-semibold text-slate-900 min-h-[40px]" />
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+          <button
+            type="button"
+            onclick="removeRoomFromInhouseMaster()"
+            class="px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-300 text-rose-800 font-bold text-xs"
+          >
+            Set Kamar Jadi Vacant
+          </button>
+          <button
+            type="button"
+            onclick="saveInhouseGuestEdit()"
+            class="px-4 py-2.5 rounded-xl bg-[#0b3d7a] hover:bg-[#082c59] text-white font-extrabold text-xs shadow"
+          >
+            Simpan Perubahan Guest In-House
+          </button>
+        </div>
+      </div>
+
+      <!-- Check-In Logs for Selected Room (Antisipasi salah klik Pax, e.g. actual 2 tapi salah klik 3, atau kunci merah dibuka lagi) -->
+      <div class="border-t border-slate-200 pt-3.5 space-y-2">
+        <div class="flex items-center justify-between">
+          <h4 class="text-xs font-black uppercase tracking-wider text-[#082f60]">
+            Transaksi Check-In Kamar Ini (Koreksi Salah Input Pax / Buka Kunci)
+          </h4>
+          <span id="ihEditorRoomStatusBadge" class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700">0 / 2 Pax</span>
+        </div>
+        <div id="ihEditorRoomLogsList" class="space-y-2 max-h-48 overflow-y-auto">
+          <div class="text-xs text-slate-400 py-3 text-center">Belum ada transaksi check-in untuk kamar ini.</div>
+        </div>
+      </div>
+
+      <div class="flex justify-end pt-2 border-t border-slate-100">
+        <button type="button" onclick="closeInhouseEditorModal()" class="px-4 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold text-xs">
+          Tutup
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Quick Edit Check-In Log Pax -->
+  <div id="editLogPaxModal" class="hidden fixed inset-0 bg-slate-950/75 backdrop-blur-xs flex items-center justify-center p-4 z-50 no-print">
+    <div class="bg-white text-slate-900 border border-slate-200 rounded-2xl max-w-sm w-full p-5 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
+        <h3 class="text-base font-black text-[#082f60]">Koreksi Jumlah Pax Check-In</h3>
+        <button type="button" onclick="closeEditCheckinLogModal()" class="text-slate-400 hover:text-slate-700 text-sm font-bold px-2">✕</button>
+      </div>
+      <div id="editLogSummaryLabel" class="text-xs font-semibold text-slate-600 bg-slate-50 border border-slate-200 rounded-xl p-3"></div>
+      <input type="hidden" id="editLogIdInput" />
+      <div class="space-y-3 text-xs">
+        <div>
+          <label class="block font-extrabold text-slate-700 mb-1">Actual Guests Entering (Pax Benar, Maks. 2 Pax/Kamar)</label>
+          <input type="number" id="editLogPaxInput" min="1" max="2" value="1" class="w-full bg-white border-2 border-[#0b3d7a] rounded-xl px-3 py-2 text-base font-black text-[#082f60]" />
+        </div>
+        <div>
+          <label class="block font-extrabold text-slate-700 mb-1">Greeter Note</label>
+          <input type="text" id="editLogNoteInput" placeholder="Catatan koreksi (opsional)..." class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-900" />
+        </div>
+      </div>
+      <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-100">
+        <button type="button" onclick="deleteCurrentEditedLog()" class="px-3 py-2 rounded-xl bg-rose-100 hover:bg-rose-200 text-rose-800 font-bold text-xs">
+          Hapus Log Ini
+        </button>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="closeEditCheckinLogModal()" class="px-3.5 py-2 rounded-xl bg-slate-200 text-slate-800 font-semibold text-xs">Batal</button>
+          <button type="button" onclick="saveEditedCheckinLog()" class="px-4 py-2 rounded-xl bg-[#0b3d7a] hover:bg-[#082c59] text-white font-extrabold text-xs shadow">
+            Simpan Koreksi
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Toast -->
   <div id="toast" class="hidden fixed bottom-5 left-4 right-4 sm:left-auto sm:right-5 z-50 px-4 py-3 rounded-xl text-xs sm:text-sm font-bold shadow-xl border text-center sm:text-left no-print"></div>
 
@@ -856,6 +1023,7 @@
     const DEFAULT_SUPABASE_URL = "https://hupvhnvztvzqbdhuukpt.supabase.co";
     const DEFAULT_SUPABASE_KEY = "sb_publishable_AvLLrrZ0-7F2_AXjC1LQhg_H_bolEmB";
     const AUTO_TAP_COOLDOWN_MS = 2000;
+    const MAX_PAX_PER_ROOM = 2;
 
     // Official 200-Room Catalog of Platinum Hotel & Convention Hall Balikpapan (from Room Type.xlsx)
     const HOTEL_ROOM_CATALOG = {
@@ -1070,7 +1238,7 @@
         realtimeChannel = sb
           .channel("phb-breakfast-realtime")
           .on("postgres_changes", { event: "*", schema: "public", table: "bf_inhouse_master" }, () => refreshAll())
-          .on("postgres_changes", { event: "*", schema: "public", table: "bf_card_bindings" }, () => refreshAll())
+          .on("postgres_changes", { event: "*", schema: "public", table: "bf_card_bindings" }, () => { refreshAll(); syncVoiceSettingsFromCloud(); })
           .on("postgres_changes", { event: "*", schema: "public", table: "bf_checkin_logs" }, () => refreshAll())
           .subscribe();
       } catch (_) {}
@@ -1110,9 +1278,11 @@
       const clrOpen = !document.getElementById("clearDateModal").classList.contains("hidden");
       const recOpen = !document.getElementById("reconcileModal").classList.contains("hidden");
       const voiceOpen = !document.getElementById("voiceModal").classList.contains("hidden");
+      const ihEditorOpen = !document.getElementById("inhouseEditorModal").classList.contains("hidden");
+      const editLogOpen = !document.getElementById("editLogPaxModal").classList.contains("hidden");
       const pairingOpen = !document.getElementById("pairingBox").classList.contains("hidden");
       const activeTag = document.activeElement?.tagName;
-      if (!cfgOpen && !clrOpen && !recOpen && !voiceOpen && !pairingOpen && activeTag !== "INPUT" && activeTag !== "SELECT") {
+      if (!cfgOpen && !clrOpen && !recOpen && !voiceOpen && !ihEditorOpen && !editLogOpen && !pairingOpen && activeTag !== "INPUT" && activeTag !== "SELECT") {
         document.getElementById("rfidInput")?.focus();
       }
     }
@@ -1231,7 +1401,7 @@
       const mRow = masterList.find(m => String(m.room_number) === rmStr) || null;
       const cRow = cardBindings.find(c => String(c.room_number) === rmStr) || null;
       const breakdown = getRoomCheckinBreakdown(rmStr);
-      const entitledPax = mRow ? Number(mRow.entitled_pax || 0) : 0;
+      const rawEntitledPax = mRow ? Number(mRow.entitled_pax || 0) : 0;
       const mealPlan = mRow ? String(mRow.meal_plan || "RO").toUpperCase() : "VACANT";
       const catalogType = getCatalogRoomType(rmStr);
       const rawRoomType = (mRow && mRow.room_type ? String(mRow.room_type).toUpperCase() : "") || catalogType;
@@ -1239,8 +1409,12 @@
       const checkInDate = mRow && mRow.check_in_date ? formatStayDate(mRow.check_in_date) : "-";
       const checkOutDate = mRow && mRow.check_out_date ? formatStayDate(mRow.check_out_date) : "-";
       const isOccupied = !!mRow;
-      const isRoomOnly = isOccupied && (mealPlan === "RO" || entitledPax <= 0);
-      const remainingPax = isRoomOnly ? 0 : Math.max(0, entitledPax - breakdown.entitled_consumed);
+      const isRoomOnly = isOccupied && (mealPlan === "RO" || rawEntitledPax <= 0);
+      // Cap room entitlement at 2 pax maximum per room; lock room completely once 2 total pax have entered
+      const entitledPax = isRoomOnly ? 0 : Math.min(MAX_PAX_PER_ROOM, rawEntitledPax);
+      const isLockedFull = breakdown.total_entered >= MAX_PAX_PER_ROOM;
+      const remainingRoomCap = Math.max(0, MAX_PAX_PER_ROOM - breakdown.total_entered);
+      const remainingPax = (isRoomOnly || isLockedFull) ? 0 : Math.max(0, Math.min(remainingRoomCap, entitledPax - breakdown.entitled_consumed));
 
       return {
         room_number: rmStr,
@@ -1256,6 +1430,8 @@
         extra_pax: breakdown.extra_pax,
         room_only_pax: breakdown.room_only_pax,
         remaining_pax: remainingPax,
+        remaining_room_cap: remainingRoomCap,
+        is_locked_full: isLockedFull,
         meal_plan: mealPlan,
         is_occupied: isOccupied,
         is_room_only: isRoomOnly,
@@ -1377,40 +1553,48 @@
       grid.innerHTML = filtered.map(vm => {
         let boxStyle = "bg-slate-50/80 border-slate-300 text-slate-600 hover:border-[#0b3d7a]";
         let paxBadge = `<span class="text-[11px] font-semibold text-slate-400">Vacant</span>`;
+        let typeBadgeStyle = "bg-white/95 border-slate-200 text-slate-700";
+        let planLabelStyle = "text-slate-500";
 
-        if (vm.is_occupied) {
+        if (vm.is_locked_full) {
+          boxStyle = "bg-red-600 border-red-800 text-white cursor-not-allowed opacity-95";
+          paxBadge = `<span class="text-[10px] sm:text-[11px] font-black text-white">🔒 FULL (${vm.used_pax}/2)</span>`;
+          typeBadgeStyle = "bg-red-800/80 border-red-400/50 text-white";
+          planLabelStyle = "text-red-100";
+        } else if (vm.is_occupied) {
           if (vm.is_room_only) {
-            boxStyle = "bg-rose-50 border-rose-400 text-rose-950 hover:border-rose-600";
+            boxStyle = "bg-amber-50 border-amber-400 text-amber-950 hover:border-amber-600";
             paxBadge = vm.room_only_pax > 0
-              ? `<span class="text-[11px] font-extrabold text-rose-700">RO (${vm.room_only_pax} Pax)</span>`
-              : `<span class="text-[11px] font-extrabold text-rose-700">${escapeHtml(vm.meal_plan)} • 0 Pax</span>`;
+              ? `<span class="text-[11px] font-extrabold text-amber-800">RO (${vm.room_only_pax}/2 Pax)</span>`
+              : `<span class="text-[11px] font-extrabold text-amber-800">${escapeHtml(vm.meal_plan)} • 0 Pax</span>`;
+            planLabelStyle = "text-amber-700";
           } else if (vm.remaining_pax > 0) {
             boxStyle = "bg-emerald-50 border-emerald-500 text-slate-900 hover:border-emerald-700";
             paxBadge = `<span class="text-[11px] font-extrabold text-emerald-700">Bal: ${vm.remaining_pax}/${vm.entitled_pax}</span>`;
           } else {
             boxStyle = "bg-sky-100/90 border-[#0b3d7a] text-[#072a57] hover:border-[#051e3e]";
-            const extraTag = vm.extra_pax > 0 ? ` +${vm.extra_pax}X` : "";
-            paxBadge = `<span class="text-[11px] font-extrabold text-[#072a57]">✓ Done (${vm.entitled_consumed}/${vm.entitled_pax}${extraTag})</span>`;
+            paxBadge = `<span class="text-[11px] font-extrabold text-[#072a57]">✓ ${vm.used_pax}/2 Used</span>`;
           }
         }
 
-        const isSelected = selectedRoom && selectedRoom.room_number === vm.room_number;
+        const isSelected = !vm.is_locked_full && selectedRoom && selectedRoom.room_number === vm.room_number;
         const ringClass = isSelected ? "ring-2 ring-[#0b3d7a] scale-[1.02] shadow-md" : "shadow-xs";
 
         return `
           <button
             type="button"
+            ${vm.is_locked_full ? 'aria-disabled="true" title="Room locked: maximum 2 pax already checked in"' : ""}
             onclick="onClickRoomBox('${escapeHtml(vm.room_number)}')"
             class="text-left rounded-xl border p-1.5 sm:p-2 transition ${boxStyle} ${ringClass} flex flex-col justify-between min-h-[72px] sm:min-h-[84px]"
           >
             <div class="flex items-center justify-between gap-0.5">
               <span class="text-xs sm:text-sm font-black tracking-tight leading-none">${escapeHtml(vm.room_number)}</span>
-              <span class="text-[8px] sm:text-[9px] px-1 py-0.5 rounded bg-white/95 border border-slate-200 font-bold text-slate-700 leading-none">${escapeHtml(vm.raw_room_type)}</span>
+              <span class="text-[8px] sm:text-[9px] px-1 py-0.5 rounded border font-bold leading-none ${typeBadgeStyle}">${escapeHtml(vm.raw_room_type)}</span>
             </div>
-            <div class="text-[10px] sm:text-[11px] truncate opacity-95 my-0.5 font-bold leading-tight" title="${escapeHtml(vm.guest_name)}">${escapeHtml(vm.is_occupied ? vm.guest_name : "Vacant")}</div>
+            <div class="text-[10px] sm:text-[11px] truncate opacity-95 my-0.5 font-bold leading-tight" title="${escapeHtml(vm.guest_name)}">${escapeHtml(vm.is_occupied || vm.is_locked_full ? vm.guest_name : "Vacant")}</div>
             <div class="flex items-center justify-between gap-0.5 leading-none">
               <span class="truncate">${paxBadge}</span>
-              ${vm.is_occupied ? `<span class="text-[8px] sm:text-[9px] font-bold text-slate-500 shrink-0">${escapeHtml(vm.meal_plan)}</span>` : ""}
+              ${vm.is_occupied ? `<span class="text-[8px] sm:text-[9px] font-bold shrink-0 ${planLabelStyle}">${escapeHtml(vm.meal_plan)}</span>` : ""}
             </div>
           </button>
         `;
@@ -1425,6 +1609,9 @@
       engine: "auto"
     };
 
+    const CLOUD_VOICE_DATE = "9999-12-31";
+    const CLOUD_VOICE_UID = "PHB_VOICE_CONFIG";
+
     function getVoiceSettings() {
       try {
         const raw = localStorage.getItem("phb_voice_settings");
@@ -1433,6 +1620,31 @@
         }
       } catch (_) {}
       return { ...DEFAULT_VOICE_SETTINGS };
+    }
+
+    async function syncVoiceSettingsFromCloud() {
+      if (!sb) return;
+      try {
+        const { data, error } = await sb
+          .from("bf_card_bindings")
+          .select("guest_name")
+          .eq("breakfast_date", CLOUD_VOICE_DATE)
+          .eq("card_uid", CLOUD_VOICE_UID)
+          .maybeSingle();
+        if (!error && data && data.guest_name) {
+          const parsed = JSON.parse(data.guest_name);
+          const merged = { ...DEFAULT_VOICE_SETTINGS, ...parsed };
+          localStorage.setItem("phb_voice_settings", JSON.stringify(merged));
+          if (!document.getElementById("voiceModal").classList.contains("hidden")) {
+            document.getElementById("voiceEnabledToggle").checked = merged.enabled !== false;
+            document.getElementById("voiceLangSelect").value = merged.lang || "id-ID";
+            document.getElementById("voiceGenderSelect").value = merged.gender || "female_elegant";
+            document.getElementById("voiceSpeedSelect").value = merged.speed || "medium";
+            document.getElementById("voiceEngineSelect").value = merged.engine || "auto";
+            onVoiceSettingsPreviewChange();
+          }
+        }
+      } catch (_) {}
     }
 
     function populateVoiceEngineDropdown() {
@@ -1467,7 +1679,7 @@
       if (!show) focusRfidInput();
     }
 
-    function saveVoiceSettings() {
+    async function saveVoiceSettings() {
       const cfg = {
         enabled: document.getElementById("voiceEnabledToggle").checked,
         lang: document.getElementById("voiceLangSelect").value,
@@ -1477,6 +1689,20 @@
       };
       localStorage.setItem("phb_voice_settings", JSON.stringify(cfg));
       toggleVoiceModal(false);
+
+      if (sb) {
+        try {
+          await sb.from("bf_card_bindings").upsert({
+            breakfast_date: CLOUD_VOICE_DATE,
+            card_uid: CLOUD_VOICE_UID,
+            room_number: "SYS",
+            guest_name: JSON.stringify(cfg),
+            updated_at: new Date().toISOString()
+          }, { onConflict: "breakfast_date,card_uid" });
+          showToast("Voice & Tone settings saved & synced to all tabs/devices.", "success");
+          return;
+        } catch (_) {}
+      }
       showToast("Voice & Tone settings saved.", "success");
     }
 
@@ -1653,9 +1879,13 @@
       }
     }
 
-    // Silent when clicking room tiles — only opens the floating check-in sheet
+    // Silent when clicking room tiles — locked rooms (2 pax full) cannot be opened again
     function onClickRoomBox(roomNumber) {
       const vm = buildRoomViewModel(roomNumber);
+      if (vm.is_locked_full) {
+        showToast(`Room ${vm.room_number} sudah penuh (${vm.used_pax}/${MAX_PAX_PER_ROOM} Pax) dan terkunci.`, "error");
+        return;
+      }
       renderSelectedRoomPanel(vm, true);
       renderRoomMatrix();
     }
@@ -1666,7 +1896,9 @@
 
       const panel = document.getElementById("selectedRoomPanel");
       const backdrop = document.getElementById("selectedRoomBackdrop");
-      const defaultPax = vm.is_occupied ? (vm.remaining_pax > 0 ? vm.remaining_pax : 1) : 1;
+      const maxAllowedNow = Math.max(1, vm.remaining_room_cap || MAX_PAX_PER_ROOM);
+      const rawDefaultPax = vm.is_occupied ? (vm.remaining_pax > 0 ? vm.remaining_pax : 1) : 1;
+      const defaultPax = Math.min(maxAllowedNow, rawDefaultPax);
 
       if (openSheet) {
         if (backdrop) backdrop.classList.remove("hidden");
@@ -1697,6 +1929,7 @@
                 </div>
               ` : ""}
             </div>
+            <button type="button" onclick="openInhouseEditorModal('${escapeHtml(vm.room_number)}')" title="Edit Guest In-House & Pax" class="px-2.5 py-1.5 rounded-xl bg-amber-100 hover:bg-amber-200 border border-amber-300 text-amber-950 font-extrabold text-[10px] sm:text-xs">Edit In-House</button>
             <button type="button" onclick="closeQuickRoomSheet()" title="Close Panel" class="sm:hidden w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-black text-xs flex items-center justify-center">✕</button>
           </div>
         </div>
@@ -1734,8 +1967,8 @@
 
         <div class="mt-2.5 grid grid-cols-12 gap-2 items-end">
           <div class="col-span-4 sm:col-span-3">
-            <label class="block text-[10px] font-bold text-slate-600 mb-0.5">Pax</label>
-            <input type="number" id="paxInput" min="1" max="20" value="${defaultPax}" onkeydown="if(event.key==='Enter'){event.preventDefault();submitCheckin();}" class="w-full bg-white border border-slate-300 rounded-xl px-2.5 py-2 text-base font-extrabold text-slate-900 min-h-[42px]" />
+            <label class="block text-[10px] font-bold text-slate-600 mb-0.5">Pax (Max ${maxAllowedNow})</label>
+            <input type="number" id="paxInput" min="1" max="${maxAllowedNow}" value="${defaultPax}" onkeydown="if(event.key==='Enter'){event.preventDefault();submitCheckin();}" class="w-full bg-white border border-slate-300 rounded-xl px-2.5 py-2 text-base font-extrabold text-slate-900 min-h-[42px]" />
           </div>
           <div class="col-span-8 sm:col-span-4">
             <label class="block text-[10px] font-bold text-slate-600 mb-0.5">Note</label>
@@ -1767,12 +2000,15 @@
       document.getElementById("monitorPaxInfo").classList.remove("hidden");
 
       const badge = document.getElementById("monitorBadge");
-      if (!vm.is_occupied || vm.is_room_only) {
-        badge.className = "inline-block px-4 py-1.5 rounded-full text-xs md:text-sm font-bold bg-rose-700 text-white mb-6";
+      if (vm.is_locked_full) {
+        badge.className = "inline-block px-4 py-1.5 rounded-full text-xs md:text-sm font-bold bg-red-600 text-white mb-6";
+        badge.textContent = "ROOM LOCKED — MAXIMUM 2 PAX BREAKFAST QUOTA REACHED";
+      } else if (!vm.is_occupied || vm.is_room_only) {
+        badge.className = "inline-block px-4 py-1.5 rounded-full text-xs md:text-sm font-bold bg-amber-600 text-white mb-6";
         badge.textContent = "ROOM ONLY / WALK-IN — PLEASE CONFIRM WITH CASHIER";
       } else if (vm.remaining_pax <= 0 && vm.entitled_consumed > 0) {
-        badge.className = "inline-block px-4 py-1.5 rounded-full text-xs md:text-sm font-bold bg-amber-600 text-white mb-6";
-        badge.textContent = "ENTITLED BREAKFAST QUOTA FULLY USED TODAY";
+        badge.className = "inline-block px-4 py-1.5 rounded-full text-xs md:text-sm font-bold bg-sky-700 text-white mb-6";
+        badge.textContent = "ENTITLED BREAKFAST QUOTA USED";
       } else {
         badge.className = "inline-block px-4 py-1.5 rounded-full text-xs md:text-sm font-bold bg-emerald-700 text-white mb-6";
         badge.textContent = "BREAKFAST VERIFIED — WELCOME & ENJOY";
@@ -1803,6 +2039,10 @@
       const bound = cardBindings.find(c => String(c.card_uid).toUpperCase() === uid);
       if (bound) {
         const vm = buildRoomViewModel(bound.room_number);
+        if (vm.is_locked_full) {
+          showToast(`Room ${vm.room_number} sudah penuh (${vm.used_pax}/${MAX_PAX_PER_ROOM} Pax) dan terkunci.`, "error");
+          return;
+        }
         if (vm.is_occupied && vm.guest_name.trim().toLowerCase() === String(bound.guest_name).trim().toLowerCase()) {
           renderSelectedRoomPanel(vm, true);
           renderRoomMatrix();
@@ -1861,7 +2101,20 @@
 
     async function submitCheckin() {
       if (!selectedRoom || !sb) return;
+      const latestVm = buildRoomViewModel(selectedRoom.room_number);
+      if (latestVm.is_locked_full) {
+        closeQuickRoomSheet();
+        return showToast(`Room ${selectedRoom.room_number} sudah penuh (${latestVm.used_pax}/${MAX_PAX_PER_ROOM} Pax) dan terkunci.`, "error");
+      }
+
       const paxEntered = Math.max(1, parseInt(document.getElementById("paxInput").value || "1", 10));
+      if (latestVm.used_pax + paxEntered > MAX_PAX_PER_ROOM) {
+        return showToast(
+          `Jatah maksimal per kamar adalah ${MAX_PAX_PER_ROOM} Pax. Sisa kuota kamar ${selectedRoom.room_number}: ${latestVm.remaining_room_cap} Pax.`,
+          "error"
+        );
+      }
+
       const note = (document.getElementById("noteInput").value || "").trim();
       const bDate = getDateVal();
 
@@ -1941,6 +2194,8 @@
         showToast(`Room ${selectedRoom.room_number}: ${paxEntered} Pax checked in successfully.`, "success");
       }
 
+      const justLocked = (latestVm.used_pax + paxEntered) >= MAX_PAX_PER_ROOM;
+      if (justLocked) selectedRoom = null;
       closeQuickRoomSheet();
       await refreshAll();
       focusRfidInput();
@@ -1977,17 +2232,35 @@
         }
 
         return `
-          <div class="rounded-xl bg-slate-50 border border-slate-200 px-3.5 py-2.5 flex items-center justify-between gap-2">
-            <div class="min-w-0">
+          <div class="rounded-xl bg-slate-50 border border-slate-200 px-3.5 py-2.5 flex flex-wrap sm:flex-nowrap items-center justify-between gap-2">
+            <div class="min-w-0 flex-1">
               <div class="truncate">
                 <span class="font-extrabold text-xs text-[#082f60]">Room ${escapeHtml(l.room_number)}</span>
                 <span class="text-xs font-semibold text-slate-800 ml-1.5">${escapeHtml(l.guest_name)}</span>
               </div>
               <div class="text-[10px] text-slate-500 mt-0.5">${timeStr} WITA • ${escapeHtml(l.status)}${l.greeter_note ? " • " + escapeHtml(l.greeter_note) : ""}</div>
             </div>
-            <span class="shrink-0 text-[11px] font-extrabold px-2.5 py-0.5 rounded-full border ${badgeClass}">
-              ${badgeText}
-            </span>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <span class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full border ${badgeClass}">
+                ${badgeText}
+              </span>
+              <button
+                type="button"
+                onclick="openEditCheckinLogModal('${escapeHtml(String(l.id))}')"
+                title="Koreksi / Edit jumlah Pax transaksi ini"
+                class="px-2.5 py-1 rounded-lg bg-amber-100 hover:bg-amber-200 border border-amber-300 text-[11px] font-extrabold text-amber-950 transition"
+              >
+                Edit Pax
+              </button>
+              <button
+                type="button"
+                onclick="deleteCheckinLogEntry('${escapeHtml(String(l.id))}')"
+                title="Hapus transaksi salah input (buka kunci kamar jika penuh)"
+                class="px-2 py-1 rounded-lg bg-rose-100 hover:bg-rose-200 border border-rose-300 text-[11px] font-extrabold text-rose-800 transition"
+              >
+                Hapus
+              </button>
+            </div>
           </div>
         `;
       }).join("");
@@ -2035,11 +2308,13 @@
       }
 
       box.innerHTML = matches.slice(0, 12).map(vm => {
-        const statusLabel = !vm.is_occupied
-          ? `<span class="text-[10px] font-bold text-slate-400">Vacant</span>`
-          : vm.is_room_only
-            ? `<span class="text-[10px] font-extrabold text-rose-700">${escapeHtml(vm.meal_plan)} • 0 Pax</span>`
-            : `<span class="text-[10px] font-extrabold text-emerald-700">Bal: ${vm.remaining_pax}/${vm.entitled_pax}</span>`;
+        const statusLabel = vm.is_locked_full
+          ? `<span class="text-[10px] px-2 py-0.5 rounded-full bg-red-600 text-white font-extrabold">🔒 FULL (${vm.used_pax}/2)</span>`
+          : !vm.is_occupied
+            ? `<span class="text-[10px] font-bold text-slate-400">Vacant</span>`
+            : vm.is_room_only
+              ? `<span class="text-[10px] font-extrabold text-amber-700">${escapeHtml(vm.meal_plan)} • ${vm.room_only_pax}/2 Pax</span>`
+              : `<span class="text-[10px] font-extrabold text-emerald-700">Bal: ${vm.remaining_pax}/${vm.entitled_pax}</span>`;
 
         return `
           <button
@@ -2068,9 +2343,13 @@
     function selectSearchResultRoom(roomNumber) {
       closeSearchFloatingResults();
       const vm = buildRoomViewModel(roomNumber);
+      if (vm.is_locked_full) {
+        renderRoomMatrix();
+        showToast(`Room ${vm.room_number} sudah penuh (${vm.used_pax}/${MAX_PAX_PER_ROOM} Pax) dan terkunci.`, "error");
+        return;
+      }
       renderSelectedRoomPanel(vm, true);
       renderRoomMatrix();
-      speakRoomStatus(vm);
     }
 
     function triggerSearchEnter() {
@@ -2110,6 +2389,280 @@
       renderTabs();
       renderRoomMatrix();
       showToast("Room matrix filter reset.", "info");
+    }
+
+    // ==================== GUEST IN-HOUSE EDITOR & PAX CORRECTION ====================
+    function populateInhouseEditorSelect(filterText = "", targetRoom = null) {
+      const sel = document.getElementById("ihEditorRoomSelect");
+      if (!sel) return;
+      const q = String(filterText || "").trim().toLowerCase();
+      const allRooms = getAllKnownRoomNumbers();
+      const matched = allRooms.filter(rm => {
+        if (!q) return true;
+        const vm = buildRoomViewModel(rm);
+        return (
+          rm.toLowerCase().includes(q) ||
+          vm.guest_name.toLowerCase().includes(q) ||
+          vm.company_name.toLowerCase().includes(q)
+        );
+      });
+
+      const listToUse = matched.length ? matched : allRooms;
+      sel.innerHTML = listToUse.map(rm => {
+        const vm = buildRoomViewModel(rm);
+        const lockTag = vm.is_locked_full ? " [LOCKED 2/2]" : vm.is_occupied ? ` [${vm.used_pax}/${vm.entitled_pax} Pax]` : " [Vacant]";
+        return `<option value="${escapeHtml(rm)}">Room ${escapeHtml(rm)} (${escapeHtml(vm.raw_room_type)}) — ${escapeHtml(vm.guest_name)}${lockTag}</option>`;
+      }).join("");
+
+      if (targetRoom && listToUse.includes(String(targetRoom))) {
+        sel.value = String(targetRoom);
+      } else if (sel.options.length > 0) {
+        sel.selectedIndex = 0;
+      }
+      if (sel.value) {
+        loadInhouseRoomIntoEditor(sel.value);
+      }
+    }
+
+    function openInhouseEditorModal(preselectRoom = null) {
+      if (!sb) return showToast("Please configure Supabase connection first.", "error");
+      const defaultRoom = preselectRoom || (selectedRoom ? selectedRoom.room_number : getAllKnownRoomNumbers()[0]);
+      document.getElementById("ihEditorSearchRoom").value = "";
+      document.getElementById("inhouseEditorModal").classList.remove("hidden");
+      populateInhouseEditorSelect("", defaultRoom);
+    }
+
+    function closeInhouseEditorModal() {
+      document.getElementById("inhouseEditorModal").classList.add("hidden");
+      focusRfidInput();
+    }
+
+    function onInhouseEditorRoomSearch() {
+      const q = document.getElementById("ihEditorSearchRoom").value;
+      populateInhouseEditorSelect(q, null);
+    }
+
+    function loadInhouseRoomIntoEditor(roomNumber) {
+      const vm = buildRoomViewModel(roomNumber);
+      document.getElementById("ihEditGuestName").value = vm.is_occupied ? vm.guest_name : "";
+      document.getElementById("ihEditEntitledPax").value = String(Math.min(MAX_PAX_PER_ROOM, vm.entitled_pax || 0));
+      document.getElementById("ihEditMealPlan").value = vm.is_occupied ? (vm.meal_plan || "RB") : "RB";
+      document.getElementById("ihEditCompany").value = vm.company_name !== "-" ? vm.company_name : "";
+      document.getElementById("ihEditRoomType").value = vm.raw_room_type || getCatalogRoomType(roomNumber);
+      document.getElementById("ihEditCheckIn").value = vm.check_in_date !== "-" ? vm.check_in_date : "";
+      document.getElementById("ihEditCheckOut").value = vm.check_out_date !== "-" ? vm.check_out_date : "";
+
+      const statusBadge = document.getElementById("ihEditorRoomStatusBadge");
+      if (vm.is_locked_full) {
+        statusBadge.className = "text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-red-600 text-white";
+        statusBadge.textContent = `LOCKED FULL (${vm.used_pax}/${MAX_PAX_PER_ROOM} Pax)`;
+      } else {
+        statusBadge.className = "text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800";
+        statusBadge.textContent = `Masuk: ${vm.used_pax}/${MAX_PAX_PER_ROOM} Pax`;
+      }
+
+      const roomLogs = checkinLogs.filter(l => String(l.room_number) === String(roomNumber));
+      const listEl = document.getElementById("ihEditorRoomLogsList");
+      if (!roomLogs.length) {
+        listEl.innerHTML = `<div class="text-xs text-slate-400 py-3 text-center">Belum ada transaksi check-in untuk Room ${escapeHtml(roomNumber)}.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = roomLogs.map(l => {
+        const witaObj = getWitaDateObj(new Date(l.checkin_at));
+        const timeStr = `${String(witaObj.getUTCHours()).padStart(2, "0")}:${String(witaObj.getUTCMinutes()).padStart(2, "0")}`;
+        return `
+          <div class="rounded-xl bg-slate-50 border border-slate-200 px-3 py-2 flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="text-xs font-extrabold text-[#082f60] truncate">${escapeHtml(l.guest_name)} • ${Number(l.pax_entered || 0)} Pax</div>
+              <div class="text-[10px] text-slate-500">${timeStr} WITA • ${escapeHtml(l.status)}${l.greeter_note ? " • " + escapeHtml(l.greeter_note) : ""}</div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button
+                type="button"
+                onclick="openEditCheckinLogModal('${escapeHtml(String(l.id))}')"
+                class="px-2.5 py-1 rounded-lg bg-amber-100 hover:bg-amber-200 border border-amber-300 text-[11px] font-extrabold text-amber-950"
+              >
+                Edit Pax
+              </button>
+              <button
+                type="button"
+                onclick="deleteCheckinLogEntry('${escapeHtml(String(l.id))}')"
+                class="px-2 py-1 rounded-lg bg-rose-100 hover:bg-rose-200 border border-rose-300 text-[11px] font-extrabold text-rose-800"
+              >
+                Hapus
+              </button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    async function saveInhouseGuestEdit() {
+      if (!sb) return;
+      const roomNum = document.getElementById("ihEditorRoomSelect").value;
+      if (!roomNum) return;
+      const bDate = getDateVal();
+
+      const guestName = (document.getElementById("ihEditGuestName").value || "").trim() || `Guest Room ${roomNum}`;
+      const mealPlan = (document.getElementById("ihEditMealPlan").value || "RB").toUpperCase();
+      let entitledPax = Math.min(MAX_PAX_PER_ROOM, Math.max(0, parseInt(document.getElementById("ihEditEntitledPax").value || "0", 10)));
+      if (mealPlan === "RO") entitledPax = 0;
+
+      const companyName = cleanReservationCompany(document.getElementById("ihEditCompany").value) || "-";
+      const roomType = (document.getElementById("ihEditRoomType").value || getCatalogRoomType(roomNum)).trim().toUpperCase();
+      const checkInDate = (document.getElementById("ihEditCheckIn").value || "-").trim() || "-";
+      const checkOutDate = (document.getElementById("ihEditCheckOut").value || "-").trim() || "-";
+
+      const { error } = await sb.from("bf_inhouse_master").upsert({
+        breakfast_date: bDate,
+        room_number: roomNum,
+        guest_name: guestName,
+        entitled_pax: entitledPax,
+        meal_plan: mealPlan,
+        room_type: roomType,
+        company_name: companyName,
+        check_in_date: checkInDate,
+        check_out_date: checkOutDate,
+        updated_at: new Date().toISOString()
+      }, { onConflict: "breakfast_date,room_number" });
+
+      if (error) return showToast("Gagal menyimpan perubahan tamu: " + error.message, "error");
+
+      await refreshAll();
+      populateInhouseEditorSelect(document.getElementById("ihEditorSearchRoom").value, roomNum);
+      showToast(`Data Guest In-House Room ${roomNum} berhasil diperbarui.`, "success");
+    }
+
+    async function removeRoomFromInhouseMaster() {
+      if (!sb) return;
+      const roomNum = document.getElementById("ihEditorRoomSelect").value;
+      if (!roomNum) return;
+      const bDate = getDateVal();
+
+      const { error } = await sb
+        .from("bf_inhouse_master")
+        .delete()
+        .eq("breakfast_date", bDate)
+        .eq("room_number", roomNum);
+
+      if (error) return showToast("Gagal mengosongkan kamar: " + error.message, "error");
+
+      if (selectedRoom && selectedRoom.room_number === roomNum) {
+        selectedRoom = null;
+        closeQuickRoomSheet();
+      }
+      await refreshAll();
+      populateInhouseEditorSelect(document.getElementById("ihEditorSearchRoom").value, roomNum);
+      showToast(`Room ${roomNum} dikembalikan menjadi Vacant.`, "success");
+    }
+
+    function openEditCheckinLogModal(logId) {
+      const logRow = checkinLogs.find(l => String(l.id) === String(logId));
+      if (!logRow) return showToast("Data transaksi tidak ditemukan.", "error");
+
+      const vm = buildRoomViewModel(logRow.room_number);
+      const otherLogsPax = Math.max(0, vm.used_pax - Number(logRow.pax_entered || 0));
+      const maxEditablePax = Math.max(1, MAX_PAX_PER_ROOM - otherLogsPax);
+
+      document.getElementById("editLogIdInput").value = String(logRow.id);
+      document.getElementById("editLogSummaryLabel").innerHTML =
+        `<b>Room ${escapeHtml(logRow.room_number)}</b> — ${escapeHtml(logRow.guest_name)}<br/><span class="text-[11px] text-slate-500">Pax tercatat sebelumnya: <b>${Number(logRow.pax_entered || 0)} Pax</b> (Maks. koreksi: ${maxEditablePax} Pax)</span>`;
+
+      const paxEl = document.getElementById("editLogPaxInput");
+      paxEl.max = String(maxEditablePax);
+      paxEl.value = String(Math.min(maxEditablePax, Math.max(1, Number(logRow.pax_entered || 1))));
+      document.getElementById("editLogNoteInput").value = logRow.greeter_note || "";
+
+      document.getElementById("editLogPaxModal").classList.remove("hidden");
+      setTimeout(() => {
+        paxEl.focus();
+        paxEl.select();
+      }, 60);
+    }
+
+    function closeEditCheckinLogModal() {
+      document.getElementById("editLogPaxModal").classList.add("hidden");
+    }
+
+    async function saveEditedCheckinLog() {
+      if (!sb) return;
+      const logId = document.getElementById("editLogIdInput").value;
+      const logRow = checkinLogs.find(l => String(l.id) === String(logId));
+      if (!logRow) return;
+
+      const vm = buildRoomViewModel(logRow.room_number);
+      const otherLogsPax = Math.max(0, vm.used_pax - Number(logRow.pax_entered || 0));
+      const newPax = Math.max(1, parseInt(document.getElementById("editLogPaxInput").value || "1", 10));
+
+      if (otherLogsPax + newPax > MAX_PAX_PER_ROOM) {
+        return showToast(`Total Pax kamar ${logRow.room_number} tidak boleh melebihi ${MAX_PAX_PER_ROOM} Pax.`, "error");
+      }
+
+      const newNote = (document.getElementById("editLogNoteInput").value || "").trim();
+      const entitled = Math.min(MAX_PAX_PER_ROOM, Number(vm.entitled_pax || logRow.entitled_pax || 0));
+      const isRoomOnlyRoom = vm.is_room_only || logRow.status === "ROOM_ONLY" || logRow.status === "MANUAL_CHECK" || entitled <= 0;
+
+      let paxExtra = 0;
+      let paxRoomOnly = 0;
+      let status = "VALID";
+
+      if (isRoomOnlyRoom) {
+        paxRoomOnly = newPax;
+        paxExtra = 0;
+        status = vm.is_occupied ? "ROOM_ONLY" : "MANUAL_CHECK";
+      } else {
+        const otherEntitledConsumed = Math.max(0, vm.entitled_consumed - Math.max(0, Number(logRow.pax_entered || 0) - Number(logRow.pax_extra || 0) - Number(logRow.pax_room_only || 0)));
+        const remainingQuota = Math.max(0, entitled - otherEntitledConsumed);
+        paxExtra = Math.max(0, newPax - remainingQuota);
+        paxRoomOnly = 0;
+        status = paxExtra > 0 ? "EXTRA_PAX" : "VALID";
+      }
+
+      const updatePayload = {
+        pax_entered: newPax,
+        pax_extra: paxExtra,
+        pax_room_only: paxRoomOnly,
+        status,
+        greeter_note: newNote || null
+      };
+
+      let { error } = await sb.from("bf_checkin_logs").update(updatePayload).eq("id", logRow.id);
+      if (error && String(error.message || "").includes("pax_room_only")) {
+        delete updatePayload.pax_room_only;
+        const retry = await sb.from("bf_checkin_logs").update(updatePayload).eq("id", logRow.id);
+        error = retry.error;
+      }
+
+      if (error) return showToast("Gagal mengoreksi log check-in: " + error.message, "error");
+
+      closeEditCheckinLogModal();
+      await refreshAll();
+      if (!document.getElementById("inhouseEditorModal").classList.contains("hidden")) {
+        populateInhouseEditorSelect(document.getElementById("ihEditorSearchRoom").value, logRow.room_number);
+      }
+      showToast(`Transaksi Room ${logRow.room_number} dikoreksi menjadi ${newPax} Pax.`, "success");
+    }
+
+    async function deleteCheckinLogEntry(logId) {
+      if (!sb) return;
+      const logRow = checkinLogs.find(l => String(l.id) === String(logId));
+      if (!logRow) return;
+
+      const { error } = await sb.from("bf_checkin_logs").delete().eq("id", logRow.id);
+      if (error) return showToast("Gagal menghapus transaksi: " + error.message, "error");
+
+      closeEditCheckinLogModal();
+      await refreshAll();
+      if (!document.getElementById("inhouseEditorModal").classList.contains("hidden")) {
+        populateInhouseEditorSelect(document.getElementById("ihEditorSearchRoom").value, logRow.room_number);
+      }
+      showToast(`Transaksi Room ${logRow.room_number} dihapus. Kunci kamar diperbarui.`, "success");
+    }
+
+    function deleteCurrentEditedLog() {
+      const logId = document.getElementById("editLogIdInput").value;
+      if (logId) deleteCheckinLogEntry(logId);
     }
 
     // ==================== EXECUTIVE SUMMARY & RECONCILIATION ====================
@@ -3003,7 +3556,14 @@
     if (new URLSearchParams(window.location.search).get("mode") === "guest") {
       switchMode("guest");
     }
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden && sb) {
+        syncVoiceSettingsFromCloud();
+      }
+    });
+
     if (initSupabase()) {
+      syncVoiceSettingsFromCloud();
       refreshAll();
     } else {
       toggleConfigModal(true);
