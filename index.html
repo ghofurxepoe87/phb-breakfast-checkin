@@ -196,17 +196,29 @@
           <div class="flex items-center justify-between mb-1">
             <label class="block font-extrabold text-slate-700">Password</label>
             <button type="button" onclick="handleForgotPasswordEmail()" class="text-[11px] font-bold text-[#0b3d7a] hover:underline">
-              Lupa Password? (Reset via Email)
+              Forgot Password? (Reset via Email)
             </button>
           </div>
-          <input
-            type="password"
-            id="authPasswordInput"
-            required
-            autocomplete="current-password"
-            placeholder="Masukkan password akun Supabase..."
-            class="w-full bg-slate-50 border border-slate-300 focus:bg-white focus:border-[#0b3d7a] rounded-xl px-3.5 py-2.5 text-sm font-bold text-slate-900 min-h-[44px]"
-          />
+          <div class="relative flex items-center">
+            <input
+              type="password"
+              id="authPasswordInput"
+              required
+              autocomplete="current-password"
+              placeholder="Enter Supabase account password..."
+              class="w-full bg-slate-50 border border-slate-300 focus:bg-white focus:border-[#0b3d7a] rounded-xl pl-3.5 pr-11 py-2.5 text-sm font-bold text-slate-900 min-h-[44px]"
+            />
+            <button
+              type="button"
+              id="btnToggleLoginPassword"
+              onclick="togglePasswordVisibility('authPasswordInput', 'btnToggleLoginPassword')"
+              title="Show password"
+              aria-label="Show password"
+              class="absolute right-2.5 p-1.5 rounded-lg text-slate-500 hover:text-[#0b3d7a] hover:bg-slate-100 transition"
+            >
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
+          </div>
         </div>
 
         <button
@@ -221,7 +233,7 @@
       <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100 text-[11px] text-slate-500">
         <span>RLS Protected • Supabase Authenticated Only</span>
         <button type="button" onclick="handleForgotPasswordEmail()" class="font-bold text-[#0b3d7a] hover:underline">
-          Kirim Link Reset Password
+          Send Password Reset Link
         </button>
       </div>
     </div>
@@ -342,7 +354,7 @@
             onclick="openChangeCodeModal()"
             class="bg-amber-300/20 hover:bg-amber-300/30 border border-amber-200/40 text-amber-100 text-xs sm:text-sm font-bold px-3.5 py-2.5 rounded-xl transition min-h-[42px]"
           >
-            Ganti Password
+            Change Password
           </button>
           <button
             type="button"
@@ -504,7 +516,7 @@
               oninput="onSearchInputChange()"
               onfocus="onSearchInputChange()"
               onkeydown="handleSearchKeydown(event)"
-              placeholder="Cari Nomor Kamar, Nama Tamu, Perusahaan..."
+              placeholder="Search Room Number, Guest Name, Company..."
               class="bg-white border-2 border-[#0b3d7a]/70 focus:border-[#0b3d7a] ring-2 ring-sky-100/70 rounded-2xl px-4 py-3 text-sm sm:text-base font-bold text-slate-900 placeholder:font-normal placeholder:text-slate-400 flex-1 min-w-0 focus:outline-none min-h-[52px] shadow-xs"
             />
             <button
@@ -521,7 +533,7 @@
               type="button"
               id="btnSearchEnter"
               onclick="triggerSearchEnter()"
-              title="Cari & buka kamar langsung (Enter)"
+              title="Search & open room immediately (Enter)"
               class="shrink-0 bg-[#0b3d7a] hover:bg-[#082c59] active:scale-95 text-white font-extrabold text-xs sm:text-sm px-4 sm:px-5 py-3 rounded-2xl transition shadow-sm min-h-[52px]"
             >
               Enter
@@ -946,7 +958,7 @@
 
       <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100">
         <button type="button" onclick="testVoiceAnnouncement()" class="px-3.5 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs shadow">
-          Test Suara Sekarang
+          Test Voice Now
         </button>
         <div class="flex items-center gap-2">
           <button type="button" onclick="toggleVoiceModal(false)" class="px-4 py-2.5 rounded-xl bg-slate-200 text-slate-800 font-semibold text-xs">Close</button>
@@ -970,17 +982,17 @@
       <!-- Room Selector / Quick Room Lookup -->
       <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 bg-slate-50 border border-slate-200 rounded-2xl p-3">
         <div class="sm:col-span-4">
-          <label class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-500 mb-1">Cari Nomor Kamar</label>
+          <label class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-500 mb-1">Search Room Number</label>
           <input
             type="text"
             id="ihEditorSearchRoom"
-            placeholder="Ketik misal: 505..."
+            placeholder="Type e.g. 505..."
             oninput="onInhouseEditorRoomSearch()"
             class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-sm font-bold text-[#082f60] min-h-[42px]"
           />
         </div>
         <div class="sm:col-span-8">
-          <label class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-500 mb-1">Pilih Kamar (Termasuk Kamar Merah / Full)</label>
+          <label class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-500 mb-1">Select Room (Including Locked / Full Rooms)</label>
           <select
             id="ihEditorRoomSelect"
             onchange="loadInhouseRoomIntoEditor(this.value)"
@@ -994,7 +1006,7 @@
         <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
           <div class="sm:col-span-6">
             <label class="block text-[11px] font-extrabold text-slate-700 mb-1">Guest Name (Nama Tamu)</label>
-            <input type="text" id="ihEditGuestName" placeholder="Nama lengkap tamu..." class="w-full bg-slate-50 border border-slate-300 focus:bg-white focus:border-[#0b3d7a] rounded-xl px-3 py-2 text-sm font-bold text-slate-900 min-h-[42px]" />
+            <input type="text" id="ihEditGuestName" placeholder="Full guest name..." class="w-full bg-slate-50 border border-slate-300 focus:bg-white focus:border-[#0b3d7a] rounded-xl px-3 py-2 text-sm font-bold text-slate-900 min-h-[42px]" />
           </div>
           <div class="sm:col-span-3">
             <label class="block text-[11px] font-extrabold text-slate-700 mb-1">Entitled Pax (Max 2)</label>
@@ -1019,7 +1031,7 @@
         <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
           <div class="sm:col-span-6">
             <label class="block text-[11px] font-extrabold text-slate-700 mb-1">Company / Travel Agent</label>
-            <input type="text" id="ihEditCompany" placeholder="Nama perusahaan / OTA..." class="w-full bg-slate-50 border border-slate-300 focus:bg-white focus:border-[#0b3d7a] rounded-xl px-3 py-2 text-xs font-semibold text-slate-900 min-h-[40px]" />
+            <input type="text" id="ihEditCompany" placeholder="Company / OTA name..." class="w-full bg-slate-50 border border-slate-300 focus:bg-white focus:border-[#0b3d7a] rounded-xl px-3 py-2 text-xs font-semibold text-slate-900 min-h-[40px]" />
           </div>
           <div class="sm:col-span-2">
             <label class="block text-[11px] font-extrabold text-slate-700 mb-1">Type</label>
@@ -1041,14 +1053,14 @@
             onclick="removeRoomFromInhouseMaster()"
             class="px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-300 text-rose-800 font-bold text-xs"
           >
-            Set Kamar Jadi Vacant
+            Set Room to Vacant
           </button>
           <button
             type="button"
             onclick="saveInhouseGuestEdit()"
             class="px-4 py-2.5 rounded-xl bg-[#0b3d7a] hover:bg-[#082c59] text-white font-extrabold text-xs shadow"
           >
-            Simpan Perubahan Guest In-House
+            Save Guest In-House Changes
           </button>
         </div>
       </div>
@@ -1057,18 +1069,18 @@
       <div class="border-t border-slate-200 pt-3.5 space-y-2">
         <div class="flex items-center justify-between">
           <h4 class="text-xs font-black uppercase tracking-wider text-[#082f60]">
-            Transaksi Check-In Kamar Ini (Koreksi Salah Input Pax / Buka Kunci)
+            Room Check-In Transactions (Correct Pax / Unlock Room)
           </h4>
           <span id="ihEditorRoomStatusBadge" class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700">0 / 2 Pax</span>
         </div>
         <div id="ihEditorRoomLogsList" class="space-y-2 max-h-48 overflow-y-auto">
-          <div class="text-xs text-slate-400 py-3 text-center">Belum ada transaksi check-in untuk kamar ini.</div>
+          <div class="text-xs text-slate-400 py-3 text-center">No check-in transactions for this room yet.</div>
         </div>
       </div>
 
       <div class="flex justify-end pt-2 border-t border-slate-100">
         <button type="button" onclick="closeInhouseEditorModal()" class="px-4 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold text-xs">
-          Tutup
+          Close
         </button>
       </div>
     </div>
@@ -1078,7 +1090,7 @@
   <div id="editLogPaxModal" class="hidden fixed inset-0 bg-slate-950/75 backdrop-blur-xs flex items-center justify-center p-4 z-50 no-print">
     <div class="bg-white text-slate-900 border border-slate-200 rounded-2xl max-w-sm w-full p-5 space-y-4 shadow-2xl">
       <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
-        <h3 class="text-base font-black text-[#082f60]">Koreksi Jumlah Pax Check-In</h3>
+        <h3 class="text-base font-black text-[#082f60]">Correct Check-In Pax Count</h3>
         <button type="button" onclick="closeEditCheckinLogModal()" class="text-slate-400 hover:text-slate-700 text-sm font-bold px-2">✕</button>
       </div>
       <div id="editLogSummaryLabel" class="text-xs font-semibold text-slate-600 bg-slate-50 border border-slate-200 rounded-xl p-3"></div>
@@ -1090,30 +1102,30 @@
         </div>
         <div>
           <label class="block font-extrabold text-slate-700 mb-1">Greeter Note</label>
-          <input type="text" id="editLogNoteInput" placeholder="Catatan koreksi (opsional)..." class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-900" />
+          <input type="text" id="editLogNoteInput" placeholder="Correction note (optional)..." class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-900" />
         </div>
       </div>
       <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-100">
         <button type="button" onclick="deleteCurrentEditedLog()" class="px-3 py-2 rounded-xl bg-rose-100 hover:bg-rose-200 text-rose-800 font-bold text-xs">
-          Hapus Log Ini
+          Delete Log
         </button>
         <div class="flex items-center gap-2">
-          <button type="button" onclick="closeEditCheckinLogModal()" class="px-3.5 py-2 rounded-xl bg-slate-200 text-slate-800 font-semibold text-xs">Batal</button>
+          <button type="button" onclick="closeEditCheckinLogModal()" class="px-3.5 py-2 rounded-xl bg-slate-200 text-slate-800 font-semibold text-xs">Cancel</button>
           <button type="button" onclick="saveEditedCheckinLog()" class="px-4 py-2 rounded-xl bg-[#0b3d7a] hover:bg-[#082c59] text-white font-extrabold text-xs shadow">
-            Simpan Koreksi
+            Save Correction
           </button>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- Modal Ganti Password Akun Supabase Auth -->
+  <!-- Modal Change Supabase Auth Account Password -->
   <div id="changeCodeModal" class="hidden fixed inset-0 bg-slate-950/75 backdrop-blur-xs flex items-center justify-center p-4 z-[85] no-print">
     <div class="bg-white text-slate-900 border border-slate-200 rounded-3xl max-w-md w-full p-5 sm:p-6 space-y-4 shadow-2xl">
       <div class="flex items-center justify-between border-b border-slate-100 pb-3">
         <div>
           <p class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Palladium Restaurant • Supabase Auth</p>
-          <h3 class="text-base sm:text-lg font-black text-[#082f60]">Ganti Password Akun Login</h3>
+          <h3 class="text-base sm:text-lg font-black text-[#082f60]">Change Login Password</h3>
         </div>
         <button type="button" onclick="closeChangeCodeModal()" class="text-slate-400 hover:text-slate-700 text-sm font-bold px-2">✕</button>
       </div>
@@ -1122,36 +1134,60 @@
 
       <div class="space-y-3 text-xs">
         <div>
-          <label class="block font-extrabold text-slate-700 mb-1">Password Baru (Minimal 6 Karakter)</label>
-          <input
-            type="password"
-            id="newAccessCodeInput"
-            autocomplete="new-password"
-            placeholder="Ketik password baru..."
-            class="w-full bg-white border-2 border-[#0b3d7a]/70 focus:border-[#0b3d7a] rounded-xl px-3 py-2 text-sm font-bold text-[#082f60] min-h-[42px]"
-          />
+          <label class="block font-extrabold text-slate-700 mb-1">New Password (Minimum 6 Characters)</label>
+          <div class="relative flex items-center">
+            <input
+              type="password"
+              id="newAccessCodeInput"
+              autocomplete="new-password"
+              placeholder="Enter new password..."
+              class="w-full bg-white border-2 border-[#0b3d7a]/70 focus:border-[#0b3d7a] rounded-xl pl-3 pr-11 py-2 text-sm font-bold text-[#082f60] min-h-[42px]"
+            />
+            <button
+              type="button"
+              id="btnToggleNewPassword"
+              onclick="togglePasswordVisibility('newAccessCodeInput', 'btnToggleNewPassword')"
+              title="Show password"
+              aria-label="Show password"
+              class="absolute right-2.5 p-1.5 rounded-lg text-slate-500 hover:text-[#0b3d7a] hover:bg-slate-100 transition"
+            >
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
+          </div>
         </div>
 
         <div>
-          <label class="block font-extrabold text-slate-700 mb-1">Konfirmasi Password Baru</label>
-          <input
-            type="password"
-            id="confirmAccessCodeInput"
-            autocomplete="new-password"
-            placeholder="Ulangi password baru..."
-            class="w-full bg-slate-50 border border-slate-300 focus:bg-white focus:border-[#0b3d7a] rounded-xl px-3 py-2 text-sm font-bold text-slate-900 min-h-[42px]"
-          />
+          <label class="block font-extrabold text-slate-700 mb-1">Confirm New Password</label>
+          <div class="relative flex items-center">
+            <input
+              type="password"
+              id="confirmAccessCodeInput"
+              autocomplete="new-password"
+              placeholder="Re-enter new password..."
+              class="w-full bg-slate-50 border border-slate-300 focus:bg-white focus:border-[#0b3d7a] rounded-xl pl-3 pr-11 py-2 text-sm font-bold text-slate-900 min-h-[42px]"
+            />
+            <button
+              type="button"
+              id="btnToggleConfirmPassword"
+              onclick="togglePasswordVisibility('confirmAccessCodeInput', 'btnToggleConfirmPassword')"
+              title="Show password"
+              aria-label="Show password"
+              class="absolute right-2.5 p-1.5 rounded-lg text-slate-500 hover:text-[#0b3d7a] hover:bg-slate-100 transition"
+            >
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
+          </div>
         </div>
 
         <div class="rounded-xl bg-sky-50 border border-sky-200 p-3 text-[11px] text-slate-700">
-          Perubahan ini langsung memperbarui password akun Anda di server <b>Supabase Authentication</b>. Jika lupa password saat belum login, gunakan tombol <b>Lupa Password? (Reset via Email)</b> pada layar login.
+          This immediately updates your account password on <b>Supabase Authentication</b>. If you forgot your password before signing in, use <b>Forgot Password? (Reset via Email)</b> on the login screen.
         </div>
       </div>
 
       <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
-        <button type="button" onclick="closeChangeCodeModal()" class="px-3.5 py-2 rounded-xl bg-slate-200 text-slate-800 font-semibold text-xs">Tutup</button>
+        <button type="button" onclick="closeChangeCodeModal()" class="px-3.5 py-2 rounded-xl bg-slate-200 text-slate-800 font-semibold text-xs">Close</button>
         <button type="button" id="btnSaveNewPassword" onclick="saveUpdatedAccessCode()" class="px-4 py-2 rounded-xl bg-[#0b3d7a] hover:bg-[#082c59] text-white font-extrabold text-xs shadow">
-          Simpan Password Baru
+          Save New Password
         </button>
       </div>
     </div>
@@ -1417,6 +1453,21 @@
       }
     }
 
+    function togglePasswordVisibility(inputId, btnId) {
+      const inp = document.getElementById(inputId);
+      const btn = document.getElementById(btnId);
+      if (!inp) return;
+      const show = inp.type === "password";
+      inp.type = show ? "text" : "password";
+      if (btn) {
+        btn.setAttribute("aria-label", show ? "Hide password" : "Show password");
+        btn.title = show ? "Hide password" : "Show password";
+        btn.innerHTML = show
+          ? '<svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>'
+          : '<svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>';
+      }
+    }
+
     function showChangeCodeMessage(msg, isError = false) {
       const box = document.getElementById("changeCodeMsgBox");
       if (!box) return;
@@ -1448,38 +1499,38 @@
 
     async function saveUpdatedAccessCode() {
       if (!sb || !currentAuthUser) {
-        return showChangeCodeMessage("Anda harus login terlebih dahulu untuk mengganti password.", true);
+        return showChangeCodeMessage("Please sign in first to change your password.", true);
       }
       const newPassword = (document.getElementById("newAccessCodeInput").value || "").trim();
       const confirmPassword = (document.getElementById("confirmAccessCodeInput").value || "").trim();
       const btn = document.getElementById("btnSaveNewPassword");
 
       if (!newPassword || newPassword.length < 6) {
-        return showChangeCodeMessage("Password baru minimal 6 karakter.", true);
+        return showChangeCodeMessage("New password must be at least 6 characters.", true);
       }
       if (newPassword !== confirmPassword) {
-        return showChangeCodeMessage("Konfirmasi password baru tidak sama.", true);
+        return showChangeCodeMessage("New password confirmation does not match.", true);
       }
 
       if (btn) {
         btn.disabled = true;
-        btn.textContent = "Menyimpan...";
+        btn.textContent = "Saving...";
       }
 
       try {
         const { error } = await sb.auth.updateUser({ password: newPassword });
         if (error) {
-          return showChangeCodeMessage("Gagal mengubah password: " + error.message, true);
+          return showChangeCodeMessage("Failed to change password: " + error.message, true);
         }
-        showChangeCodeMessage("Password akun Supabase berhasil diperbarui!", false);
-        showToast("Password berhasil diperbarui di Supabase Auth.", "success");
+        showChangeCodeMessage("Supabase account password updated successfully!", false);
+        showToast("Password updated in Supabase Auth.", "success");
         setTimeout(() => closeChangeCodeModal(), 900);
       } catch (err) {
-        showChangeCodeMessage("Terjadi kesalahan: " + (err?.message || String(err)), true);
+        showChangeCodeMessage("Error occurred: " + (err?.message || String(err)), true);
       } finally {
         if (btn) {
           btn.disabled = false;
-          btn.textContent = "Simpan Password Baru";
+          btn.textContent = "Save New Password";
         }
       }
     }
@@ -1509,7 +1560,7 @@
       okBox.classList.add("hidden");
 
       if (!email) {
-        errBox.textContent = "Ketik username (misal: palladium) atau email di kolom Username terlebih dahulu, lalu klik Lupa Password.";
+        errBox.textContent = "Enter username (e.g. palladium) or email in the Username field first, then click Forgot Password.";
         errBox.classList.remove("hidden");
         document.getElementById("authEmailInput")?.focus();
         return;
@@ -1520,15 +1571,15 @@
           redirectTo: window.location.origin + window.location.pathname
         });
         if (error) {
-          errBox.textContent = "Gagal mengirim link reset password: " + error.message;
+          errBox.textContent = "Failed to send password reset link: " + error.message;
           errBox.classList.remove("hidden");
           return;
         }
-        okBox.textContent = `Tautan reset password telah dikirim ke ${email}. Silakan periksa kotak masuk / folder Spam email Anda.`;
+        okBox.textContent = `Password reset link has been sent to ${email}. Please check your Inbox or Spam folder.`;
         okBox.classList.remove("hidden");
-        showToast("Email reset password terkirim.", "success");
+        showToast("Password reset email sent.", "success");
       } catch (err) {
-        errBox.textContent = "Terjadi kesalahan: " + (err?.message || String(err));
+        errBox.textContent = "Error occurred: " + (err?.message || String(err));
         errBox.classList.remove("hidden");
       }
     }
@@ -1554,7 +1605,7 @@
       try {
         const { data, error } = await sb.auth.signInWithPassword({ email, password });
         if (error) {
-          errBox.textContent = "Login gagal: " + error.message;
+          errBox.textContent = "Sign-in failed: " + error.message;
           errBox.classList.remove("hidden");
           return;
         }
@@ -1563,10 +1614,10 @@
         setupRealtime();
         await syncVoiceSettingsFromCloud();
         await refreshAll();
-        showToast(`Selamat bertugas di Palladium Restaurant, ${data.user?.email || "Staff"}!`, "success");
+        showToast(`Welcome on duty at Palladium Restaurant, ${data.user?.email || "Staff"}!`, "success");
         focusRfidInput();
       } catch (err) {
-        errBox.textContent = "Terjadi kesalahan autentikasi: " + (err?.message || String(err));
+        errBox.textContent = "Authentication error: " + (err?.message || String(err));
         errBox.classList.remove("hidden");
       } finally {
         btn.disabled = false;
@@ -1591,7 +1642,7 @@
       renderRoomMatrix();
       renderLogs();
       updateAuthUiGate(null);
-      showToast("Sesi dikunci. Silakan login kembali untuk membuka data.", "info");
+      showToast("Session locked. Please sign in again to access data.", "info");
     }
 
     async function checkStaffAuthSession() {
@@ -1625,7 +1676,7 @@
           updateAuthUiGate(session?.user || null);
           if (event === "PASSWORD_RECOVERY" && session?.user) {
             openChangeCodeModal();
-            showChangeCodeMessage("Silakan masukkan password baru Anda di bawah ini.", false);
+            showChangeCodeMessage("Please enter your new password below.", false);
           }
         });
         return true;
@@ -2258,7 +2309,7 @@
     function onClickRoomBox(roomNumber) {
       const vm = buildRoomViewModel(roomNumber);
       if (vm.is_locked_full) {
-        showToast(`Room ${vm.room_number} sudah penuh (${vm.used_pax}/${MAX_PAX_PER_ROOM} Pax) dan terkunci.`, "error");
+        showToast(`Room ${vm.room_number} is full (${vm.used_pax}/${MAX_PAX_PER_ROOM} Pax) and locked.`, "error");
         return;
       }
       renderSelectedRoomPanel(vm, true);
@@ -2415,7 +2466,7 @@
       if (bound) {
         const vm = buildRoomViewModel(bound.room_number);
         if (vm.is_locked_full) {
-          showToast(`Room ${vm.room_number} sudah penuh (${vm.used_pax}/${MAX_PAX_PER_ROOM} Pax) dan terkunci.`, "error");
+          showToast(`Room ${vm.room_number} is full (${vm.used_pax}/${MAX_PAX_PER_ROOM} Pax) and locked.`, "error");
           return;
         }
         if (vm.is_occupied && vm.guest_name.trim().toLowerCase() === String(bound.guest_name).trim().toLowerCase()) {
@@ -2479,13 +2530,13 @@
       const latestVm = buildRoomViewModel(selectedRoom.room_number);
       if (latestVm.is_locked_full) {
         closeQuickRoomSheet();
-        return showToast(`Room ${selectedRoom.room_number} sudah penuh (${latestVm.used_pax}/${MAX_PAX_PER_ROOM} Pax) dan terkunci.`, "error");
+        return showToast(`Room ${selectedRoom.room_number} is full (${latestVm.used_pax}/${MAX_PAX_PER_ROOM} Pax) and locked.`, "error");
       }
 
       const paxEntered = Math.max(1, parseInt(document.getElementById("paxInput").value || "1", 10));
       if (latestVm.used_pax + paxEntered > MAX_PAX_PER_ROOM) {
         return showToast(
-          `Jatah maksimal per kamar adalah ${MAX_PAX_PER_ROOM} Pax. Sisa kuota kamar ${selectedRoom.room_number}: ${latestVm.remaining_room_cap} Pax.`,
+          `Maximum pax per room is ${MAX_PAX_PER_ROOM} Pax. Remaining quota for room ${selectedRoom.room_number}: ${latestVm.remaining_room_cap} Pax.`,
           "error"
         );
       }
@@ -2720,7 +2771,7 @@
       const vm = buildRoomViewModel(roomNumber);
       if (vm.is_locked_full) {
         renderRoomMatrix();
-        showToast(`Room ${vm.room_number} sudah penuh (${vm.used_pax}/${MAX_PAX_PER_ROOM} Pax) dan terkunci.`, "error");
+        showToast(`Room ${vm.room_number} is full (${vm.used_pax}/${MAX_PAX_PER_ROOM} Pax) and locked.`, "error");
         return;
       }
       renderSelectedRoomPanel(vm, true);
@@ -2851,9 +2902,9 @@
       } else if (isFinal) {
         stopVoiceSearch();
         if (matches.length > 1) {
-          showToast(`Ditemukan ${matches.length} hasil untuk "${normalized}". Pilih pada daftar.`, "info");
+          showToast(`Found ${matches.length} results for "${normalized}". Select from the list.`, "info");
         } else {
-          showToast(`Terdeteksi suara: "${normalized}".`, "warn");
+          showToast(`Heard voice: "${normalized}".`, "warn");
         }
       }
     }
@@ -2861,7 +2912,7 @@
     function toggleVoiceSearch() {
       const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
       if (!SpeechRec) {
-        return showToast("Browser tidak mendukung Search by Voice. Gunakan Chrome / Edge / Safari terbaru.", "warn");
+        return showToast("Browser does not support Voice Search. Use latest Chrome / Edge / Safari.", "warn");
       }
 
       if (isVoiceListening) {
@@ -2885,7 +2936,7 @@
 
         rec.onstart = () => {
           setVoiceSearchUiState(true);
-          showToast("Mendengarkan... Sebutkan nomor kamar atau nama tamu.", "info");
+          showToast("Listening... Say room number or guest name.", "info");
         };
 
         rec.onresult = (event) => {
@@ -2911,7 +2962,7 @@
           setVoiceSearchUiState(false);
           const errCode = ev?.error || "";
           if (errCode === "not-allowed" || errCode === "service-not-allowed") {
-            showToast("Akses mikrofon ditolak. Izinkan mikrofon pada browser Anda.", "error");
+            showToast("Microphone access denied. Please allow microphone in your browser.", "error");
           } else if (errCode !== "aborted" && errCode !== "no-speech") {
             showToast(`Voice search error: ${errCode}`, "warn");
           }
@@ -2925,7 +2976,7 @@
         rec.start();
       } catch (err) {
         setVoiceSearchUiState(false);
-        showToast("Gagal memulai Voice Search: " + (err?.message || ""), "error");
+        showToast("Failed to start Voice Search: " + (err?.message || ""), "error");
       }
     }
 
@@ -3074,11 +3125,11 @@
         updated_at: new Date().toISOString()
       }, { onConflict: "breakfast_date,room_number" });
 
-      if (error) return showToast("Gagal menyimpan perubahan tamu: " + error.message, "error");
+      if (error) return showToast("Failed to save guest changes: " + error.message, "error");
 
       await refreshAll();
       populateInhouseEditorSelect(document.getElementById("ihEditorSearchRoom").value, roomNum);
-      showToast(`Data Guest In-House Room ${roomNum} berhasil diperbarui.`, "success");
+      showToast(`Guest In-House data for Room ${roomNum} updated successfully.`, "success");
     }
 
     async function removeRoomFromInhouseMaster() {
@@ -3093,7 +3144,7 @@
         .eq("breakfast_date", bDate)
         .eq("room_number", roomNum);
 
-      if (error) return showToast("Gagal mengosongkan kamar: " + error.message, "error");
+      if (error) return showToast("Failed to clear room: " + error.message, "error");
 
       if (selectedRoom && selectedRoom.room_number === roomNum) {
         selectedRoom = null;
@@ -3101,12 +3152,12 @@
       }
       await refreshAll();
       populateInhouseEditorSelect(document.getElementById("ihEditorSearchRoom").value, roomNum);
-      showToast(`Room ${roomNum} dikembalikan menjadi Vacant.`, "success");
+      showToast(`Room ${roomNum} set to Vacant.`, "success");
     }
 
     function openEditCheckinLogModal(logId) {
       const logRow = checkinLogs.find(l => String(l.id) === String(logId));
-      if (!logRow) return showToast("Data transaksi tidak ditemukan.", "error");
+      if (!logRow) return showToast("Transaction record not found.", "error");
 
       const vm = buildRoomViewModel(logRow.room_number);
       const otherLogsPax = Math.max(0, vm.used_pax - Number(logRow.pax_entered || 0));
@@ -3114,7 +3165,7 @@
 
       document.getElementById("editLogIdInput").value = String(logRow.id);
       document.getElementById("editLogSummaryLabel").innerHTML =
-        `<b>Room ${escapeHtml(logRow.room_number)}</b> — ${escapeHtml(logRow.guest_name)}<br/><span class="text-[11px] text-slate-500">Pax tercatat sebelumnya: <b>${Number(logRow.pax_entered || 0)} Pax</b> (Maks. koreksi: ${maxEditablePax} Pax)</span>`;
+        `<b>Room ${escapeHtml(logRow.room_number)}</b> — ${escapeHtml(logRow.guest_name)}<br/><span class="text-[11px] text-slate-500">Previously recorded pax: <b>${Number(logRow.pax_entered || 0)} Pax</b> (Max correction: ${maxEditablePax} Pax)</span>`;
 
       const paxEl = document.getElementById("editLogPaxInput");
       paxEl.max = String(maxEditablePax);
@@ -3143,7 +3194,7 @@
       const newPax = Math.max(1, parseInt(document.getElementById("editLogPaxInput").value || "1", 10));
 
       if (otherLogsPax + newPax > MAX_PAX_PER_ROOM) {
-        return showToast(`Total Pax kamar ${logRow.room_number} tidak boleh melebihi ${MAX_PAX_PER_ROOM} Pax.`, "error");
+        return showToast(`Total pax for room ${logRow.room_number} cannot exceed ${MAX_PAX_PER_ROOM} Pax.`, "error");
       }
 
       const newNote = (document.getElementById("editLogNoteInput").value || "").trim();
@@ -3181,14 +3232,14 @@
         error = retry.error;
       }
 
-      if (error) return showToast("Gagal mengoreksi log check-in: " + error.message, "error");
+      if (error) return showToast("Failed to correct check-in log: " + error.message, "error");
 
       closeEditCheckinLogModal();
       await refreshAll();
       if (!document.getElementById("inhouseEditorModal").classList.contains("hidden")) {
         populateInhouseEditorSelect(document.getElementById("ihEditorSearchRoom").value, logRow.room_number);
       }
-      showToast(`Transaksi Room ${logRow.room_number} dikoreksi menjadi ${newPax} Pax.`, "success");
+      showToast(`Room ${logRow.room_number} transaction corrected to ${newPax} Pax.`, "success");
     }
 
     async function deleteCheckinLogEntry(logId) {
@@ -3197,14 +3248,14 @@
       if (!logRow) return;
 
       const { error } = await sb.from("bf_checkin_logs").delete().eq("id", logRow.id);
-      if (error) return showToast("Gagal menghapus transaksi: " + error.message, "error");
+      if (error) return showToast("Failed to delete transaction: " + error.message, "error");
 
       closeEditCheckinLogModal();
       await refreshAll();
       if (!document.getElementById("inhouseEditorModal").classList.contains("hidden")) {
         populateInhouseEditorSelect(document.getElementById("ihEditorSearchRoom").value, logRow.room_number);
       }
-      showToast(`Transaksi Room ${logRow.room_number} dihapus. Kunci kamar diperbarui.`, "success");
+      showToast(`Room ${logRow.room_number} transaction deleted. Room lock updated.`, "success");
     }
 
     function deleteCurrentEditedLog() {
