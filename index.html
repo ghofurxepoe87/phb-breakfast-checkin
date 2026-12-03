@@ -407,7 +407,7 @@
         </div>
 
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-2.5 items-stretch">
-          <!-- Larger Prominent Search Box (Room, Guest Name, Company/TA + Enter) -->
+          <!-- Larger Prominent Search Box (Room, Guest Name, Company/TA + Voice + Enter) -->
           <div class="relative flex items-center gap-2 lg:col-span-6">
             <input
               type="text"
@@ -420,6 +420,16 @@
               placeholder="Cari Nomor Kamar, Nama Tamu, Perusahaan..."
               class="bg-white border-2 border-[#0b3d7a]/70 focus:border-[#0b3d7a] ring-2 ring-sky-100/70 rounded-2xl px-4 py-3 text-sm sm:text-base font-bold text-slate-900 placeholder:font-normal placeholder:text-slate-400 flex-1 min-w-0 focus:outline-none min-h-[52px] shadow-xs"
             />
+            <button
+              type="button"
+              id="btnVoiceSearch"
+              onclick="toggleVoiceSearch()"
+              title="Search by Voice — ucapkan nomor kamar atau nama tamu"
+              class="shrink-0 bg-emerald-700 hover:bg-emerald-800 active:scale-95 text-white font-extrabold text-xs sm:text-sm px-3.5 sm:px-4 py-3 rounded-2xl transition shadow-sm min-h-[52px] inline-flex items-center gap-1.5"
+            >
+              <span id="voiceSearchIcon" class="w-2.5 h-2.5 rounded-full bg-emerald-200 inline-block"></span>
+              <span id="voiceSearchBtnLabel">Voice</span>
+            </button>
             <button
               type="button"
               id="btnSearchEnter"
@@ -2379,6 +2389,178 @@
         triggerSearchEnter();
       } else if (e.key === "Escape") {
         closeSearchFloatingResults();
+      }
+    }
+
+    // ==================== SEARCH BY VOICE (GREETER SPOKEN ROOM / GUEST NAME) ====================
+    let voiceRecognition = null;
+    let isVoiceListening = false;
+
+    function normalizeSpokenQuery(rawTranscript) {
+      let cleaned = String(rawTranscript || "").trim();
+      if (!cleaned) return "";
+
+      // Strip common spoken prefixes like "kamar", "room", "nomor kamar", "atas nama"
+      cleaned = cleaned.replace(/^(?:nomor\s+)?(?:kamar|room|atas\s+nama)\s+/i, "").trim();
+
+      // Convert spoken Indonesian/English number words into digits when speaking room numbers
+      const wordToDigit = {
+        "nol": "0", "kosong": "0", "zero": "0",
+        "satu": "1", "se": "1", "one": "1",
+        "dua": "2", "two": "2",
+        "tiga": "3", "three": "3",
+        "empat": "4", "four": "4",
+        "lima": "5", "five": "5",
+        "enam": "6", "six": "6",
+        "tujuh": "7", "seven": "7",
+        "delapan": "8", "eight": "8",
+        "sembilan": "9", "nine": "9"
+      };
+
+      const tokens = cleaned.split(/\s+/);
+      if (tokens.length >= 2 && tokens.every(t => wordToDigit[t.toLowerCase()] !== undefined)) {
+        return tokens.map(t => wordToDigit[t.toLowerCase()]).join("");
+      }
+
+      // If transcript is pure digits with spaces (e.g., "5 0 5"), join digits cleanly
+      const digitsOnly = cleaned.replace(/[^\d]/g, "");
+      if (digitsOnly.length >= 3 && digitsOnly.length <= 4 && cleaned.replace(/[\d\s]/g, "") === "") {
+        return digitsOnly;
+      }
+
+      return cleaned;
+    }
+
+    function setVoiceSearchUiState(listening) {
+      isVoiceListening = listening;
+      const btn = document.getElementById("btnVoiceSearch");
+      const icon = document.getElementById("voiceSearchIcon");
+      const label = document.getElementById("voiceSearchBtnLabel");
+      if (!btn || !icon || !label) return;
+
+      if (listening) {
+        btn.className = "shrink-0 bg-rose-600 hover:bg-rose-700 active:scale-95 text-white font-extrabold text-xs sm:text-sm px-3.5 sm:px-4 py-3 rounded-2xl transition shadow-md min-h-[52px] inline-flex items-center gap-1.5 animate-pulse";
+        icon.className = "w-2.5 h-2.5 rounded-full bg-white inline-block";
+        label.textContent = "Listening...";
+      } else {
+        btn.className = "shrink-0 bg-emerald-700 hover:bg-emerald-800 active:scale-95 text-white font-extrabold text-xs sm:text-sm px-3.5 sm:px-4 py-3 rounded-2xl transition shadow-sm min-h-[52px] inline-flex items-center gap-1.5";
+        icon.className = "w-2.5 h-2.5 rounded-full bg-emerald-200 inline-block";
+        label.textContent = "Voice";
+      }
+    }
+
+    function stopVoiceSearch() {
+      try {
+        if (voiceRecognition) {
+          voiceRecognition.stop();
+        }
+      } catch (_) {}
+      setVoiceSearchUiState(false);
+    }
+
+    function applySpokenSearchTranscript(transcript, isFinal) {
+      const normalized = normalizeSpokenQuery(transcript);
+      const inputEl = document.getElementById("quickFilterInput");
+      if (!inputEl) return;
+
+      inputEl.value = normalized;
+      onSearchInputChange();
+
+      if (!normalized) return;
+
+      const matches = getMatchingSearchRooms(normalized);
+      const qLower = normalized.toLowerCase();
+      const exactRoom = matches.find(m => m.room_number.toLowerCase() === qLower);
+
+      if (exactRoom) {
+        selectSearchResultRoom(exactRoom.room_number);
+        stopVoiceSearch();
+        showToast(`Voice: Room ${exactRoom.room_number} (${exactRoom.guest_name}) terbuka otomatis.`, "success");
+        return;
+      }
+
+      if (isFinal && matches.length === 1) {
+        selectSearchResultRoom(matches[0].room_number);
+        stopVoiceSearch();
+        showToast(`Voice: Room ${matches[0].room_number} (${matches[0].guest_name}) ditemukan otomatis.`, "success");
+      } else if (isFinal) {
+        stopVoiceSearch();
+        if (matches.length > 1) {
+          showToast(`Ditemukan ${matches.length} hasil untuk "${normalized}". Pilih pada daftar.`, "info");
+        } else {
+          showToast(`Terdeteksi suara: "${normalized}".`, "warn");
+        }
+      }
+    }
+
+    function toggleVoiceSearch() {
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRec) {
+        return showToast("Browser tidak mendukung Search by Voice. Gunakan Chrome / Edge / Safari terbaru.", "warn");
+      }
+
+      if (isVoiceListening) {
+        stopVoiceSearch();
+        return;
+      }
+
+      try {
+        // Cancel any active TTS announcement so microphone captures cleanly
+        if ("speechSynthesis" in window) {
+          try { window.speechSynthesis.cancel(); } catch (_) {}
+        }
+
+        const rec = new SpeechRec();
+        const voiceCfg = getVoiceSettings();
+        rec.lang = ["jv-ID", "bjn-ID", "su-ID", "bug-ID", "ban-ID"].includes(voiceCfg.lang)
+          ? "id-ID"
+          : (voiceCfg.lang || "id-ID");
+        rec.interimResults = true;
+        rec.maxAlternatives = 1;
+
+        rec.onstart = () => {
+          setVoiceSearchUiState(true);
+          showToast("Mendengarkan... Sebutkan nomor kamar atau nama tamu.", "info");
+        };
+
+        rec.onresult = (event) => {
+          let interim = "";
+          let finalText = "";
+          for (let i = event.resultIndex; i < event.results.length; i++) {
+            const res = event.results[i];
+            const txt = res[0]?.transcript || "";
+            if (res.isFinal) {
+              finalText += txt;
+            } else {
+              interim += txt;
+            }
+          }
+          if (finalText.trim()) {
+            applySpokenSearchTranscript(finalText, true);
+          } else if (interim.trim()) {
+            applySpokenSearchTranscript(interim, false);
+          }
+        };
+
+        rec.onerror = (ev) => {
+          setVoiceSearchUiState(false);
+          const errCode = ev?.error || "";
+          if (errCode === "not-allowed" || errCode === "service-not-allowed") {
+            showToast("Akses mikrofon ditolak. Izinkan mikrofon pada browser Anda.", "error");
+          } else if (errCode !== "aborted" && errCode !== "no-speech") {
+            showToast(`Voice search error: ${errCode}`, "warn");
+          }
+        };
+
+        rec.onend = () => {
+          setVoiceSearchUiState(false);
+        };
+
+        voiceRecognition = rec;
+        rec.start();
+      } catch (err) {
+        setVoiceSearchUiState(false);
+        showToast("Gagal memulai Voice Search: " + (err?.message || ""), "error");
       }
     }
 
