@@ -156,6 +156,77 @@
 </head>
 <body class="min-h-screen antialiased selection:bg-[#0b3d7a] selection:text-white">
 
+  <!-- ==================== STAFF AUTHENTICATION LOGIN GATE ==================== -->
+  <div id="authLoginOverlay" class="fixed inset-0 z-[70] vhp-cloud-shell text-white flex items-center justify-center p-4 no-print">
+    <div class="bg-white text-slate-900 border border-sky-200 rounded-3xl max-w-md w-full p-6 sm:p-8 space-y-5 shadow-2xl">
+      <div class="flex items-center gap-3.5 border-b border-slate-100 pb-4">
+        <div class="bg-slate-50 border border-slate-200 rounded-2xl px-3 py-2 flex items-center justify-center h-14 min-w-[106px]">
+          <img
+            src="logo%20platinum%20hotel%20Balikpapan.png"
+            alt="Platinum Hotel Logo"
+            onerror="handleLogoError(this, 'authLogoFallback')"
+            class="h-10 w-auto max-w-[116px] object-contain"
+          />
+          <span id="authLogoFallback" class="hidden text-base font-black tracking-tight text-[#072a57]">PHB</span>
+        </div>
+        <div>
+          <p class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Platinum Hotel & Convention Hall</p>
+          <h2 class="text-lg sm:text-xl font-black text-[#082f60] leading-tight">Palladium Breakfast Login</h2>
+          <p class="text-[11px] font-semibold text-slate-500 mt-0.5">Protected Staff & Greeter Access (Supabase Auth)</p>
+        </div>
+      </div>
+
+      <div id="authErrorBox" class="hidden rounded-xl bg-rose-50 border border-rose-300 px-3.5 py-2.5 text-xs font-bold text-rose-800"></div>
+
+      <div id="authSuccessBox" class="hidden rounded-xl bg-emerald-50 border border-emerald-300 px-3.5 py-2.5 text-xs font-bold text-emerald-800"></div>
+
+      <form onsubmit="handleStaffLogin(event)" class="space-y-3.5 text-xs">
+        <div>
+          <label class="block font-extrabold text-slate-700 mb-1">Username</label>
+          <input
+            type="text"
+            id="authEmailInput"
+            required
+            autocomplete="username"
+            placeholder="palladium"
+            class="w-full bg-slate-50 border border-slate-300 focus:bg-white focus:border-[#0b3d7a] rounded-xl px-3.5 py-2.5 text-sm font-bold text-slate-900 min-h-[44px]"
+          />
+        </div>
+        <div>
+          <div class="flex items-center justify-between mb-1">
+            <label class="block font-extrabold text-slate-700">Password</label>
+            <button type="button" onclick="handleForgotPasswordEmail()" class="text-[11px] font-bold text-[#0b3d7a] hover:underline">
+              Lupa Password? (Reset via Email)
+            </button>
+          </div>
+          <input
+            type="password"
+            id="authPasswordInput"
+            required
+            autocomplete="current-password"
+            placeholder="Masukkan password akun Supabase..."
+            class="w-full bg-slate-50 border border-slate-300 focus:bg-white focus:border-[#0b3d7a] rounded-xl px-3.5 py-2.5 text-sm font-bold text-slate-900 min-h-[44px]"
+          />
+        </div>
+
+        <button
+          type="submit"
+          id="btnStaffLoginSubmit"
+          class="w-full bg-[#0b3d7a] hover:bg-[#082c59] active:scale-[0.99] text-white font-extrabold py-3 px-4 rounded-xl text-sm transition shadow-md min-h-[46px]"
+        >
+          Sign In to Breakfast Console
+        </button>
+      </form>
+
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100 text-[11px] text-slate-500">
+        <span>RLS Protected • Supabase Authenticated Only</span>
+        <button type="button" onclick="handleForgotPasswordEmail()" class="font-bold text-[#0b3d7a] hover:underline">
+          Kirim Link Reset Password
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- ==================== GUEST MONITOR SCREEN ==================== -->
   <div id="guestMonitorView" class="hidden min-h-screen flex flex-col justify-between p-4 sm:p-6 md:p-10 vhp-cloud-shell text-white">
     <div class="flex flex-wrap items-center justify-between gap-3 border-b border-white/20 pb-4">
@@ -268,10 +339,26 @@
           </button>
           <button
             type="button"
+            onclick="openChangeCodeModal()"
+            class="bg-amber-300/20 hover:bg-amber-300/30 border border-amber-200/40 text-amber-100 text-xs sm:text-sm font-bold px-3.5 py-2.5 rounded-xl transition min-h-[42px]"
+          >
+            Ganti Password
+          </button>
+          <button
+            type="button"
             onclick="toggleConfigModal(true)"
             class="bg-white/15 hover:bg-white/25 border border-white/25 text-white text-xs sm:text-sm font-bold px-3.5 py-2.5 rounded-xl transition min-h-[42px]"
           >
             Supabase
+          </button>
+          <button
+            type="button"
+            id="btnStaffLogout"
+            onclick="handleStaffLogout()"
+            title="Sign out & lock screen"
+            class="bg-rose-600/80 hover:bg-rose-600 border border-rose-300/40 text-white text-xs sm:text-sm font-bold px-3.5 py-2.5 rounded-xl transition min-h-[42px]"
+          >
+            Logout
           </button>
         </div>
       </div>
@@ -754,7 +841,7 @@
   </div>
 
   <!-- Modal Supabase Configuration -->
-  <div id="configModal" class="hidden fixed inset-0 bg-slate-950/70 backdrop-blur-xs flex items-center justify-center p-4 z-50 no-print">
+  <div id="configModal" class="hidden fixed inset-0 bg-slate-950/70 backdrop-blur-xs flex items-center justify-center p-4 z-[80] no-print">
     <div class="bg-white text-slate-900 border border-slate-200 rounded-2xl max-w-md w-full p-5 sm:p-6 space-y-4 shadow-2xl">
       <div class="flex items-center justify-between border-b border-slate-100 pb-3">
         <h3 class="text-base sm:text-lg font-extrabold text-[#082f60]">Supabase Cloud Configuration</h3>
@@ -1020,6 +1107,56 @@
     </div>
   </div>
 
+  <!-- Modal Ganti Password Akun Supabase Auth -->
+  <div id="changeCodeModal" class="hidden fixed inset-0 bg-slate-950/75 backdrop-blur-xs flex items-center justify-center p-4 z-[85] no-print">
+    <div class="bg-white text-slate-900 border border-slate-200 rounded-3xl max-w-md w-full p-5 sm:p-6 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div>
+          <p class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Palladium Restaurant • Supabase Auth</p>
+          <h3 class="text-base sm:text-lg font-black text-[#082f60]">Ganti Password Akun Login</h3>
+        </div>
+        <button type="button" onclick="closeChangeCodeModal()" class="text-slate-400 hover:text-slate-700 text-sm font-bold px-2">✕</button>
+      </div>
+
+      <div id="changeCodeMsgBox" class="hidden rounded-xl px-3.5 py-2.5 text-xs font-bold"></div>
+
+      <div class="space-y-3 text-xs">
+        <div>
+          <label class="block font-extrabold text-slate-700 mb-1">Password Baru (Minimal 6 Karakter)</label>
+          <input
+            type="password"
+            id="newAccessCodeInput"
+            autocomplete="new-password"
+            placeholder="Ketik password baru..."
+            class="w-full bg-white border-2 border-[#0b3d7a]/70 focus:border-[#0b3d7a] rounded-xl px-3 py-2 text-sm font-bold text-[#082f60] min-h-[42px]"
+          />
+        </div>
+
+        <div>
+          <label class="block font-extrabold text-slate-700 mb-1">Konfirmasi Password Baru</label>
+          <input
+            type="password"
+            id="confirmAccessCodeInput"
+            autocomplete="new-password"
+            placeholder="Ulangi password baru..."
+            class="w-full bg-slate-50 border border-slate-300 focus:bg-white focus:border-[#0b3d7a] rounded-xl px-3 py-2 text-sm font-bold text-slate-900 min-h-[42px]"
+          />
+        </div>
+
+        <div class="rounded-xl bg-sky-50 border border-sky-200 p-3 text-[11px] text-slate-700">
+          Perubahan ini langsung memperbarui password akun Anda di server <b>Supabase Authentication</b>. Jika lupa password saat belum login, gunakan tombol <b>Lupa Password? (Reset via Email)</b> pada layar login.
+        </div>
+      </div>
+
+      <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
+        <button type="button" onclick="closeChangeCodeModal()" class="px-3.5 py-2 rounded-xl bg-slate-200 text-slate-800 font-semibold text-xs">Tutup</button>
+        <button type="button" id="btnSaveNewPassword" onclick="saveUpdatedAccessCode()" class="px-4 py-2 rounded-xl bg-[#0b3d7a] hover:bg-[#082c59] text-white font-extrabold text-xs shadow">
+          Simpan Password Baru
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- Toast -->
   <div id="toast" class="hidden fixed bottom-5 left-4 right-4 sm:left-auto sm:right-5 z-50 px-4 py-3 rounded-xl text-xs sm:text-sm font-bold shadow-xl border text-center sm:text-left no-print"></div>
 
@@ -1254,17 +1391,243 @@
       } catch (_) {}
     }
 
+    let currentAuthUser = null;
+
+    function updateAuthUiGate(user) {
+      currentAuthUser = user || null;
+      const overlay = document.getElementById("authLoginOverlay");
+      const logoutBtn = document.getElementById("btnStaffLogout");
+      const pill = document.getElementById("syncStatusPill");
+
+      if (currentAuthUser) {
+        if (overlay) overlay.classList.add("hidden");
+        const emailShort = String(currentAuthUser.email || "Staff").split("@")[0];
+        if (logoutBtn) logoutBtn.textContent = `Logout (${emailShort})`;
+        if (pill) {
+          pill.className = "inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-bold bg-emerald-700 text-white shadow-sm";
+          pill.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-200 animate-pulse"></span> Authenticated (${escapeHtml(currentAuthUser.email || "Staff")})`;
+        }
+      } else {
+        if (overlay) overlay.classList.remove("hidden");
+        if (logoutBtn) logoutBtn.textContent = "Logout";
+        if (pill) {
+          pill.className = "inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-bold bg-amber-700 text-white shadow-sm";
+          pill.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-200"></span> Locked — Login Required`;
+        }
+      }
+    }
+
+    function showChangeCodeMessage(msg, isError = false) {
+      const box = document.getElementById("changeCodeMsgBox");
+      if (!box) return;
+      box.className = isError
+        ? "rounded-xl bg-rose-50 border border-rose-300 px-3.5 py-2.5 text-xs font-bold text-rose-800"
+        : "rounded-xl bg-emerald-50 border border-emerald-300 px-3.5 py-2.5 text-xs font-bold text-emerald-800";
+      box.textContent = msg;
+      box.classList.remove("hidden");
+    }
+
+    function openChangeCodeModal() {
+      const box = document.getElementById("changeCodeMsgBox");
+      if (box) {
+        box.classList.add("hidden");
+        box.textContent = "";
+      }
+      document.getElementById("newAccessCodeInput").value = "";
+      document.getElementById("confirmAccessCodeInput").value = "";
+      document.getElementById("changeCodeModal").classList.remove("hidden");
+      setTimeout(() => {
+        document.getElementById("newAccessCodeInput")?.focus();
+      }, 60);
+    }
+
+    function closeChangeCodeModal() {
+      document.getElementById("changeCodeModal").classList.add("hidden");
+      focusRfidInput();
+    }
+
+    async function saveUpdatedAccessCode() {
+      if (!sb || !currentAuthUser) {
+        return showChangeCodeMessage("Anda harus login terlebih dahulu untuk mengganti password.", true);
+      }
+      const newPassword = (document.getElementById("newAccessCodeInput").value || "").trim();
+      const confirmPassword = (document.getElementById("confirmAccessCodeInput").value || "").trim();
+      const btn = document.getElementById("btnSaveNewPassword");
+
+      if (!newPassword || newPassword.length < 6) {
+        return showChangeCodeMessage("Password baru minimal 6 karakter.", true);
+      }
+      if (newPassword !== confirmPassword) {
+        return showChangeCodeMessage("Konfirmasi password baru tidak sama.", true);
+      }
+
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = "Menyimpan...";
+      }
+
+      try {
+        const { error } = await sb.auth.updateUser({ password: newPassword });
+        if (error) {
+          return showChangeCodeMessage("Gagal mengubah password: " + error.message, true);
+        }
+        showChangeCodeMessage("Password akun Supabase berhasil diperbarui!", false);
+        showToast("Password berhasil diperbarui di Supabase Auth.", "success");
+        setTimeout(() => closeChangeCodeModal(), 900);
+      } catch (err) {
+        showChangeCodeMessage("Terjadi kesalahan: " + (err?.message || String(err)), true);
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = "Simpan Password Baru";
+        }
+      }
+    }
+
+    function resolveStaffLoginEmail(rawInput) {
+      const val = String(rawInput || "").trim();
+      if (!val) return "";
+      if (val.includes("@")) return val;
+      const key = val.toLowerCase();
+      const aliasMap = {
+        "palladium": "ghofur.xepoe@gmail.com",
+        "greeter": "ghofur.xepoe@gmail.com",
+        "admin": "ghofur.xepoe@gmail.com",
+        "fbm": "ghofur.xepoe@gmail.com"
+      };
+      return aliasMap[key] || `${key}@platinumhotel.co.id`;
+    }
+
+    async function handleForgotPasswordEmail() {
+      if (!sb) return showToast("Please configure Supabase connection first.", "error");
+      const rawUser = (document.getElementById("authEmailInput")?.value || "").trim();
+      const email = resolveStaffLoginEmail(rawUser);
+      const errBox = document.getElementById("authErrorBox");
+      const okBox = document.getElementById("authSuccessBox");
+
+      errBox.classList.add("hidden");
+      okBox.classList.add("hidden");
+
+      if (!email) {
+        errBox.textContent = "Ketik username (misal: palladium) atau email di kolom Username terlebih dahulu, lalu klik Lupa Password.";
+        errBox.classList.remove("hidden");
+        document.getElementById("authEmailInput")?.focus();
+        return;
+      }
+
+      try {
+        const { error } = await sb.auth.resetPasswordForEmail(email, {
+          redirectTo: window.location.origin + window.location.pathname
+        });
+        if (error) {
+          errBox.textContent = "Gagal mengirim link reset password: " + error.message;
+          errBox.classList.remove("hidden");
+          return;
+        }
+        okBox.textContent = `Tautan reset password telah dikirim ke ${email}. Silakan periksa kotak masuk / folder Spam email Anda.`;
+        okBox.classList.remove("hidden");
+        showToast("Email reset password terkirim.", "success");
+      } catch (err) {
+        errBox.textContent = "Terjadi kesalahan: " + (err?.message || String(err));
+        errBox.classList.remove("hidden");
+      }
+    }
+
+    async function handleStaffLogin(e) {
+      if (e) e.preventDefault();
+      if (!sb) return showToast("Please configure Supabase connection first.", "error");
+
+      const rawUser = (document.getElementById("authEmailInput").value || "").trim();
+      const email = resolveStaffLoginEmail(rawUser);
+      const password = document.getElementById("authPasswordInput").value || "";
+      const errBox = document.getElementById("authErrorBox");
+      const okBox = document.getElementById("authSuccessBox");
+      const btn = document.getElementById("btnStaffLoginSubmit");
+
+      errBox.classList.add("hidden");
+      errBox.textContent = "";
+      okBox.classList.add("hidden");
+      okBox.textContent = "";
+      btn.disabled = true;
+      btn.textContent = "Signing in...";
+
+      try {
+        const { data, error } = await sb.auth.signInWithPassword({ email, password });
+        if (error) {
+          errBox.textContent = "Login gagal: " + error.message;
+          errBox.classList.remove("hidden");
+          return;
+        }
+        document.getElementById("authPasswordInput").value = "";
+        updateAuthUiGate(data.user);
+        setupRealtime();
+        await syncVoiceSettingsFromCloud();
+        await refreshAll();
+        showToast(`Selamat bertugas di Palladium Restaurant, ${data.user?.email || "Staff"}!`, "success");
+        focusRfidInput();
+      } catch (err) {
+        errBox.textContent = "Terjadi kesalahan autentikasi: " + (err?.message || String(err));
+        errBox.classList.remove("hidden");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Sign In to Breakfast Console";
+      }
+    }
+
+    async function handleStaffLogout() {
+      if (sb) {
+        try { await sb.auth.signOut(); } catch (_) {}
+      }
+      if (realtimeChannel && sb) {
+        try { sb.removeChannel(realtimeChannel); } catch (_) {}
+        realtimeChannel = null;
+      }
+      masterList = [];
+      cardBindings = [];
+      checkinLogs = [];
+      selectedRoom = null;
+      closeQuickRoomSheet();
+      renderKPI();
+      renderRoomMatrix();
+      renderLogs();
+      updateAuthUiGate(null);
+      showToast("Sesi dikunci. Silakan login kembali untuk membuka data.", "info");
+    }
+
+    async function checkStaffAuthSession() {
+      if (!sb) {
+        updateAuthUiGate(null);
+        return false;
+      }
+      try {
+        const { data, error } = await sb.auth.getSession();
+        const user = !error && data?.session?.user ? data.session.user : null;
+        updateAuthUiGate(user);
+        if (user) {
+          setupRealtime();
+          await syncVoiceSettingsFromCloud();
+          await refreshAll();
+          return true;
+        }
+      } catch (_) {
+        updateAuthUiGate(null);
+      }
+      return false;
+    }
+
     function initSupabase() {
       const url = cleanSupabaseUrl(localStorage.getItem("bf_sb_url") || DEFAULT_SUPABASE_URL);
       const key = (localStorage.getItem("bf_sb_key") || DEFAULT_SUPABASE_KEY).trim();
       const pill = document.getElementById("syncStatusPill");
       if (url && key && window.supabase && typeof window.supabase.createClient === "function") {
         sb = window.supabase.createClient(url, key);
-        setupRealtime();
-        if (pill) {
-          pill.className = "inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-bold bg-emerald-700 text-white shadow-sm";
-          pill.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-200 animate-pulse"></span> Synced + Supabase Cloud`;
-        }
+        sb.auth.onAuthStateChange((event, session) => {
+          updateAuthUiGate(session?.user || null);
+          if (event === "PASSWORD_RECOVERY" && session?.user) {
+            openChangeCodeModal();
+            showChangeCodeMessage("Silakan masukkan password baru Anda di bawah ini.", false);
+          }
+        });
         return true;
       }
       if (pill) {
@@ -1287,12 +1650,14 @@
       const cfgOpen = !document.getElementById("configModal").classList.contains("hidden");
       const clrOpen = !document.getElementById("clearDateModal").classList.contains("hidden");
       const recOpen = !document.getElementById("reconcileModal").classList.contains("hidden");
+      const authOpen = !document.getElementById("authLoginOverlay").classList.contains("hidden");
+      const changeCodeOpen = !document.getElementById("changeCodeModal").classList.contains("hidden");
       const voiceOpen = !document.getElementById("voiceModal").classList.contains("hidden");
       const ihEditorOpen = !document.getElementById("inhouseEditorModal").classList.contains("hidden");
       const editLogOpen = !document.getElementById("editLogPaxModal").classList.contains("hidden");
       const pairingOpen = !document.getElementById("pairingBox").classList.contains("hidden");
       const activeTag = document.activeElement?.tagName;
-      if (!cfgOpen && !clrOpen && !recOpen && !voiceOpen && !ihEditorOpen && !editLogOpen && !pairingOpen && activeTag !== "INPUT" && activeTag !== "SELECT") {
+      if (!authOpen && !changeCodeOpen && !cfgOpen && !clrOpen && !recOpen && !voiceOpen && !ihEditorOpen && !editLogOpen && !pairingOpen && activeTag !== "INPUT" && activeTag !== "SELECT") {
         document.getElementById("rfidInput")?.focus();
       }
     }
@@ -1303,7 +1668,7 @@
     }
 
     async function refreshAll() {
-      if (!sb) return;
+      if (!sb || !currentAuthUser) return;
       const bDate = getDateVal();
 
       const [mRes, cRes, lRes] = await Promise.all([
@@ -3739,14 +4104,13 @@
       switchMode("guest");
     }
     document.addEventListener("visibilitychange", () => {
-      if (!document.hidden && sb) {
+      if (!document.hidden && sb && currentAuthUser) {
         syncVoiceSettingsFromCloud();
       }
     });
 
     if (initSupabase()) {
-      syncVoiceSettingsFromCloud();
-      refreshAll();
+      checkStaffAuthSession();
     } else {
       toggleConfigModal(true);
     }
