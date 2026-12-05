@@ -585,7 +585,7 @@
             oninput="syncPairSelectFromDirectInput(this.value)"
             class="sm:w-48 bg-white border border-slate-300 focus:border-[#0b3d7a] rounded-xl px-3 py-2 text-xs font-bold text-[#082f60] min-h-[42px]"
           />
-          <select id="pairRoomSelect" class="flex-1 bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs font-bold text-slate-900 min-h-[42px]"></select>
+          <select id="pairRoomSelect" onchange="if(this.value){document.getElementById('pairRoomDirectInput').value=this.value;}" class="flex-1 bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs font-bold text-slate-900 min-h-[42px]"></select>
           <button type="button" onclick="confirmCardBinding()" class="bg-[#0b3d7a] hover:bg-[#082c59] text-white font-extrabold text-xs px-4 py-2 rounded-xl min-h-[42px]">
             Pair Card & Open Room
           </button>
@@ -2367,6 +2367,7 @@
                 </div>
               ` : ""}
             </div>
+            <button type="button" onclick="writeRoomToNfcCard('${escapeHtml(vm.room_number)}')" title="Tulis nomor kamar ke kartu/tag NFC NDEF agar otomatis muncul saat di-tap" class="px-2.5 py-1.5 rounded-xl bg-emerald-100 hover:bg-emerald-200 border border-emerald-300 text-emerald-950 font-extrabold text-[10px] sm:text-xs">Write NFC</button>
             <button type="button" onclick="unbindRoomKeycard('${escapeHtml(vm.room_number)}')" title="Reset/Unbind NFC keycard linked to this room" class="px-2.5 py-1.5 rounded-xl bg-slate-200 hover:bg-slate-300 border border-slate-300 text-slate-800 font-extrabold text-[10px] sm:text-xs">Reset Card</button>
             <button type="button" onclick="openInhouseEditorModal('${escapeHtml(vm.room_number)}')" title="Edit Guest In-House & Pax" class="px-2.5 py-1.5 rounded-xl bg-amber-100 hover:bg-amber-200 border border-amber-300 text-amber-950 font-extrabold text-[10px] sm:text-xs">Edit In-House</button>
             <button type="button" onclick="closeQuickRoomSheet()" title="Close Panel" class="sm:hidden w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-black text-xs flex items-center justify-center">✕</button>
@@ -2728,6 +2729,27 @@
       pairBox.classList.remove("hidden");
       pairBox.scrollIntoView({ behavior: "smooth", block: "nearest" });
       showToast(`Kartu di-tap! Ketik atau pilih nomor kamar asli di kartu ini lalu klik "Pair Card & Open Room".`, "warn");
+    }
+
+
+    async function writeRoomToNfcCard(roomNumber) {
+      const rm = normalizeVhpRoomNumber(String(roomNumber || "").trim());
+      if (!rm || !HOTEL_ROOM_CATALOG[rm]) {
+        return showToast("Nomor kamar tidak valid.", "error");
+      }
+      if (!("NDEFReader" in window)) {
+        return showToast("Tulis tag NFC hanya didukung di Chrome Android (HTTPS).", "warn");
+      }
+      try {
+        showToast(`Tempelkan kartu/tag NFC kosong/NDEF ke bagian belakang HP/tablet untuk menulis Kamar ${rm}...`, "info");
+        const writer = new NDEFReader();
+        await writer.write({
+          records: [{ recordType: "text", data: `ROOM:${rm}` }]
+        });
+        showToast(`Berhasil menulis ROOM:${rm} ke kartu NFC! Sekarang tiap di-tap akan langsung muncul Kamar ${rm}.`, "success");
+      } catch (err) {
+        showToast("Gagal menulis ke kartu NFC (kartu Onity terenkripsi/read-only): " + (err?.message || err), "warn");
+      }
     }
 
     async function unbindRoomKeycard(roomNumber) {
