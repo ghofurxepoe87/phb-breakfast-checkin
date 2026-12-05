@@ -2359,6 +2359,7 @@
                 </div>
               ` : ""}
             </div>
+            <button type="button" onclick="unbindRoomKeycard('${escapeHtml(vm.room_number)}')" title="Reset/Unbind NFC keycard linked to this room" class="px-2.5 py-1.5 rounded-xl bg-slate-200 hover:bg-slate-300 border border-slate-300 text-slate-800 font-extrabold text-[10px] sm:text-xs">Reset Card</button>
             <button type="button" onclick="openInhouseEditorModal('${escapeHtml(vm.room_number)}')" title="Edit Guest In-House & Pax" class="px-2.5 py-1.5 rounded-xl bg-amber-100 hover:bg-amber-200 border border-amber-300 text-amber-950 font-extrabold text-[10px] sm:text-xs">Edit In-House</button>
             <button type="button" onclick="closeQuickRoomSheet()" title="Close Panel" class="sm:hidden w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-black text-xs flex items-center justify-center">✕</button>
           </div>
@@ -2537,11 +2538,42 @@
         await webNfcReader.scan({ signal: webNfcAbortController.signal });
 
         webNfcReader.onreading = (event) => {
+          const rawSerial = String(event?.serialNumber || "").trim();
           const uid = normalizeNfcUid(event?.serialNumber, event?.message);
-          if (!uid) {
-            showToast("Card detected on tablet NFC, but card UID could not be read (check if card is 13.56 MHz MIFARE).", "warn");
+
+          // Check if the NFC tag has an NDEF room tag like "ROOM:505" or "505"
+          let ndefRoom = "";
+          try {
+            const records = event?.message?.records || [];
+            for (const rec of records) {
+              if (rec.data) {
+                const txt = new TextDecoder(rec.encoding || "utf-8").decode(rec.data).trim().toUpperCase();
+                const m = txt.match(/^(?:ROOM[:\s-]*)?(\d{3,4})$/);
+                if (m && HOTEL_ROOM_CATALOG[normalizeVhpRoomNumber(m[1])]) {
+                  ndefRoom = normalizeVhpRoomNumber(m[1]);
+                  break;
+                }
+              }
+            }
+          } catch (_) {}
+
+          if (ndefRoom) {
+            const rfidEl = document.getElementById("rfidInput");
+            if (rfidEl) {
+              rfidEl.value = ndefRoom;
+              setTimeout(() => { if (rfidEl.value === ndefRoom) rfidEl.value = ""; }, 1200);
+            }
+            handleRfidScan(ndefRoom);
             return;
           }
+
+          if (!uid) {
+            showToast("Card tapped on NFC, but chip serial is hidden by OS/Onity encryption. Type room number or pair manually.", "warn");
+            const rfidEl = document.getElementById("rfidInput");
+            if (rfidEl) rfidEl.focus();
+            return;
+          }
+
           const rfidEl = document.getElementById("rfidInput");
           if (rfidEl) {
             rfidEl.value = uid;
@@ -2589,6 +2621,19 @@
       if (!uid) return;
       if (!sb) return showToast("Please configure Supabase connection first.", "error");
 
+      // If staff types a room number directly into Tap Onity keycard... (e.g. "505"), open that room immediately
+      const normalizedRoom = normalizeVhpRoomNumber(uid);
+      if (/^\d{3,4}$/.test(uid) && HOTEL_ROOM_CATALOG[normalizedRoom]) {
+        const vmRoom = buildRoomViewModel(normalizedRoom);
+        if (vmRoom.is_locked_full) {
+          return showToast(`Room ${vmRoom.room_number} is full (${vmRoom.used_pax}/${MAX_PAX_PER_ROOM} Pax) and locked.`, "error");
+        }
+        renderSelectedRoomPanel(vmRoom, true);
+        renderRoomMatrix();
+        showToast(`Room ${vmRoom.room_number} selected (${vmRoom.guest_name}).`, "success");
+        return;
+      }
+
       const now = Date.now();
       const prevTs = lastTapByUid.get(uid) || 0;
       if (now - prevTs < AUTO_TAP_COOLDOWN_MS) {
@@ -2596,38 +2641,69 @@
       }
       lastTapByUid.set(uid, now);
 
-      const bound = cardBindings.find(c => String(c.card_uid).toUpperCase() === uid);
-      if (bound) {
+      // Look up physical card UID in current date bindings OR permanent room-card registry ('0000-01-01')
+      let bound = cardBindings.find(c => String(c.card_uid).toUpperCase() === uid);
+      if (!bound && sb) {
+        try {
+          const permRes = await sb
+            .from("bf_card_bindings")
+            .select("*")
+            .eq("breakfast_date", "0000-01-01")
+            .eq("card_uid", uid)
+            .maybeSingle();
+          if (!permRes.error && permRes.data) {
+            bound = permRes.data;
+          }
+        } catch (_) {}
+      }
+
+      if (bound && bound.room_number) {
         const vm = buildRoomViewModel(bound.room_number);
         if (vm.is_locked_full) {
           showToast(`Room ${vm.room_number} is full (${vm.used_pax}/${MAX_PAX_PER_ROOM} Pax) and locked.`, "error");
           return;
         }
-        if (vm.is_occupied && vm.guest_name.trim().toLowerCase() === String(bound.guest_name).trim().toLowerCase()) {
-          renderSelectedRoomPanel(vm, true);
-          renderRoomMatrix();
 
-          const autoEnabled = document.getElementById("autoCheckinToggle")?.checked;
-          if (autoEnabled) {
-            if (vm.is_room_only || vm.remaining_pax <= 0) {
-              showToast(`Room ${vm.room_number}: manual check required (${vm.meal_plan} / balance ${vm.remaining_pax} pax).`, "warn");
-              return;
-            }
-            const paxInputEl = document.getElementById("paxInput");
-            if (paxInputEl) paxInputEl.value = "1";
-            await submitCheckin();
+        renderSelectedRoomPanel(vm, true);
+        renderRoomMatrix();
+
+        const autoEnabled = document.getElementById("autoCheckinToggle")?.checked;
+        if (autoEnabled) {
+          if (!vm.is_occupied || vm.is_room_only || vm.remaining_pax <= 0) {
+            showToast(`Room ${vm.room_number}: manual check required (${vm.meal_plan} / balance ${vm.remaining_pax} pax).`, "warn");
             return;
           }
-
-          showToast(`Onity keycard detected: Room ${vm.room_number} (Balance: ${vm.remaining_pax}/${vm.entitled_pax} Pax)`, "success");
+          const paxInputEl = document.getElementById("paxInput");
+          if (paxInputEl) paxInputEl.value = "1";
+          await submitCheckin();
           return;
         }
+
+        showToast(`NFC Keycard Detected → Room ${vm.room_number} (${vm.guest_name} • Balance: ${vm.remaining_pax}/${vm.entitled_pax} Pax)`, "success");
+        return;
       }
 
       pendingUid = uid;
       document.getElementById("pendingCardUid").textContent = uid;
+      // Default pairing dropdown to currently selected room (if any) instead of always 501
+      const pairSel = document.getElementById("pairRoomSelect");
+      if (pairSel && selectedRoom && selectedRoom.room_number) {
+        pairSel.value = selectedRoom.room_number;
+      }
       document.getElementById("pairingBox").classList.remove("hidden");
-      showToast("New Onity keycard detected. Select room to pair.", "warn");
+      showToast(`New keycard (${uid}) detected! Select the room number on the keycard and click Pair.`, "warn");
+    }
+
+    async function unbindRoomKeycard(roomNumber) {
+      if (!sb) return;
+      const rmStr = String(roomNumber);
+      const { error } = await sb
+        .from("bf_card_bindings")
+        .delete()
+        .eq("room_number", rmStr);
+      if (error) return showToast("Failed to reset keycard binding: " + error.message, "error");
+      await refreshAll();
+      showToast(`NFC Keycard binding for Room ${rmStr} cleared. Tap the card again to pair to the right room.`, "success");
     }
 
     async function confirmCardBinding() {
@@ -2635,13 +2711,23 @@
       const vm = buildRoomViewModel(roomNum);
       if (!pendingUid || !roomNum) return;
 
-      const { error } = await sb.from("bf_card_bindings").upsert({
-        breakfast_date: getDateVal(),
-        card_uid: pendingUid,
-        room_number: roomNum,
-        guest_name: vm.guest_name,
-        updated_at: new Date().toISOString()
-      }, { onConflict: "breakfast_date,card_uid" });
+      const nowIso = new Date().toISOString();
+      const { error } = await sb.from("bf_card_bindings").upsert([
+        {
+          breakfast_date: getDateVal(),
+          card_uid: pendingUid,
+          room_number: roomNum,
+          guest_name: vm.guest_name,
+          updated_at: nowIso
+        },
+        {
+          breakfast_date: "0000-01-01",
+          card_uid: pendingUid,
+          room_number: roomNum,
+          guest_name: `PERMANENT KEYCARD ROOM ${roomNum}`,
+          updated_at: nowIso
+        }
+      ], { onConflict: "breakfast_date,card_uid" });
 
       if (error) return showToast("Failed to pair keycard: " + error.message, "error");
 
@@ -4164,12 +4250,7 @@
         const { error } = await sb.from("bf_inhouse_master").upsert(payload, { onConflict: "breakfast_date,room_number" });
         if (error) return showToast("Failed to save to Supabase: " + error.message, "error");
 
-        for (const item of payload) {
-          const existing = cardBindings.find(c => String(c.room_number) === String(item.room_number));
-          if (existing && String(existing.guest_name).trim().toLowerCase() !== item.guest_name.toLowerCase()) {
-            await sb.from("bf_card_bindings").delete().eq("id", existing.id);
-          }
-        }
+        // Keep physical keycard -> room_number bindings intact across guest check-outs/check-ins
 
         showToast(`Successfully imported ${payload.length} rooms for ${bDate}.`, "success");
         await refreshAll();
