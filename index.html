@@ -358,13 +358,6 @@
           </button>
           <button
             type="button"
-            onclick="toggleConfigModal(true)"
-            class="bg-white/15 hover:bg-white/25 border border-white/25 text-white text-xs sm:text-sm font-bold px-3.5 py-2.5 rounded-xl transition min-h-[42px]"
-          >
-            Supabase
-          </button>
-          <button
-            type="button"
             id="btnStaffLogout"
             onclick="handleStaffLogout()"
             title="Sign out & lock screen"
@@ -507,7 +500,7 @@
 
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-2.5 items-stretch">
           <!-- Larger Prominent Search Box (Room, Guest Name, Company/TA + Voice + Enter) -->
-          <div class="relative flex items-center gap-2 lg:col-span-6">
+          <div class="relative flex items-center gap-2 lg:col-span-5">
             <input
               type="text"
               id="quickFilterInput"
@@ -523,7 +516,7 @@
               type="button"
               id="btnVoiceSearch"
               onclick="toggleVoiceSearch()"
-              title="Search by Voice — ucapkan nomor kamar atau nama tamu"
+              title="Search by Voice — say room number or guest name"
               class="shrink-0 bg-emerald-700 hover:bg-emerald-800 active:scale-95 text-white font-extrabold text-xs sm:text-sm px-3.5 sm:px-4 py-3 rounded-2xl transition shadow-sm min-h-[52px] inline-flex items-center gap-1.5"
             >
               <span id="voiceSearchIcon" class="w-2.5 h-2.5 rounded-full bg-emerald-200 inline-block"></span>
@@ -546,15 +539,25 @@
             ></div>
           </div>
 
-          <!-- Tap Onity Keycard Input -->
-          <div class="lg:col-span-3">
+          <!-- Tap Onity Keycard Input + Built-in Tablet Web NFC Button -->
+          <div class="flex items-center gap-2 lg:col-span-4">
             <input
               type="text"
               id="rfidInput"
               autocomplete="off"
               placeholder="Tap Onity keycard..."
-              class="bg-slate-50 border border-slate-300 focus:border-[#0b3d7a] focus:bg-white rounded-2xl px-3.5 py-3 text-sm font-mono text-slate-900 w-full focus:outline-none min-h-[52px]"
+              class="bg-slate-50 border border-slate-300 focus:border-[#0b3d7a] focus:bg-white rounded-2xl px-3.5 py-3 text-sm font-mono text-slate-900 flex-1 min-w-0 focus:outline-none min-h-[52px]"
             />
+            <button
+              type="button"
+              id="btnToggleWebNfc"
+              onclick="toggleWebNfcReader()"
+              title="Enable built-in Android Tablet NFC sensor to tap Onity 13.56MHz keycard directly on tablet"
+              class="shrink-0 bg-[#0b3d7a] hover:bg-[#082c59] active:scale-95 text-white font-extrabold text-xs px-3.5 py-3 rounded-2xl transition shadow-sm min-h-[52px] inline-flex items-center gap-1.5"
+            >
+              <span id="webNfcDot" class="w-2.5 h-2.5 rounded-full bg-sky-300 inline-block"></span>
+              <span id="webNfcLabel">Enable NFC</span>
+            </button>
           </div>
 
           <!-- Auto Tap Toggle -->
@@ -910,7 +913,7 @@
                 <option value="ko-KR">Korean (한국어)</option>
                 <option value="ar-SA">Arabic (العربية)</option>
               </optgroup>
-              <optgroup label="Bahasa Daerah Nusantara">
+              <optgroup label="Indonesian Regional Languages">
                 <option value="jv-ID">Bahasa Jawa (Krama Halus)</option>
                 <option value="bjn-ID">Bahasa Banjar (Kalimantan)</option>
                 <option value="su-ID">Bahasa Sunda (Lemes)</option>
@@ -923,20 +926,20 @@
           <div>
             <label class="block text-[11px] font-extrabold text-slate-700 mb-1">Voice Persona (Elegant Style)</label>
             <select id="voiceGenderSelect" onchange="onVoiceSettingsPreviewChange()" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs font-bold text-[#082f60] min-h-[42px]">
-              <option value="female_elegant">Wanita Elegance (Warm & Graceful)</option>
-              <option value="male_elegant">Pria Elegance (Deep & Authoritative)</option>
+              <option value="female_elegant">Female Elegance (Warm & Graceful)</option>
+              <option value="male_elegant">Male Elegance (Deep & Authoritative)</option>
             </select>
           </div>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label class="block text-[11px] font-extrabold text-slate-700 mb-1">Speech Speed (Kecepatan Bicara)</label>
+            <label class="block text-[11px] font-extrabold text-slate-700 mb-1">Speech Speed</label>
             <select id="voiceSpeedSelect" onchange="onVoiceSettingsPreviewChange()" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs font-bold text-[#082f60] min-h-[42px]">
-              <option value="normal">Normal (0.94x — Jelas & Tenang)</option>
-              <option value="medium">Medium (1.06x — Standar Bandara)</option>
-              <option value="fast">Cepat (1.20x — Cepat & Tegas)</option>
-              <option value="very_fast">Cepat Sekali (1.36x — Express)</option>
+              <option value="normal">Normal (0.94x — Clear & Calm)</option>
+              <option value="medium">Medium (1.06x — Airport Standard)</option>
+              <option value="fast">Fast (1.20x — Brisk & Crisp)</option>
+              <option value="very_fast">Very Fast (1.36x — Express)</option>
             </select>
           </div>
 
@@ -974,7 +977,7 @@
       <div class="flex items-start justify-between gap-2 border-b border-slate-100 pb-3">
         <div>
           <p class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Palladium Restaurant • Master & Pax Correction</p>
-          <h3 class="text-base sm:text-xl font-black text-[#082f60]">Edit Guest In-House & Koreksi Pax</h3>
+          <h3 class="text-base sm:text-xl font-black text-[#082f60]">Edit Guest In-House & Pax Correction</h3>
         </div>
         <button type="button" onclick="closeInhouseEditorModal()" class="text-slate-400 hover:text-slate-700 text-sm font-bold px-2">✕</button>
       </div>
@@ -1005,7 +1008,7 @@
       <div class="space-y-3 text-xs">
         <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
           <div class="sm:col-span-6">
-            <label class="block text-[11px] font-extrabold text-slate-700 mb-1">Guest Name (Nama Tamu)</label>
+            <label class="block text-[11px] font-extrabold text-slate-700 mb-1">Guest Name</label>
             <input type="text" id="ihEditGuestName" placeholder="Full guest name..." class="w-full bg-slate-50 border border-slate-300 focus:bg-white focus:border-[#0b3d7a] rounded-xl px-3 py-2 text-sm font-bold text-slate-900 min-h-[42px]" />
           </div>
           <div class="sm:col-span-3">
@@ -1013,7 +1016,7 @@
             <select id="ihEditEntitledPax" class="w-full bg-slate-50 border border-slate-300 focus:bg-white focus:border-[#0b3d7a] rounded-xl px-3 py-2 text-sm font-extrabold text-[#082f60] min-h-[42px]">
               <option value="0">0 Pax (Room Only)</option>
               <option value="1">1 Pax</option>
-              <option value="2">2 Pax (Maksimal)</option>
+              <option value="2">2 Pax (Maximum)</option>
             </select>
           </div>
           <div class="sm:col-span-3">
@@ -1097,7 +1100,7 @@
       <input type="hidden" id="editLogIdInput" />
       <div class="space-y-3 text-xs">
         <div>
-          <label class="block font-extrabold text-slate-700 mb-1">Actual Guests Entering (Pax Benar, Maks. 2 Pax/Kamar)</label>
+          <label class="block font-extrabold text-slate-700 mb-1">Actual Guests Entering (Max 2 Pax/Room)</label>
           <input type="number" id="editLogPaxInput" min="1" max="2" value="1" class="w-full bg-white border-2 border-[#0b3d7a] rounded-xl px-3 py-2 text-base font-black text-[#082f60]" />
         </div>
         <div>
@@ -1633,6 +1636,7 @@
         try { sb.removeChannel(realtimeChannel); } catch (_) {}
         realtimeChannel = null;
       }
+      stopWebNfcReader(true);
       masterList = [];
       cardBindings = [];
       checkinLogs = [];
@@ -2450,6 +2454,136 @@
       }).join("");
     }
 
+    // ==================== BUILT-IN TABLET WEB NFC (13.56 MHz ONITY / MIFARE) ====================
+    let webNfcReader = null;
+    let webNfcAbortController = null;
+    let isWebNfcActive = false;
+
+    function setWebNfcUiState(active) {
+      isWebNfcActive = active;
+      const btn = document.getElementById("btnToggleWebNfc");
+      const dot = document.getElementById("webNfcDot");
+      const label = document.getElementById("webNfcLabel");
+      if (!btn || !dot || !label) return;
+
+      if (active) {
+        btn.className = "shrink-0 bg-emerald-700 hover:bg-emerald-800 active:scale-95 text-white font-extrabold text-xs px-3.5 py-3 rounded-2xl transition shadow-md min-h-[52px] inline-flex items-center gap-1.5";
+        dot.className = "w-2.5 h-2.5 rounded-full bg-emerald-200 animate-ping inline-block";
+        label.textContent = "NFC Ready";
+      } else {
+        btn.className = "shrink-0 bg-[#0b3d7a] hover:bg-[#082c59] active:scale-95 text-white font-extrabold text-xs px-3.5 py-3 rounded-2xl transition shadow-sm min-h-[52px] inline-flex items-center gap-1.5";
+        dot.className = "w-2.5 h-2.5 rounded-full bg-sky-300 inline-block";
+        label.textContent = "Enable NFC";
+      }
+    }
+
+    function normalizeNfcUid(rawSerial, eventMessage = null) {
+      let serial = String(rawSerial || "").trim();
+      if (serial) {
+        return serial.replace(/[^0-9a-fA-F]/g, "").toUpperCase();
+      }
+      // Fallback: if tag has no serialNumber exposed, derive identifier from NDEF text/record payload
+      try {
+        const records = eventMessage?.records || [];
+        for (const rec of records) {
+          if (rec.data) {
+            const decoder = new TextDecoder(rec.encoding || "utf-8");
+            const txt = decoder.decode(rec.data).trim();
+            if (txt) return txt.replace(/[^0-9a-zA-Z_-]/g, "").toUpperCase();
+          }
+        }
+      } catch (_) {}
+      return "";
+    }
+
+    function stopWebNfcReader(silent = false) {
+      try {
+        if (webNfcAbortController) {
+          webNfcAbortController.abort();
+          webNfcAbortController = null;
+        }
+      } catch (_) {}
+      webNfcReader = null;
+      setWebNfcUiState(false);
+      localStorage.setItem("phb_web_nfc_wanted", "0");
+      if (!silent) {
+        showToast("Tablet NFC reader stopped.", "info");
+      }
+    }
+
+    async function startWebNfcReader(silent = false) {
+      if (!("NDEFReader" in window)) {
+        setWebNfcUiState(false);
+        if (!silent) {
+          showToast("Web NFC is only supported on Chrome for Android devices with an NFC chip (not iPad/Desktop). Use USB RFID Reader on PC/iPad.", "warn");
+        }
+        return false;
+      }
+
+      if (!window.isSecureContext) {
+        if (!silent) {
+          showToast("Web NFC requires an HTTPS connection (Vercel URL).", "error");
+        }
+        return false;
+      }
+
+      try {
+        if (webNfcAbortController) {
+          try { webNfcAbortController.abort(); } catch (_) {}
+        }
+        webNfcAbortController = new AbortController();
+        webNfcReader = new NDEFReader();
+
+        await webNfcReader.scan({ signal: webNfcAbortController.signal });
+
+        webNfcReader.onreading = (event) => {
+          const uid = normalizeNfcUid(event?.serialNumber, event?.message);
+          if (!uid) {
+            showToast("Card detected on tablet NFC, but card UID could not be read (check if card is 13.56 MHz MIFARE).", "warn");
+            return;
+          }
+          const rfidEl = document.getElementById("rfidInput");
+          if (rfidEl) {
+            rfidEl.value = uid;
+            setTimeout(() => { if (rfidEl.value === uid) rfidEl.value = ""; }, 1200);
+          }
+          handleRfidScan(uid);
+        };
+
+        webNfcReader.onreadingerror = () => {
+          showToast("NFC read error — hold the Onity keycard steady against the back NFC sensor of the tablet.", "warn");
+        };
+
+        setWebNfcUiState(true);
+        localStorage.setItem("phb_web_nfc_wanted", "1");
+        if (!silent) {
+          showToast("Tablet NFC Active! Tap your Onity 13.56MHz keycard against the back of the tablet.", "success");
+        }
+        return true;
+      } catch (err) {
+        setWebNfcUiState(false);
+        const msg = err?.message || String(err);
+        if (!silent) {
+          if (err?.name === "NotAllowedError") {
+            showToast("NFC permission denied. Please allow NFC access in Chrome site settings and ensure NFC is turned ON in Android settings.", "error");
+          } else if (err?.name === "NotSupportedError") {
+            showToast("This device has no NFC hardware or NFC is disabled in Android Settings.", "warn");
+          } else {
+            showToast("Failed to start Web NFC: " + msg, "error");
+          }
+        }
+        return false;
+      }
+    }
+
+    async function toggleWebNfcReader() {
+      if (isWebNfcActive) {
+        stopWebNfcReader(false);
+      } else {
+        await startWebNfcReader(false);
+      }
+    }
+
     async function handleRfidScan(uidRaw) {
       const uid = String(uidRaw || "").trim().toUpperCase();
       if (!uid) return;
@@ -2684,7 +2818,7 @@
                 title="Hapus transaksi salah input (buka kunci kamar jika penuh)"
                 class="px-2 py-1 rounded-lg bg-rose-100 hover:bg-rose-200 border border-rose-300 text-[11px] font-extrabold text-rose-800 transition"
               >
-                Hapus
+                Delete
               </button>
             </div>
           </div>
@@ -2891,14 +3025,14 @@
       if (exactRoom) {
         selectSearchResultRoom(exactRoom.room_number);
         stopVoiceSearch();
-        showToast(`Voice: Room ${exactRoom.room_number} (${exactRoom.guest_name}) terbuka otomatis.`, "success");
+        showToast(`Voice: Room ${exactRoom.room_number} (${exactRoom.guest_name}) opened automatically.`, "success");
         return;
       }
 
       if (isFinal && matches.length === 1) {
         selectSearchResultRoom(matches[0].room_number);
         stopVoiceSearch();
-        showToast(`Voice: Room ${matches[0].room_number} (${matches[0].guest_name}) ditemukan otomatis.`, "success");
+        showToast(`Voice: Room ${matches[0].room_number} (${matches[0].guest_name}) found automatically.`, "success");
       } else if (isFinal) {
         stopVoiceSearch();
         if (matches.length > 1) {
@@ -3056,13 +3190,13 @@
         statusBadge.textContent = `LOCKED FULL (${vm.used_pax}/${MAX_PAX_PER_ROOM} Pax)`;
       } else {
         statusBadge.className = "text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800";
-        statusBadge.textContent = `Masuk: ${vm.used_pax}/${MAX_PAX_PER_ROOM} Pax`;
+        statusBadge.textContent = `Checked-In: ${vm.used_pax}/${MAX_PAX_PER_ROOM} Pax`;
       }
 
       const roomLogs = checkinLogs.filter(l => String(l.room_number) === String(roomNumber));
       const listEl = document.getElementById("ihEditorRoomLogsList");
       if (!roomLogs.length) {
-        listEl.innerHTML = `<div class="text-xs text-slate-400 py-3 text-center">Belum ada transaksi check-in untuk Room ${escapeHtml(roomNumber)}.</div>`;
+        listEl.innerHTML = `<div class="text-xs text-slate-400 py-3 text-center">No check-in transactions recorded for Room ${escapeHtml(roomNumber)} yet.</div>`;
         return;
       }
 
@@ -3088,7 +3222,7 @@
                 onclick="deleteCheckinLogEntry('${escapeHtml(String(l.id))}')"
                 class="px-2 py-1 rounded-lg bg-rose-100 hover:bg-rose-200 border border-rose-300 text-[11px] font-extrabold text-rose-800"
               >
-                Hapus
+                Delete
               </button>
             </div>
           </div>
@@ -4157,6 +4291,9 @@
     document.addEventListener("visibilitychange", () => {
       if (!document.hidden && sb && currentAuthUser) {
         syncVoiceSettingsFromCloud();
+        if (localStorage.getItem("phb_web_nfc_wanted") === "1" && !isWebNfcActive) {
+          startWebNfcReader(true);
+        }
       }
     });
 
