@@ -257,9 +257,19 @@
           <h1 class="text-lg sm:text-2xl md:text-3xl font-bold text-white mt-0.5">Palladium Restaurant • Breakfast Welcome Screen</h1>
         </div>
       </div>
-      <div class="text-right ml-auto">
-        <div id="monitorClock" class="text-lg sm:text-2xl md:text-3xl font-mono font-bold text-white">00:00:00 WITA</div>
-        <button onclick="switchMode('greeter')" class="mt-1 text-xs text-sky-200 hover:text-white underline">Back to Greeter Console</button>
+      <div class="flex flex-wrap items-center justify-end gap-2 ml-auto">
+        <button
+          type="button"
+          id="btnGuestMonitorNfc"
+          onclick="toggleWebNfcReader()"
+          class="bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs px-3.5 py-2.5 rounded-xl shadow transition"
+        >
+          Tap / Enable NFC
+        </button>
+        <div class="text-right">
+          <div id="monitorClock" class="text-lg sm:text-2xl md:text-3xl font-mono font-bold text-white">00:00:00 WITA</div>
+          <button type="button" onclick="switchMode('greeter')" class="mt-0.5 text-xs text-sky-200 hover:text-white underline">Back to Greeter Console</button>
+        </div>
       </div>
     </div>
 
@@ -285,6 +295,76 @@
         </div>
       </div>
     </div>
+
+    
+      <!-- Guest Screen Pop-Up Check-In & Pairing Modal (Appears immediately when a card is tapped on Guest Screen) -->
+      <div id="guestTapPopupModal" class="hidden fixed inset-0 z-[65] bg-slate-950/75 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5 text-slate-900">
+        <div class="bg-white border-2 border-[#0b3d7a] rounded-3xl max-w-xl w-full p-5 sm:p-6 space-y-4 shadow-2xl">
+          <div class="flex items-start justify-between gap-2 border-b border-slate-200 pb-3">
+            <div>
+              <span class="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase bg-sky-100 text-[#082f60] mb-1">
+                ONITY CARD / GUEST CHECK-IN POP-UP
+              </span>
+              <h3 id="guestPopupRoomTitle" class="text-2xl sm:text-3xl font-black text-[#082f60]">Room -</h3>
+              <div id="guestPopupGuestName" class="text-sm sm:text-base font-bold text-slate-800 mt-0.5">-</div>
+            </div>
+            <button type="button" onclick="closeGuestTapPopup()" class="px-3 py-1.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 font-extrabold text-xs">
+              Close ✕
+            </button>
+          </div>
+
+          <div id="guestPopupMetaBar" class="grid grid-cols-3 gap-2 bg-slate-50 border border-slate-200 rounded-2xl p-3 text-xs">
+            <div>
+              <div class="text-[9px] font-extrabold uppercase text-slate-400">TYPE / ARGT</div>
+              <div id="guestPopupTypeArgt" class="font-extrabold text-[#082f60] mt-0.5">-</div>
+            </div>
+            <div>
+              <div class="text-[9px] font-extrabold uppercase text-slate-400">ENT / USED / BAL</div>
+              <div id="guestPopupPaxBalance" class="font-extrabold text-emerald-700 mt-0.5">-</div>
+            </div>
+            <div>
+              <div class="text-[9px] font-extrabold uppercase text-slate-400">COMPANY / STAY</div>
+              <div id="guestPopupCompanyStay" class="font-bold text-slate-700 truncate mt-0.5">-</div>
+            </div>
+          </div>
+
+          <!-- Unpaired Card Room Picker inside Guest Pop-Up (No default 501) -->
+          <div id="guestPopupPairSection" class="hidden rounded-2xl bg-amber-50 border-2 border-amber-400 p-3.5 space-y-2.5">
+            <div class="text-xs font-extrabold text-amber-950">
+              Kartu Terdeteksi (UID: <span id="guestPopupPendingUid" class="font-mono underline"></span>) — Pilih nomor kamar asli di kartu ini:
+            </div>
+            <div class="flex flex-col sm:flex-row gap-2">
+              <input
+                type="text"
+                id="guestPopupRoomDirectInput"
+                inputmode="numeric"
+                placeholder="Ketik nomor kamar (misal: 505, 801)..."
+                oninput="syncGuestPopupSelect(this.value)"
+                class="sm:w-44 bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs font-bold text-[#082f60] min-h-[42px]"
+              />
+              <select id="guestPopupRoomSelect" onchange="if(this.value){document.getElementById('guestPopupRoomDirectInput').value=this.value;}" class="flex-1 bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs font-bold text-slate-900 min-h-[42px]"></select>
+              <button type="button" onclick="confirmGuestPopupBinding()" class="bg-[#0b3d7a] hover:bg-[#082c59] text-white font-extrabold text-xs px-4 py-2 rounded-xl min-h-[42px]">
+                Pair & Pop Up
+              </button>
+            </div>
+          </div>
+
+          <!-- Check-In Form Matching Feature Layout (Pax, Note, CHECK IN ROOM <num>) -->
+          <div id="guestPopupCheckinForm" class="grid grid-cols-12 gap-2.5 items-end pt-1">
+            <div class="col-span-4 sm:col-span-3">
+              <label id="guestPopupPaxLabel" class="block text-[11px] font-bold text-slate-700 mb-1">Pax (Max 2)</label>
+              <input type="number" id="guestPopupPaxInput" min="1" max="2" value="1" onkeydown="if(event.key==='Enter'){event.preventDefault();submitGuestPopupCheckin();}" class="w-full bg-white border-2 border-[#0b3d7a]/70 focus:border-[#0b3d7a] rounded-2xl px-3 py-2.5 text-base font-extrabold text-slate-900 min-h-[48px]" />
+            </div>
+            <div class="col-span-8 sm:col-span-4">
+              <label class="block text-[11px] font-bold text-slate-700 mb-1">Note</label>
+              <input type="text" id="guestPopupNoteInput" placeholder="Optional note" onkeydown="if(event.key==='Enter'){event.preventDefault();submitGuestPopupCheckin();}" class="w-full bg-white border border-slate-300 focus:border-[#0b3d7a] rounded-2xl px-3.5 py-2.5 text-xs sm:text-sm text-slate-900 min-h-[48px]" />
+            </div>
+            <button type="button" id="btnGuestPopupCheckin" onclick="submitGuestPopupCheckin()" class="col-span-12 sm:col-span-5 w-full bg-[#0b3d7a] hover:bg-[#082c59] text-white font-black py-3 px-4 rounded-2xl text-xs sm:text-sm transition shadow-md min-h-[48px] uppercase tracking-wide">
+              CHECK IN ROOM
+            </button>
+          </div>
+        </div>
+      </div>
 
     <div class="text-center text-xs md:text-sm text-sky-100">
       Enjoy your breakfast at Palladium Restaurant • <span id="monitorDateLabel"></span>
@@ -2355,8 +2435,8 @@
             <div class="text-xs sm:text-base font-bold text-slate-900 truncate">${escapeHtml(vm.guest_name)}</div>
           </div>
 
-          <div class="flex items-start gap-2 shrink-0">
-            <div class="text-right">
+          <div class="flex flex-wrap items-center justify-end gap-1.5 shrink-0">
+            <div class="text-right mr-1">
               <div class="text-[10px] font-semibold text-slate-500">Ent / Used / Bal</div>
               <div class="text-sm sm:text-lg font-extrabold text-slate-900">
                 ${vm.entitled_pax} <span class="text-slate-400">/</span> <span class="text-[#0b3d7a]">${vm.entitled_consumed}</span> <span class="text-slate-400">/</span> <span class="${vm.remaining_pax > 0 ? "text-emerald-700" : "text-rose-700"}">${vm.remaining_pax} Pax</span>
@@ -2367,8 +2447,8 @@
                 </div>
               ` : ""}
             </div>
+            <button type="button" onclick="unbindRoomKeycard('${escapeHtml(vm.room_number)}')" title="Reset/Unbind NFC keycard linked to this room" class="px-2.5 py-1.5 rounded-xl bg-rose-100 hover:bg-rose-200 border border-rose-300 text-rose-900 font-extrabold text-[10px] sm:text-xs">Reset Card</button>
             <button type="button" onclick="writeRoomToNfcCard('${escapeHtml(vm.room_number)}')" title="Tulis nomor kamar ke kartu/tag NFC NDEF agar otomatis muncul saat di-tap" class="px-2.5 py-1.5 rounded-xl bg-emerald-100 hover:bg-emerald-200 border border-emerald-300 text-emerald-950 font-extrabold text-[10px] sm:text-xs">Write NFC</button>
-            <button type="button" onclick="unbindRoomKeycard('${escapeHtml(vm.room_number)}')" title="Reset/Unbind NFC keycard linked to this room" class="px-2.5 py-1.5 rounded-xl bg-slate-200 hover:bg-slate-300 border border-slate-300 text-slate-800 font-extrabold text-[10px] sm:text-xs">Reset Card</button>
             <button type="button" onclick="openInhouseEditorModal('${escapeHtml(vm.room_number)}')" title="Edit Guest In-House & Pax" class="px-2.5 py-1.5 rounded-xl bg-amber-100 hover:bg-amber-200 border border-amber-300 text-amber-950 font-extrabold text-[10px] sm:text-xs">Edit In-House</button>
             <button type="button" onclick="closeQuickRoomSheet()" title="Close Panel" class="sm:hidden w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-black text-xs flex items-center justify-center">✕</button>
           </div>
@@ -2650,6 +2730,211 @@
       }
     }
 
+
+    let guestPopupRoomNum = null;
+
+    function isGuestScreenMode() {
+      const gv = document.getElementById("guestMonitorView");
+      return gv && !gv.classList.contains("hidden");
+    }
+
+    function closeGuestTapPopup() {
+      guestPopupRoomNum = null;
+      const modal = document.getElementById("guestTapPopupModal");
+      if (modal) modal.classList.add("hidden");
+    }
+
+    function syncGuestPopupSelect(rawVal) {
+      const cleaned = normalizeVhpRoomNumber(String(rawVal || "").trim());
+      const sel = document.getElementById("guestPopupRoomSelect");
+      if (!sel || !cleaned) return;
+      if (Array.from(sel.options).some(o => o.value === cleaned)) {
+        sel.value = cleaned;
+      }
+    }
+
+    function populateGuestPopupSelect(selectedVal = "") {
+      const sel = document.getElementById("guestPopupRoomSelect");
+      if (!sel) return;
+      const rooms = getAllKnownRoomNumbers();
+      sel.innerHTML = `<option value="">-- Pilih Nomor Kamar Kartu Ini --</option>` + rooms.map(rm => {
+        const vm = buildRoomViewModel(rm);
+        return `<option value="${escapeHtml(rm)}">Room ${escapeHtml(rm)} (${escapeHtml(vm.raw_room_type)}) — ${escapeHtml(vm.guest_name)} (${vm.entitled_pax} Pax)</option>`;
+      }).join("");
+      sel.value = selectedVal && Array.from(sel.options).some(o => o.value === String(selectedVal)) ? String(selectedVal) : "";
+    }
+
+    function openGuestTapPopupForRoom(roomNumber) {
+      const vm = buildRoomViewModel(roomNumber);
+      guestPopupRoomNum = vm.room_number;
+      selectedRoom = vm;
+      updateGuestMonitor(vm);
+
+      const modal = document.getElementById("guestTapPopupModal");
+      const pairSec = document.getElementById("guestPopupPairSection");
+      const formSec = document.getElementById("guestPopupCheckinForm");
+      if (!modal) return;
+
+      if (pairSec) pairSec.classList.add("hidden");
+      if (formSec) formSec.classList.remove("hidden");
+
+      document.getElementById("guestPopupRoomTitle").textContent = `Room ${vm.room_number}`;
+      document.getElementById("guestPopupGuestName").textContent = vm.guest_name;
+      document.getElementById("guestPopupTypeArgt").textContent = `${vm.raw_room_type} • ${vm.meal_plan}`;
+      document.getElementById("guestPopupPaxBalance").textContent = `${vm.entitled_pax} / ${vm.entitled_consumed} / ${vm.remaining_pax} Pax`;
+      document.getElementById("guestPopupCompanyStay").textContent = `${vm.company_name} (${vm.check_in_date} – ${vm.check_out_date})`;
+
+      const maxNow = Math.max(1, vm.remaining_room_cap || MAX_PAX_PER_ROOM);
+      const defPax = Math.min(maxNow, vm.is_occupied ? (vm.remaining_pax > 0 ? vm.remaining_pax : 1) : 1);
+      const paxLbl = document.getElementById("guestPopupPaxLabel");
+      const paxInp = document.getElementById("guestPopupPaxInput");
+      const noteInp = document.getElementById("guestPopupNoteInput");
+      const btnCi = document.getElementById("btnGuestPopupCheckin");
+
+      if (paxLbl) paxLbl.textContent = `Pax (Max ${maxNow})`;
+      if (paxInp) {
+        paxInp.max = String(maxNow);
+        paxInp.value = String(defPax);
+      }
+      if (noteInp) noteInp.value = "";
+      if (btnCi) {
+        btnCi.textContent = `CHECK IN ROOM ${vm.room_number}`;
+        btnCi.disabled = vm.is_locked_full;
+      }
+
+      modal.classList.remove("hidden");
+      setTimeout(() => {
+        paxInp?.focus();
+        paxInp?.select();
+      }, 60);
+    }
+
+    function openGuestTapPopupForPairing(uid) {
+      guestPopupRoomNum = null;
+      selectedRoom = null;
+      const modal = document.getElementById("guestTapPopupModal");
+      const pairSec = document.getElementById("guestPopupPairSection");
+      const formSec = document.getElementById("guestPopupCheckinForm");
+      if (!modal) return;
+
+      document.getElementById("guestPopupRoomTitle").textContent = "Pilih Nomor Kamar Kartu";
+      document.getElementById("guestPopupGuestName").textContent = "Tap kartu terdeteksi — tentukan nomor kamar asli";
+      document.getElementById("guestPopupTypeArgt").textContent = "-";
+      document.getElementById("guestPopupPaxBalance").textContent = "-";
+      document.getElementById("guestPopupCompanyStay").textContent = "-";
+      document.getElementById("guestPopupPendingUid").textContent = uid;
+
+      const directEl = document.getElementById("guestPopupRoomDirectInput");
+      if (directEl) directEl.value = "";
+      populateGuestPopupSelect("");
+
+      if (pairSec) pairSec.classList.remove("hidden");
+      if (formSec) formSec.classList.add("hidden");
+
+      modal.classList.remove("hidden");
+      setTimeout(() => directEl?.focus(), 60);
+    }
+
+    async function confirmGuestPopupBinding() {
+      const directVal = normalizeVhpRoomNumber((document.getElementById("guestPopupRoomDirectInput")?.value || "").trim());
+      const selectVal = (document.getElementById("guestPopupRoomSelect")?.value || "").trim();
+      const roomNum = directVal || selectVal;
+      if (!pendingUid) return showToast("Tap kartu NFC terlebih dahulu.", "warn");
+      if (!roomNum) return showToast("Pilih atau ketik nomor kamar asli yang sesuai dengan kartu.", "warn");
+
+      const vm = buildRoomViewModel(roomNum);
+      const nowIso = new Date().toISOString();
+      const { error } = await sb.from("bf_card_bindings").upsert([
+        {
+          breakfast_date: getDateVal(),
+          card_uid: pendingUid,
+          room_number: roomNum,
+          guest_name: vm.guest_name,
+          updated_at: nowIso
+        },
+        {
+          breakfast_date: "0000-01-01",
+          card_uid: pendingUid,
+          room_number: roomNum,
+          guest_name: `PERMANENT KEYCARD ROOM ${roomNum}`,
+          updated_at: nowIso
+        }
+      ], { onConflict: "breakfast_date,card_uid" });
+
+      if (error) return showToast("Failed to pair keycard: " + error.message, "error");
+      pendingUid = null;
+      document.getElementById("pairingBox")?.classList.add("hidden");
+      await refreshAll();
+      openGuestTapPopupForRoom(roomNum);
+      showToast(`Kartu terikat ke Room ${roomNum}.`, "success");
+    }
+
+    async function submitGuestPopupCheckin() {
+      if (!guestPopupRoomNum) return;
+      const vm = buildRoomViewModel(guestPopupRoomNum);
+      selectedRoom = vm;
+      const paxVal = document.getElementById("guestPopupPaxInput")?.value || "1";
+      const noteVal = document.getElementById("guestPopupNoteInput")?.value || "";
+
+      // Ensure paxInput & noteInput exist in DOM even if greeter panel isn't visible
+      let paxHidden = document.getElementById("paxInput");
+      let noteHidden = document.getElementById("noteInput");
+      if (paxHidden) paxHidden.value = paxVal;
+      if (noteHidden) noteHidden.value = noteVal;
+
+      // Temporarily override read values via a clean helper or direct submission
+      const paxEntered = Math.max(1, parseInt(paxVal, 10));
+      if (vm.is_locked_full) {
+        return showToast(`Room ${vm.room_number} sudah penuh (${vm.used_pax}/${MAX_PAX_PER_ROOM} Pax).`, "error");
+      }
+      if (vm.used_pax + paxEntered > MAX_PAX_PER_ROOM) {
+        return showToast(`Maksimal ${MAX_PAX_PER_ROOM} Pax per kamar. Sisa kuota: ${vm.remaining_room_cap} Pax.`, "error");
+      }
+
+      const bDate = getDateVal();
+      const prevBreakdown = getRoomCheckinBreakdown(vm.room_number);
+      const entitled = Number(vm.entitled_pax || 0);
+      const isRoomOnlyRoom = !vm.is_occupied || vm.meal_plan === "RO" || entitled <= 0;
+
+      let paxExtra = 0;
+      let paxRoomOnly = 0;
+      let status = "VALID";
+      if (isRoomOnlyRoom) {
+        paxRoomOnly = paxEntered;
+        status = vm.is_occupied ? "ROOM_ONLY" : "MANUAL_CHECK";
+      } else {
+        const availableQuota = Math.max(0, entitled - prevBreakdown.entitled_consumed);
+        paxExtra = Math.max(0, paxEntered - availableQuota);
+        status = paxExtra > 0 ? "EXTRA_PAX" : "VALID";
+      }
+
+      const insertPayload = {
+        breakfast_date: bDate,
+        room_number: vm.room_number,
+        guest_name: vm.guest_name,
+        card_uid: vm.card_uid,
+        entitled_pax: entitled,
+        pax_entered: paxEntered,
+        pax_extra: paxExtra,
+        pax_room_only: paxRoomOnly,
+        status,
+        greeter_note: (noteVal || "").trim() || null
+      };
+
+      let { error } = await sb.from("bf_checkin_logs").insert(insertPayload);
+      if (error && String(error.message || "").includes("pax_room_only")) {
+        delete insertPayload.pax_room_only;
+        const retry = await sb.from("bf_checkin_logs").insert(insertPayload);
+        error = retry.error;
+      }
+      if (error) return showToast("Check-in failed: " + error.message, "error");
+
+      speakCheckinWelcome(vm.guest_name, vm.room_number);
+      showToast(`Check-in berhasil: Room ${vm.room_number} (${paxEntered} Pax).`, "success");
+      closeGuestTapPopup();
+      await refreshAll();
+    }
+
     async function handleRfidScan(uidRaw) {
       const uid = String(uidRaw || "").trim().toUpperCase();
       if (!uid) return;
@@ -2662,8 +2947,12 @@
         if (vmRoom.is_locked_full) {
           return showToast(`Room ${vmRoom.room_number} is full (${vmRoom.used_pax}/${MAX_PAX_PER_ROOM} Pax) and locked.`, "error");
         }
-        renderSelectedRoomPanel(vmRoom, true);
-        renderRoomMatrix();
+        if (isGuestScreenMode()) {
+          openGuestTapPopupForRoom(vmRoom.room_number);
+        } else {
+          renderSelectedRoomPanel(vmRoom, true);
+          renderRoomMatrix();
+        }
         showToast(`Room ${vmRoom.room_number} selected (${vmRoom.guest_name}).`, "success");
         return;
       }
@@ -2698,8 +2987,12 @@
           return;
         }
 
-        renderSelectedRoomPanel(vm, true);
-        renderRoomMatrix();
+        if (isGuestScreenMode()) {
+          openGuestTapPopupForRoom(vm.room_number);
+        } else {
+          renderSelectedRoomPanel(vm, true);
+          renderRoomMatrix();
+        }
 
         const autoEnabled = document.getElementById("autoCheckinToggle")?.checked;
         if (autoEnabled) {
@@ -2725,9 +3018,13 @@
       if (directInp) directInp.value = "";
       const pairSel = document.getElementById("pairRoomSelect");
       if (pairSel) pairSel.value = "";
-      const pairBox = document.getElementById("pairingBox");
-      pairBox.classList.remove("hidden");
-      pairBox.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      if (isGuestScreenMode()) {
+        openGuestTapPopupForPairing(uid);
+      } else {
+        const pairBox = document.getElementById("pairingBox");
+        pairBox.classList.remove("hidden");
+        pairBox.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }
       showToast(`Kartu di-tap! Ketik atau pilih nomor kamar asli di kartu ini lalu klik "Pair Card & Open Room".`, "warn");
     }
 
