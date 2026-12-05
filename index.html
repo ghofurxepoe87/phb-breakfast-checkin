@@ -571,17 +571,25 @@
         </div>
       </div>
 
-      <!-- Pairing Box when new UID is tapped -->
-      <div id="pairingBox" class="hidden rounded-xl bg-amber-50 border border-amber-300 p-3.5 space-y-2.5">
-        <div class="text-xs font-bold text-amber-900">
-          New Onity Keycard Detected: <span id="pendingCardUid" class="font-mono underline"></span>
+      <!-- Pairing Box when a keycard is tapped -->
+      <div id="pairingBox" class="hidden rounded-xl bg-amber-50 border-2 border-amber-400 p-3.5 space-y-2.5 shadow-md">
+        <div class="text-xs font-extrabold text-amber-950">
+          Keycard Detected (UID: <span id="pendingCardUid" class="font-mono underline"></span>) — Select the actual room number printed on this card:
         </div>
         <div class="flex flex-col sm:flex-row gap-2">
-          <select id="pairRoomSelect" class="flex-1 bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-900 min-h-[42px]"></select>
-          <button onclick="confirmCardBinding()" class="bg-[#0b3d7a] hover:bg-[#082c59] text-white font-bold text-xs px-4 py-2 rounded-xl min-h-[42px]">
-            Pair Card & Select Room
+          <input
+            type="text"
+            id="pairRoomDirectInput"
+            inputmode="numeric"
+            placeholder="Ketik nomor kamar (misal: 505, 508)..."
+            oninput="syncPairSelectFromDirectInput(this.value)"
+            class="sm:w-48 bg-white border border-slate-300 focus:border-[#0b3d7a] rounded-xl px-3 py-2 text-xs font-bold text-[#082f60] min-h-[42px]"
+          />
+          <select id="pairRoomSelect" class="flex-1 bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs font-bold text-slate-900 min-h-[42px]"></select>
+          <button type="button" onclick="confirmCardBinding()" class="bg-[#0b3d7a] hover:bg-[#082c59] text-white font-extrabold text-xs px-4 py-2 rounded-xl min-h-[42px]">
+            Pair Card & Open Room
           </button>
-          <button onclick="cancelCardBinding()" class="bg-slate-200 text-slate-800 text-xs font-semibold px-3 py-2 rounded-xl min-h-[42px]">
+          <button type="button" onclick="cancelCardBinding()" class="bg-slate-200 text-slate-800 text-xs font-semibold px-3 py-2 rounded-xl min-h-[42px]">
             Cancel
           </button>
         </div>
@@ -2446,13 +2454,29 @@
       }
     }
 
+    function syncPairSelectFromDirectInput(rawVal) {
+      const cleaned = normalizeVhpRoomNumber(String(rawVal || "").trim());
+      const sel = document.getElementById("pairRoomSelect");
+      if (!sel || !cleaned) return;
+      const exists = Array.from(sel.options).some(opt => opt.value === cleaned);
+      if (exists) {
+        sel.value = cleaned;
+      }
+    }
+
     function populatePairingSelect() {
       const sel = document.getElementById("pairRoomSelect");
       const rooms = getAllKnownRoomNumbers();
-      sel.innerHTML = rooms.map(rm => {
+      const prevVal = sel.value;
+      sel.innerHTML = `<option value="">-- Pilih Nomor Kamar Kartu Ini --</option>` + rooms.map(rm => {
         const vm = buildRoomViewModel(rm);
         return `<option value="${escapeHtml(rm)}">Room ${escapeHtml(rm)} (${escapeHtml(vm.raw_room_type)}) — ${escapeHtml(vm.guest_name)} (${vm.entitled_pax} Pax)</option>`;
       }).join("");
+      if (prevVal && Array.from(sel.options).some(o => o.value === prevVal)) {
+        sel.value = prevVal;
+      } else {
+        sel.value = "";
+      }
     }
 
     // ==================== BUILT-IN TABLET WEB NFC (13.56 MHz ONITY / MIFARE) ====================
@@ -2567,11 +2591,20 @@
             return;
           }
 
-          // Android Chrome Web NFC often returns empty serialNumber on encrypted/raw MIFARE Onity cards.
-          // Generate a unique card tag ID per tap so each card can be paired to its OWN room number (e.g. 505, 506, 507...)
-          // instead of failing with empty UID or defaulting to Room 501.
+          // If serialNumber is empty on Android Chrome Web NFC, build a consistent fingerprint from NDEF records
+          // or mediaType so tapping the same physical card again matches its saved room binding.
           if (!uid) {
-            uid = "NFC-" + Date.now().toString(36).toUpperCase();
+            try {
+              const recs = event?.message?.records || [];
+              const sigParts = recs.map(r => `${r.recordType || "rec"}:${r.mediaType || ""}:${r.data ? r.data.byteLength : 0}`);
+              if (sigParts.length) {
+                uid = "TAG-" + sigParts.join("_").replace(/[^A-Za-z0-9_-]/g, "").toUpperCase();
+              } else {
+                uid = "ONITY-NOUID";
+              }
+            } catch (_) {
+              uid = "ONITY-NOUID";
+            }
           }
 
           const rfidEl = document.getElementById("rfidInput");
@@ -2687,14 +2720,14 @@
       selectedRoom = null;
       closeQuickRoomSheet();
       document.getElementById("pendingCardUid").textContent = uid;
+      const directInp = document.getElementById("pairRoomDirectInput");
+      if (directInp) directInp.value = "";
       const pairSel = document.getElementById("pairRoomSelect");
-      if (pairSel && pairSel.options.length > 0) {
-        pairSel.selectedIndex = 0;
-      }
+      if (pairSel) pairSel.value = "";
       const pairBox = document.getElementById("pairingBox");
       pairBox.classList.remove("hidden");
       pairBox.scrollIntoView({ behavior: "smooth", block: "nearest" });
-      showToast(`Keycard tapped! Choose the room number printed on this keycard and click "Pair Card & Select Room".`, "warn");
+      showToast(`Kartu di-tap! Ketik atau pilih nomor kamar asli di kartu ini lalu klik "Pair Card & Open Room".`, "warn");
     }
 
     async function unbindRoomKeycard(roomNumber) {
@@ -2710,9 +2743,12 @@
     }
 
     async function confirmCardBinding() {
-      const roomNum = document.getElementById("pairRoomSelect").value;
+      const directVal = normalizeVhpRoomNumber((document.getElementById("pairRoomDirectInput")?.value || "").trim());
+      const selectVal = (document.getElementById("pairRoomSelect")?.value || "").trim();
+      const roomNum = directVal || selectVal;
+      if (!pendingUid) return showToast("Tap kartu NFC terlebih dahulu.", "warn");
+      if (!roomNum) return showToast("Silakan pilih atau ketik nomor kamar asli yang sesuai dengan kartu terlebih dahulu.", "warn");
       const vm = buildRoomViewModel(roomNum);
-      if (!pendingUid || !roomNum) return;
 
       const nowIso = new Date().toISOString();
       const { error } = await sb.from("bf_card_bindings").upsert([
@@ -2745,6 +2781,10 @@
 
     function cancelCardBinding() {
       pendingUid = null;
+      const directInp = document.getElementById("pairRoomDirectInput");
+      if (directInp) directInp.value = "";
+      const pairSel = document.getElementById("pairRoomSelect");
+      if (pairSel) pairSel.value = "";
       document.getElementById("pairingBox").classList.add("hidden");
       focusRfidInput();
     }
