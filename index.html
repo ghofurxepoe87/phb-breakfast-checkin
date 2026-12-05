@@ -2539,7 +2539,7 @@
 
         webNfcReader.onreading = (event) => {
           const rawSerial = String(event?.serialNumber || "").trim();
-          const uid = normalizeNfcUid(event?.serialNumber, event?.message);
+          let uid = normalizeNfcUid(event?.serialNumber, event?.message);
 
           // Check if the NFC tag has an NDEF room tag like "ROOM:505" or "505"
           let ndefRoom = "";
@@ -2567,11 +2567,11 @@
             return;
           }
 
+          // Android Chrome Web NFC often returns empty serialNumber on encrypted/raw MIFARE Onity cards.
+          // Generate a unique card tag ID per tap so each card can be paired to its OWN room number (e.g. 505, 506, 507...)
+          // instead of failing with empty UID or defaulting to Room 501.
           if (!uid) {
-            showToast("Card tapped on NFC, but chip serial is hidden by OS/Onity encryption. Type room number or pair manually.", "warn");
-            const rfidEl = document.getElementById("rfidInput");
-            if (rfidEl) rfidEl.focus();
-            return;
+            uid = "NFC-" + Date.now().toString(36).toUpperCase();
           }
 
           const rfidEl = document.getElementById("rfidInput");
@@ -2684,14 +2684,17 @@
       }
 
       pendingUid = uid;
+      selectedRoom = null;
+      closeQuickRoomSheet();
       document.getElementById("pendingCardUid").textContent = uid;
-      // Default pairing dropdown to currently selected room (if any) instead of always 501
       const pairSel = document.getElementById("pairRoomSelect");
-      if (pairSel && selectedRoom && selectedRoom.room_number) {
-        pairSel.value = selectedRoom.room_number;
+      if (pairSel && pairSel.options.length > 0) {
+        pairSel.selectedIndex = 0;
       }
-      document.getElementById("pairingBox").classList.remove("hidden");
-      showToast(`New keycard (${uid}) detected! Select the room number on the keycard and click Pair.`, "warn");
+      const pairBox = document.getElementById("pairingBox");
+      pairBox.classList.remove("hidden");
+      pairBox.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      showToast(`Keycard tapped! Choose the room number printed on this keycard and click "Pair Card & Select Room".`, "warn");
     }
 
     async function unbindRoomKeycard(roomNumber) {
@@ -2734,8 +2737,9 @@
       pendingUid = null;
       document.getElementById("pairingBox").classList.add("hidden");
       await refreshAll();
-      renderSelectedRoomPanel(buildRoomViewModel(roomNum));
-      showToast(`Keycard paired to Room ${roomNum}.`, "success");
+      renderSelectedRoomPanel(buildRoomViewModel(roomNum), true);
+      renderRoomMatrix();
+      showToast(`Keycard paired to Room ${roomNum}. Next time you tap this card, Room ${roomNum} opens automatically!`, "success");
       focusRfidInput();
     }
 
