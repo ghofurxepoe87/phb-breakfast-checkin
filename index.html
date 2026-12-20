@@ -1283,7 +1283,53 @@
       </div>
     </div>
   </div>
+<!-- ==================== MODAL 2FA / MFA (TOTP AUTHENTICATOR) ==================== -->
+  <div id="mfaAuthModal" class="hidden fixed inset-0 z-[95] bg-slate-950/80 backdrop-blur-xs flex items-center justify-center p-4 no-print">
+    <div class="bg-white text-slate-900 border-2 border-[#0b3d7a] rounded-3xl max-w-sm w-full p-6 space-y-4 shadow-2xl text-center">
+      <div class="border-b border-slate-100 pb-3">
+        <p class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Platinum Hotel • Security Gate</p>
+        <h3 id="mfaModalTitle" class="text-lg font-black text-[#082f60] mt-0.5">Verifikasi 2FA</h3>
+        <p id="mfaModalSubtitle" class="text-xs text-slate-500 mt-1">Masukkan 6 digit kode dari Google Authenticator / Authy</p>
+      </div>
 
+      <div id="mfaQrWrapper" class="hidden space-y-2">
+        <img id="mfaQrImg" src="" alt="QR 2FA" class="w-48 h-48 mx-auto rounded-2xl border border-slate-200 p-2 bg-white shadow-xs" />
+        <p class="text-[11px] text-slate-500">Scan QR di atas dengan <b>Google Authenticator</b> atau <b>Authy</b> di HP Anda.</p>
+      </div>
+
+      <div id="mfaErrorBox" class="hidden rounded-xl bg-rose-50 border border-rose-300 px-3 py-2 text-xs font-bold text-rose-800"></div>
+
+      <div>
+        <input
+          type="text"
+          id="mfaOtpInput"
+          inputmode="numeric"
+          maxlength="6"
+          placeholder="000000"
+          onkeydown="if(event.key==='Enter'){event.preventDefault();submitMfaVerification();}"
+          class="w-full bg-slate-50 border-2 border-[#0b3d7a]/70 focus:border-[#0b3d7a] rounded-2xl px-4 py-3 text-center text-2xl font-black tracking-[0.35em] text-[#082f60] focus:outline-none"
+        />
+      </div>
+
+      <div class="space-y-2 pt-1">
+        <button
+          type="button"
+          id="btnMfaSubmit"
+          onclick="submitMfaVerification()"
+          class="w-full bg-[#0b3d7a] hover:bg-[#082c59] text-white font-extrabold py-3 px-4 rounded-xl text-sm shadow-md transition min-h-[46px]"
+        >
+          Verifikasi & Masuk
+        </button>
+        <button
+          type="button"
+          onclick="cancelMfaAndLogout()"
+          class="w-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold py-2 px-4 rounded-xl text-xs transition"
+        >
+          Batal / Logout
+        </button>
+      </div>
+    </div>
+  </div>
   <!-- Toast -->
   <div id="toast" class="hidden fixed bottom-5 left-4 right-4 sm:left-auto sm:right-5 z-50 px-4 py-3 rounded-xl text-xs sm:text-sm font-bold shadow-xl border text-center sm:text-left no-print"></div>
 
@@ -1666,6 +1712,119 @@
     }
 
     async function handleStaffLogin(e) {
+   let mfaPendingUser = null;
+    let mfaActiveFactorId = null;
+
+    async function ensureMfaVerified(user) {
+      if (!sb || !user) return false;
+      try {
+        const { data: aalData } = await sb.auth.mfa.getAuthenticatorAssuranceLevel();
+        if (aalData && aalData.currentLevel === "aal2") {
+          return true;
+        }
+        const { data: factors } = await sb.auth.mfa.listFactors();
+        const verifiedTotp = factors?.totp?.find(f => f.status === "verified");
+
+        mfaPendingUser = user;
+        const modal = document.getElementById("mfaAuthModal");
+        const qrWrap = document.getElementById("mfaQrWrapper");
+        const qrImg = document.getElementById("mfaQrImg");
+        const titleEl = document.getElementById("mfaModalTitle");
+        const subEl = document.getElementById("mfaModalSubtitle");
+        const errEl = document.getElementById("mfaErrorBox");
+        const otpEl = document.getElementById("mfaOtpInput");
+
+        errEl.classList.add("hidden");
+        errEl.textContent = "";
+        otpEl.value = "";
+
+        if (verifiedTotp) {
+          mfaActiveFactorId = verifiedTotp.id;
+          qrWrap.classList.add("hidden");
+          titleEl.textContent = "Verifikasi 2FA";
+          subEl.textContent = "Masukkan 6 digit kode dari Google Authenticator / Authy.";
+        } else {
+          const { data: enrollData, error: enrollErr } = await sb.auth.mfa.enroll({
+            factorType: "totp",
+            friendlyName: "HP Admin Palladium"
+          });
+          if (enrollErr) {
+            showToast("Gagal menyiapkan 2FA: " + enrollErr.message, "error");
+            return false;
+          }
+          mfaActiveFactorId = enrollData.id;
+          qrImg.src = enrollData.totp.qr_code;
+          qrWrap.classList.remove("hidden");
+          titleEl.textContent = "Aktifkan 2FA (Sekali Saja)";
+          subEl.textContent = "Scan QR lalu masukkan 6 digit kode untuk mengunci akun.";
+        }
+
+        modal.classList.remove("hidden");
+        setTimeout(() => otpEl.focus(), 80);
+        return false;
+      } catch (err) {
+        showToast("MFA check error: " + (err?.message || String(err)), "error");
+        return false;
+      }
+    }
+
+    async function submitMfaVerification() {
+      const code = (document.getElementById("mfaOtpInput").value || "").trim();
+      const errEl = document.getElementById("mfaErrorBox");
+      const btn = document.getElementById("btnMfaSubmit");
+
+      errEl.classList.add("hidden");
+      if (!/^\d{6}$/.test(code)) {
+        errEl.textContent = "Masukkan tepat 6 digit angka dari Authenticator.";
+        errEl.classList.remove("hidden");
+        return;
+      }
+      if (!mfaActiveFactorId || !mfaPendingUser) {
+        errEl.textContent = "Sesi 2FA tidak ditemukan. Silakan login ulang.";
+        errEl.classList.remove("hidden");
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = "Memverifikasi...";
+      try {
+        const { data: ch, error: chErr } = await sb.auth.mfa.challenge({ factorId: mfaActiveFactorId });
+        if (chErr) throw chErr;
+        const { error: vErr } = await sb.auth.mfa.verify({
+          factorId: mfaActiveFactorId,
+          challengeId: ch.id,
+          code
+        });
+        if (vErr) throw vErr;
+
+        document.getElementById("mfaAuthModal").classList.add("hidden");
+        const verifiedUser = mfaPendingUser;
+        mfaPendingUser = null;
+        mfaActiveFactorId = null;
+
+        updateAuthUiGate(verifiedUser);
+        setupRealtime();
+        await syncVoiceSettingsFromCloud();
+        await refreshAll();
+        showToast(`Welcome on duty at Palladium Restaurant, ${verifiedUser?.email || "Staff"}!`, "success");
+        focusRfidInput();
+      } catch (err) {
+        errEl.textContent = "Kode salah atau kedaluwarsa: " + (err?.message || String(err));
+        errEl.classList.remove("hidden");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Verifikasi & Masuk";
+      }
+    }
+
+    async function cancelMfaAndLogout() {
+      document.getElementById("mfaAuthModal").classList.add("hidden");
+      mfaPendingUser = null;
+      mfaActiveFactorId = null;
+      await handleStaffLogout();
+    }
+
+    async function handleStaffLogin(e) {
       if (e) e.preventDefault();
       if (!sb) return showToast("Please configure Supabase connection first.", "error");
 
@@ -1691,6 +1850,10 @@
           return;
         }
         document.getElementById("authPasswordInput").value = "";
+
+        const mfaOk = await ensureMfaVerified(data.user);
+        if (!mfaOk) return;
+
         updateAuthUiGate(data.user);
         setupRealtime();
         await syncVoiceSettingsFromCloud();
@@ -1727,7 +1890,7 @@
       showToast("Session locked. Please sign in again to access data.", "info");
     }
 
-    async function checkStaffAuthSession() {
+ async function checkStaffAuthSession() {
       if (!sb) {
         updateAuthUiGate(null);
         return false;
@@ -1735,17 +1898,22 @@
       try {
         const { data, error } = await sb.auth.getSession();
         const user = !error && data?.session?.user ? data.session.user : null;
-        updateAuthUiGate(user);
         if (user) {
+          const mfaOk = await ensureMfaVerified(user);
+          if (!mfaOk) return false;
+
+          updateAuthUiGate(user);
           setupRealtime();
           await syncVoiceSettingsFromCloud();
           await refreshAll();
           return true;
         }
+        updateAuthUiGate(null);
       } catch (_) {
         updateAuthUiGate(null);
       }
       return false;
+    }
     }
 
     function initSupabase() {
