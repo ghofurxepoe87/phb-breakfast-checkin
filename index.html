@@ -1766,9 +1766,9 @@
         showToast("MFA check error: " + (err?.message || String(err)), "error");
         return false;
       }
-    }
+    
 
-    async function submitMfaVerification() {
+    async function submitMfaVerification() 
       const code = (document.getElementById("mfaOtpInput").value || "").trim();
       const errEl = document.getElementById("mfaErrorBox");
       const btn = document.getElementById("btnMfaSubmit");
